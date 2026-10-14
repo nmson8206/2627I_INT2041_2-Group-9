@@ -151,4 +151,4 @@ Dự án sử dụng tập dữ liệu tư thế ngồi công khai:
 ## 3. THÔNG TIN CHI TIẾT & PHÂN CÔNG NHIỆM VỤ
 
 Để xem chi tiết phân công công việc cụ thể cho từng thành viên nhóm (Nguyễn Minh Sơn, Ngô Nguyễn Nhật Minh, Trịnh Thiên Quang, Lại Tuấn Đức), kế hoạch đánh giá và quy chuẩn phối hợp kỹ thuật, vui lòng tham khảo:
-👉 [**docs/HUONG_DAN_MOI_TRUONG_VA_PHAN_CONG.md**](docs/HUONG_DAN_MOI_TRUONG_VA_PHAN_CONG.md)
+👉 [**docs/HUONG_DAN_MOI_TRUONG_VA_PHAN_CONG.md**](reports/HUONG_DAN_MOI_TRUONG_VA_PHAN_CONG.md)
