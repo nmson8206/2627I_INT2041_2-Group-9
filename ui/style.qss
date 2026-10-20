@@ -1,0 +1,410 @@
+/* ==============================================================================
+ * BẢNG KIỂU DÁNG GIAO DIỆN (QSS - QT STYLE SHEET)
+ * Dự án: Hệ thống nhắc nhở và đánh giá tư thế ngồi bằng AI
+ *
+ * Bảng màu chủ đạo (Modern Indigo & Clean SaaS Dashboard Palette):
+ * - Nền ứng dụng   : Slate 50 (#f8fafc) & Slate 100 (#f1f5f9)
+ * - Nền Sidebar    : White (#ffffff) với viền phải (#e2e8f0)
+ * - Màu thẻ Card   : White (#ffffff) kèm viền xám mềm (#e2e8f0)
+ * - Màu chủ đạo    : Electric Indigo (#4f46e5) -> Hover (#4338ca)
+ * - Trạng thái Tốt : Emerald Green (#10b981, nền #ecfdf5, viền #a7f3d0)
+ * - Trạng thái Chờ : Amber Gold (#f59e0b, nền #fffbeb, viền #fde68a)
+ * - Cảnh báo Xấu   : Coral Red (#ef4444, nền #fef2f2, viền #fecaca)
+ * ============================================================================== */
+
+/* Cửa sổ gốc toàn ứng dụng */
+QWidget#appRoot {
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family: "Segoe UI", "Inter", "Noto Sans", -apple-system, sans-serif;
+    font-size: 14px;
+}
+
+/* Vùng nội dung chính bên phải */
+QWidget#mainArea {
+    background-color: #f8fafc;
+}
+
+/* ==============================================================================
+ * 1. THANH ĐIỀU HƯỚNG CẠNH TRÁI (SIDEBAR - CLEAN LIGHT THEME)
+ * ============================================================================== */
+QFrame#sidebar {
+    background-color: #ffffff;
+    border-right: 1px solid #e2e8f0;
+}
+
+QPushButton#btnToggleSidebar {
+    background-color: transparent;
+    border: none;
+    border-radius: 22px;
+    padding: 0px;
+}
+QPushButton#btnToggleSidebar:hover {
+    background-color: #f1f5f9;
+}
+QPushButton#btnToggleSidebar:pressed {
+    background-color: #e2e8f0;
+}
+
+QLabel#brandTitle {
+    color: #0f172a;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+}
+
+QLabel#brandSubtitle {
+    color: #4f46e5;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+QPushButton.navButton {
+    background-color: transparent;
+    border: none;
+    border-radius: 22px;
+    color: #64748b;
+    font-size: 13.5px;
+    font-weight: 500;
+    text-align: left;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+QPushButton.navButton:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+QPushButton.navButton[status="active"] {
+    background-color: #eef2ff;
+    color: #4f46e5;
+    font-weight: 600;
+}
+
+QPushButton.navButton[status="active"]:hover {
+    background-color: #e0e7ff;
+    color: #4338ca;
+}
+
+QPushButton.navButton[collapsed="true"] {
+    text-align: center;
+    padding: 0px;
+}
+
+QLabel#sidebarVersion {
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 0;
+}
+
+/* ==============================================================================
+ * 2. HEADER (TIÊU ĐỀ & KẾT NỐI)
+ * ============================================================================== */
+
+QLabel#eyebrow {
+    color: #6366f1;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+QLabel#pageTitle {
+    color: #0f172a;
+    font-size: 26px;
+    font-weight: 800;
+    margin-top: 2px;
+}
+
+QLabel#subtitle {
+    color: #64748b;
+    font-size: 13.5px;
+    font-weight: 400;
+}
+
+/* Huy hiệu trạng thái kết nối Camera */
+QLabel#connectionBadge {
+    background-color: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+    border-radius: 14px;
+    padding: 7px 16px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+QLabel#connectionBadge[status="active"] {
+    background-color: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+QLabel#connectionBadge[status="paused"] {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+
+QLabel#connectionBadge[status="alert"] {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+/* ============================================================================
+ * 3. THẺ NỘI DUNG (CARDS)
+ * ========================================================================== */
+QFrame#card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+}
+
+QLabel#sectionTitle {
+    color: #1e293b;
+    font-size: 17px;
+    font-weight: 750;
+}
+
+/* Bộ chọn Camera trong khung Video Card */
+QComboBox#cameraSelector {
+    background-color: #f8fafc;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    min-height: 24px;
+}
+QComboBox#cameraSelector:hover {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+}
+QComboBox#cameraSelector::drop-down {
+    border: none;
+    width: 18px;
+}
+QComboBox#cameraSelector QAbstractItemView {
+    background-color: #ffffff;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    selection-background-color: #e0e7ff;
+    selection-color: #4338ca;
+    padding: 4px;
+}
+
+/* Huy hiệu trạng thái đang hoạt động / chưa bắt đầu */
+QLabel#idleBadge {
+    color: #64748b;
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+}
+
+QLabel#idleBadge[status="active"] {
+    color: #065f46;
+    background-color: #d1fae5;
+    border: 1px solid #6ee7b7;
+}
+
+QLabel#idleBadge[status="paused"] {
+    color: #854d0e;
+    background-color: #fef3c7;
+    border: 1px solid #fde68a;
+}
+
+/* ============================================================================
+ * 4. KHUNG HIỂN THỊ CAMERA (VIDEO PREVIEW)
+ * ========================================================================== */
+QFrame#preview {
+    background-color: #edf2f8;
+    border: 1px dashed #c8d2e1;
+    border-radius: 14px;
+}
+
+QLabel#frameView {
+    color: #718097;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* ============================================================================
+ * 5. NÚT ĐIỀU KHIỂN CÔNG THÁI HỌC (ERGONOMIC 2-BUTTON SYSTEM)
+ * ========================================================================== */
+QPushButton#actionButton,
+QPushButton#stopButton,
+QPushButton#primaryButton {
+    min-height: 44px;
+    border-radius: 12px;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* NÚT 1: ACTION BUTTON */
+QPushButton#actionButton[mode="start"],
+QPushButton#actionButton[status="start"],
+QPushButton#primaryButton {
+    color: #ffffff;
+    background-color: #4f46e5;
+    border: 1px solid #4338ca;
+}
+QPushButton#actionButton[mode="start"]:hover,
+QPushButton#actionButton[status="start"]:hover,
+QPushButton#primaryButton:hover {
+    background-color: #4338ca;
+    border-color: #3730a3;
+}
+QPushButton#actionButton[mode="start"]:pressed,
+QPushButton#actionButton[status="start"]:pressed,
+QPushButton#primaryButton:pressed {
+    background-color: #3730a3;
+}
+
+QPushButton#actionButton[mode="pause"],
+QPushButton#actionButton[status="pause"] {
+    color: #ffffff;
+    background-color: #f59e0b;
+    border: 1px solid #d97706;
+}
+QPushButton#actionButton[mode="pause"]:hover,
+QPushButton#actionButton[status="pause"]:hover {
+    background-color: #d97706;
+    border-color: #b45309;
+}
+QPushButton#actionButton[mode="pause"]:pressed,
+QPushButton#actionButton[status="pause"]:pressed {
+    background-color: #b45309;
+}
+
+QPushButton#actionButton[mode="resume"],
+QPushButton#actionButton[status="resume"] {
+    color: #ffffff;
+    background-color: #10b981;
+    border: 1px solid #059669;
+}
+QPushButton#actionButton[mode="resume"]:hover,
+QPushButton#actionButton[status="resume"]:hover {
+    background-color: #059669;
+    border-color: #047857;
+}
+QPushButton#actionButton[mode="resume"]:pressed,
+QPushButton#actionButton[status="resume"]:pressed {
+    background-color: #047857;
+}
+
+/* NÚT 2: STOP BUTTON */
+QPushButton#stopButton {
+    color: #dc2626;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+}
+QPushButton#stopButton:hover:!disabled {
+    color: #ffffff;
+    background-color: #ef4444;
+    border-color: #dc2626;
+}
+QPushButton#stopButton:pressed:!disabled {
+    background-color: #b91c1c;
+}
+QPushButton#stopButton:disabled {
+    color: #cbd5e1;
+    background-color: #f8fafc;
+    border: 1px solid #f1f5f9;
+}
+
+/* ============================================================================
+ * 6. BẢNG TRẠNG THÁI TƯ THẾ (STATUS CARD)
+ * ========================================================================== */
+QFrame#statePanel {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #6366f1;
+    border-radius: 14px;
+}
+
+QFrame#statePanel[status="good"] {
+    background-color: #f0fdf4;
+    border-color: #bbf7d0;
+    border-left: 5px solid #10b981;
+}
+
+QFrame#statePanel[status="warning"] {
+    background-color: #fffbeb;
+    border-color: #fde68a;
+    border-left: 5px solid #f59e0b;
+}
+
+QFrame#statePanel[status="alert"] {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    border-left: 5px solid #ef4444;
+}
+
+QLabel#stateTitle {
+    color: #1e293b;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+QLabel#stateDetail {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+QFrame#divider {
+    color: #f1f5f9;
+    background-color: #f1f5f9;
+    min-height: 1px;
+    max-height: 1px;
+}
+
+QLabel#smallHeading {
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: 0.3px;
+}
+
+QLabel#infoText {
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+QLabel#privacyNote {
+    color: #065f46;
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+/* ============================================================================
+ * 7. FOOTER (CHÂN TRANG)
+ * ========================================================================== */
+QLabel#footerNote {
+    color: #64748b;
+    font-size: 12px;
+}
+
+QLabel#footerTag {
+    color: #64748b;
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
