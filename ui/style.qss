@@ -25,9 +25,83 @@ QWidget#mainArea {
     background-color: #f8fafc;
 }
 
-/* ============================================================================
- * HEADER (TIÊU ĐỀ & KẾT NỐI)
- * ========================================================================== */
+/* ==============================================================================
+ * 1. THANH ĐIỀU HƯỚNG CẠNH TRÁI (SIDEBAR - CLEAN LIGHT THEME)
+ * ============================================================================== */
+QFrame#sidebar {
+    background-color: #ffffff;
+    border-right: 1px solid #e2e8f0;
+}
+
+QPushButton#btnToggleSidebar {
+    background-color: transparent;
+    border: none;
+    border-radius: 22px;
+    padding: 0px;
+}
+QPushButton#btnToggleSidebar:hover {
+    background-color: #f1f5f9;
+}
+QPushButton#btnToggleSidebar:pressed {
+    background-color: #e2e8f0;
+}
+
+QLabel#brandTitle {
+    color: #0f172a;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+}
+
+QLabel#brandSubtitle {
+    color: #4f46e5;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+QPushButton.navButton {
+    background-color: transparent;
+    border: none;
+    border-radius: 22px;
+    color: #64748b;
+    font-size: 13.5px;
+    font-weight: 500;
+    text-align: left;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+QPushButton.navButton:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+QPushButton.navButton[status="active"] {
+    background-color: #eef2ff;
+    color: #4f46e5;
+    font-weight: 600;
+}
+
+QPushButton.navButton[status="active"]:hover {
+    background-color: #e0e7ff;
+    color: #4338ca;
+}
+
+QPushButton.navButton[collapsed="true"] {
+    text-align: center;
+    padding: 0px;
+}
+
+QLabel#sidebarVersion {
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 0;
+}
+
+/* ==============================================================================
+ * 2. HEADER (TIÊU ĐỀ & KẾT NỐI)
+ * ============================================================================== */
 
 QLabel#eyebrow {
     color: #6366f1;
@@ -164,7 +238,9 @@ QLabel#frameView {
 /* ============================================================================
  * 5. NÚT ĐIỀU KHIỂN CÔNG THÁI HỌC (ERGONOMIC 2-BUTTON SYSTEM)
  * ========================================================================== */
-QPushButton {
+QPushButton#actionButton,
+QPushButton#stopButton,
+QPushButton#primaryButton {
     min-height: 44px;
     border-radius: 12px;
     padding: 0 20px;
