@@ -50,8 +50,8 @@ htmlcov/
 # ==============================
 # Project data
 # ==============================
-data/raw/
-data/processed/
+data/
+
 
 # ==============================
 # Generated model files
