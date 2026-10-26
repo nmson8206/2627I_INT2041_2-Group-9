@@ -1,0 +1,63 @@
+{
+  "evaluated_at": "2026-10-26 14:14:56",
+  "n_samples": 231,
+  "accuracy": 0.7922,
+  "per_label": {
+    "GOOD": {
+      "precision": 0.7823,
+      "recall": 0.8779,
+      "f1": 0.8273,
+      "support": 131
+    },
+    "BAD": {
+      "precision": 0.8095,
+      "recall": 0.68,
+      "f1": 0.7391,
+      "support": 100
+    }
+  },
+  "macro_f1": 0.7832,
+  "confusion_matrix": [
+    [
+      115,
+      16
+    ],
+    [
+      32,
+      68
+    ]
+  ],
+  "per_class_accuracy": {
+    "minh:2": {
+      "label": "GOOD",
+      "correct": 115,
+      "total": 131,
+      "accuracy": 0.8779
+    },
+    "minh:1": {
+      "label": "BAD",
+      "correct": 68,
+      "total": 100,
+      "accuracy": 0.68
+    }
+  },
+  "model_metadata": {
+    "model": "Feature hình học mặt + vai, logistic_regression",
+    "feature_names": [
+      "shoulder_tilt_deg",
+      "eye_tilt_deg",
+      "neck_lateral_deg",
+      "nose_height",
+      "eye_height",
+      "mouth_height",
+      "head_offset_x",
+      "face_scale",
+      "head_depth",
+      "shoulder_width_ratio"
+    ],
+    "cv_f1_macro": {},
+    "n_train_samples": 220,
+    "n_train_sessions": 2,
+    "trained_at": "2026-10-26 14:14:56"
+  }
+}
