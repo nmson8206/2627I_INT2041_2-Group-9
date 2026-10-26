@@ -1,0 +1,100 @@
+{
+  "evaluated_at": "2026-10-26 11:34:50",
+  "n_samples": 69,
+  "accuracy": 0.913,
+  "per_label": {
+    "GOOD": {
+      "precision": 0.8333,
+      "recall": 0.5,
+      "f1": 0.625,
+      "support": 10
+    },
+    "BAD": {
+      "precision": 0.9206,
+      "recall": 0.9831,
+      "f1": 0.9508,
+      "support": 59
+    }
+  },
+  "macro_f1": 0.7879,
+  "confusion_matrix": [
+    [
+      5,
+      5
+    ],
+    [
+      1,
+      58
+    ]
+  ],
+  "per_class_accuracy": {
+    "normal_sitting": {
+      "label": "GOOD",
+      "correct": 5,
+      "total": 10,
+      "accuracy": 0.5
+    },
+    "head_left_tilt": {
+      "label": "BAD",
+      "correct": 8,
+      "total": 8,
+      "accuracy": 1.0
+    },
+    "head_right_tilt": {
+      "label": "BAD",
+      "correct": 6,
+      "total": 7,
+      "accuracy": 0.8571
+    },
+    "leaning_forward": {
+      "label": "BAD",
+      "correct": 6,
+      "total": 6,
+      "accuracy": 1.0
+    },
+    "slouching": {
+      "label": "BAD",
+      "correct": 9,
+      "total": 9,
+      "accuracy": 1.0
+    },
+    "leaning_backward": {
+      "label": "BAD",
+      "correct": 6,
+      "total": 6,
+      "accuracy": 1.0
+    },
+    "torso_left_lean": {
+      "label": "BAD",
+      "correct": 8,
+      "total": 8,
+      "accuracy": 1.0
+    },
+    "torso_right_lean": {
+      "label": "BAD",
+      "correct": 7,
+      "total": 7,
+      "accuracy": 1.0
+    },
+    "crossed_legs": {
+      "label": "BAD",
+      "correct": 8,
+      "total": 8,
+      "accuracy": 1.0
+    }
+  },
+  "model_metadata": {
+    "model": "HOG + SVM (RBF)",
+    "C": 3.0,
+    "val_f1_macro_by_C": {
+      "0.1": 0.7254,
+      "0.3": 0.8405,
+      "1.0": 0.8405,
+      "3.0": 0.8874,
+      "10.0": 0.8874
+    },
+    "n_train_images": 810,
+    "augment_flip": true,
+    "trained_at": "2026-10-26 11:34:49"
+  }
+}

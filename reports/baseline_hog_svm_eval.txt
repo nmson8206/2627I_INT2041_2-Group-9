@@ -1,0 +1,25 @@
+Đánh giá HOG + SVM (RBF) lúc 2026-10-26 11:34:50
+
+Số mẫu test: 69
+Accuracy   : 0.9130
+F1 macro   : 0.7879
+
+Nhãn   Precision  Recall      F1  Số mẫu
+GOOD      0.8333  0.5000  0.6250      10
+BAD       0.9206  0.9831  0.9508      59
+
+Ma trận nhầm lẫn (hàng = thật, cột = dự đoán):
+         GOOD    BAD
+GOOD        5      5
+BAD         1     58
+
+Tỉ lệ đúng theo lớp tư thế gốc:
+  normal_sitting       (GOOD):   5/10  = 0.50
+  head_left_tilt       (BAD ):   8/8   = 1.00
+  head_right_tilt      (BAD ):   6/7   = 0.86
+  leaning_forward      (BAD ):   6/6   = 1.00
+  slouching            (BAD ):   9/9   = 1.00
+  leaning_backward     (BAD ):   6/6   = 1.00
+  torso_left_lean      (BAD ):   8/8   = 1.00
+  torso_right_lean     (BAD ):   7/7   = 1.00
+  crossed_legs         (BAD ):   8/8   = 1.00

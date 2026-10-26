@@ -1,0 +1,18 @@
+Đánh giá Feature hình học mặt + vai, logistic_regression lúc 2026-10-26 14:14:56
+
+Số mẫu test: 231
+Accuracy   : 0.7922
+F1 macro   : 0.7832
+
+Nhãn   Precision  Recall      F1  Số mẫu
+GOOD      0.7823  0.8779  0.8273     131
+BAD       0.8095  0.6800  0.7391     100
+
+Ma trận nhầm lẫn (hàng = thật, cột = dự đoán):
+         GOOD    BAD
+GOOD      115     16
+BAD        32     68
+
+Tỉ lệ đúng theo nhóm (lớp tư thế gốc hoặc lượt thu webcam):
+  minh:2               (GOOD): 115/131 = 0.88
+  minh:1               (BAD ):  68/100 = 0.68
