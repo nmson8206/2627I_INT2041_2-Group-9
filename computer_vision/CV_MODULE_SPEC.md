@@ -4,11 +4,39 @@
 
 Module Computer Vision nhận ảnh từ camera, tiền xử lý ảnh và lấy các điểm mốc cơ thể bằng MediaPipe. Module này **không tự phân loại GOOD/BAD, không tự cảnh báo và không tự cập nhật UI**.
 
-Luồng của CV:
+### Luồng xử lý và trách nhiệm điều phối
+
+Backend chịu trách nhiệm điều khiển vòng đời camera và gọi các chức năng của module Computer Vision.
+
+Module `CVPipeline` chỉ chịu trách nhiệm xử lý frame do Backend cung cấp, không trực tiếp mở, đọc hoặc đóng camera.
+
+Luồng xử lý được thống nhất như sau:
 
 ```text
-CameraManager → frame BGR → FramePreprocessor → PoseLandmarkExtractor → CVPipeline → FramePacket
+Backend Controller
+    |
+    |-- CameraManager.open()
+    |
+    |-- CameraManager.read() → frame BGR
+    |
+    |-- CVPipeline.process(frame)
+    |      |
+    |      |-- FramePreprocessor.preprocess(frame)
+    |      |
+    |      |-- FramePreprocessor.to_rgb(frame)
+    |      |
+    |      |-- PoseLandmarkExtractor.extract(rgb_frame)
+    |      |
+    |      |-- Đóng gói FramePacket
+    |
+    |-- ModelService.analyze(packet)
+    |
+    |-- Xử lý kết quả AI và chuyển tới UI
+    |
+    |-- CameraManager.release() khi kết thúc
 ```
+
+`CameraManager` và `CVPipeline` là hai thành phần độc lập được Backend sử dụng. CV không chịu trách nhiệm phân loại tư thế, phát cảnh báo hoặc cập nhật giao diện.
 
 Các file bên CV phải dùng chung kiểu dữ liệu `PoseLandmarks` và `FramePacket` trong `backend/contracts.py`.
 
@@ -69,9 +97,13 @@ to_rgb(frame) → rgb_frame
 
 ### Kết quả yêu cầu
 
-- Trả về `numpy.ndarray` hợp lệ để đưa vào MediaPipe.
-- Phải ghi rõ đầu ra đang là BGR hay RGB.
-- Nếu frame `None` hoặc sai định dạng thì báo lỗi rõ ràng hoặc trả kết quả lỗi theo quy ước nhóm.
+- `preprocess(frame)` nhận ảnh BGR từ OpenCV và trả về ảnh BGR đã được tiền xử lý.
+- `to_rgb(frame)` nhận ảnh BGR và trả về ảnh RGB để sử dụng với MediaPipe.
+- Ảnh đầu vào và đầu ra phải là `numpy.ndarray`, có kiểu dữ liệu `uint8` và 3 kênh màu.
+- Mặc định không lật ảnh ngang. Chỉ thực hiện lật ảnh khi có yêu cầu thống nhất từ nhóm.
+- Chỉ resize ảnh khi cần thiết và phải thống nhất kích thước đầu ra.
+- Không được chỉnh sửa trực tiếp mảng ảnh đầu vào.
+- Nếu frame là `None`, rỗng hoặc sai định dạng thì phải phát sinh `ValueError` với thông báo rõ ràng.
 
 ### Không được làm
 
@@ -116,7 +148,15 @@ y: float trong khoảng 0.0 đến 1.0
 visibility: float trong khoảng 0.0 đến 1.0
 ```
 
-Nếu không phát hiện được người hoặc thiếu điểm quan trọng thì trả `None` hoặc một object có các điểm thiếu là `None`.
+### Quy ước xử lý landmark bị thiếu
+
+- Nếu MediaPipe không phát hiện được người, `extract(frame)` trả về `None`.
+- Nếu phát hiện được người nhưng một hoặc nhiều điểm mốc không đủ độ tin cậy, hàm vẫn trả về `PoseLandmarks`; các trường tương ứng với điểm không đủ tin cậy được gán `None`.
+- Mỗi landmark hợp lệ được biểu diễn bằng `Landmark(x, y, visibility)` trong `backend/contracts.py`.
+- `x`, `y` là tọa độ chuẩn hóa trong khoảng từ `0.0` đến `1.0`, tính từ góc trên bên trái ảnh.
+- `visibility` là độ tin cậy về khả năng điểm mốc đang hiển thị, trong khoảng từ `0.0` đến `1.0`.
+- Ngưỡng `visibility` tối thiểu được thống nhất là `0.5`. Điểm có `visibility` thấp hơn ngưỡng này được xem là không đủ tin cậy và biểu diễn bằng `None`.
+- Nếu MediaPipe trả tọa độ nằm ngoài khoảng `[0.0, 1.0]`, điểm đó được xem là không hợp lệ và biểu diễn bằng `None`.
 
 ### Không được làm
 
@@ -143,12 +183,23 @@ process(frame) → FramePacket
 
 ### Kết quả `FramePacket`
 
-```text
-frame_id: int
-timestamp: float
-frame: numpy.ndarray
-landmarks: PoseLandmarks | None
-```
+`CVPipeline.process(frame)` nhận một frame BGR hợp lệ và trả về đối tượng `FramePacket` được định nghĩa trong `backend/contracts.py`.
+
+Các trường của `FramePacket` được thống nhất như sau:
+
+| Trường | Kiểu dữ liệu | Quy định |
+|---|---|---|
+| `frame_id` | `int` | Bắt đầu từ 0 và tăng 1 sau mỗi lần xử lý thành công |
+| `timestamp` | `float` | Thời điểm bắt đầu xử lý frame, lấy bằng `time.time()`, đơn vị giây |
+| `frame` | `numpy.ndarray` | Ảnh BGR, `uint8`, 3 kênh màu, giữ nguyên kích thước và nội dung của frame đầu vào |
+| `landmarks` | `PoseLandmarks \| None` | Kết quả trích xuất điểm mốc hoặc `None` nếu không phát hiện được người |
+
+**Quy định xử lý lỗi:**
+
+- Nếu frame đầu vào không hợp lệ, `process(frame)` phải phát sinh `ValueError`.
+- Nếu không phát hiện được người, hàm vẫn trả về `FramePacket` hợp lệ với `landmarks=None`.
+- Nếu MediaPipe gặp lỗi thực thi, lỗi phải được chuyển tới Backend để xử lý, không được tự ý thay thế bằng kết quả giả.
+- `CVPipeline` không được tự mở camera, gọi AI hoặc cập nhật UI.
 
 - `frame_id` tăng dần theo từng frame.
 - `timestamp` là thời điểm xử lý/nhận frame.
@@ -181,13 +232,23 @@ FramePacket
 
 AI không được tự gọi lại camera hoặc MediaPipe.
 
+### Quy định hợp đồng dữ liệu giữa CV và AI
+
+Module AI nhận duy nhất một đối tượng `FramePacket` từ Backend và không được trực tiếp gọi camera hoặc MediaPipe.
+
 CV phải bảo đảm:
 
-- Tên các landmark cố định.
-- Cách biểu diễn tọa độ cố định.
-- Đơn vị tọa độ được ghi rõ.
-- Thiếu landmark được biểu diễn thống nhất bằng `None`.
-- Không đổi tên field giữa chừng nếu chưa báo backend.
+- Sử dụng đúng các kiểu dữ liệu `Landmark`, `PoseLandmarks` và `FramePacket` được định nghĩa trong `backend/contracts.py`.
+- Tên các điểm mốc phải thống nhất với các trường trong `PoseLandmarks`.
+- Tọa độ `x`, `y` được chuẩn hóa theo kích thước ảnh, với gốc tọa độ ở góc trên bên trái.
+- Điểm mốc không đủ tin cậy phải được biểu diễn bằng `None`.
+- Nếu không phát hiện được người, `FramePacket.landmarks` phải là `None`.
+- `FramePacket.frame` luôn là ảnh BGR.
+- Không được tự ý thay đổi tên trường, kiểu dữ liệu hoặc ý nghĩa của các trường trong contract.
+
+**Quy định thay đổi contract:**
+
+Mọi thay đổi liên quan đến `backend/contracts.py` phải được thống nhất với Backend/Integration Lead và thông báo cho các thành viên phụ trách AI, CV và UI trước khi áp dụng.
 
 ## 6. Tiêu chí hoàn thành phần CV
 
@@ -202,3 +263,22 @@ CV phải bảo đảm:
 ```text
 camera.read() → cv_pipeline.process(frame) → FramePacket
 ```
+
+### Kiểm thử nghiệm thu module CV
+
+Module CV được xem là hoàn thành phiên bản đầu tiên khi vượt qua các trường hợp kiểm thử sau:
+
+| Mã | Trường hợp kiểm thử | Kết quả mong đợi |
+|---|---|---|
+| CV-01 | Camera hoạt động bình thường | `open()` trả `True`, `read()` trả frame BGR hợp lệ |
+| CV-02 | Không thể mở camera | `open()` trả `False`, không làm ứng dụng crash |
+| CV-03 | Đọc frame thất bại | `read()` trả `(False, None)` |
+| CV-04 | Không có người trong ảnh | `FramePacket.landmarks = None` |
+| CV-05 | Có người trong ảnh | Trả về các landmark hợp lệ khi MediaPipe nhận diện được |
+| CV-06 | Một landmark có `visibility < 0.5` | Trường landmark tương ứng là `None` |
+| CV-07 | Frame đầu vào là `None` | Phát sinh `ValueError` |
+| CV-08 | Gọi `release()` khi camera chưa mở | Không phát sinh lỗi |
+| CV-09 | Xử lý nhiều frame liên tiếp | `frame_id` tăng đúng quy định |
+| CV-10 | Backend nhận `FramePacket` | Đọc được đầy đủ các trường theo contract |
+
+Các kiểm thử sử dụng camera thật được thực hiện khi có thiết bị phù hợp. Các kiểm thử xử lý dữ liệu có thể sử dụng frame mẫu hoặc dữ liệu giả để chạy tự động.
