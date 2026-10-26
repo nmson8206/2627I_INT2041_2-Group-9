@@ -58,6 +58,7 @@ class PostureSample:
     label: str          # "GOOD" | "BAD" | "UNKNOWN"
     class_name: str     # Tên chi tiết của tư thế
     bbox: Optional[BoundingBox] = None
+    subset: Optional[str] = None  # "train" | "val" | "test" theo thư mục gốc của dataset
 
 
 # 9 lớp tư thế trong tập dữ liệu SPD-YOLO (Sitting Posture Detection)
@@ -87,6 +88,15 @@ DEFAULT_LABEL_MAP: Dict[int, str] = {
 }
 
 SUPPORTED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+
+# Tên thư mục tập con thường gặp trong dataset YOLO -> tên chuẩn của hệ thống
+SUBSET_ALIASES: Dict[str, str] = {
+    "train": "train",
+    "val": "val",
+    "valid": "val",
+    "validation": "val",
+    "test": "test",
+}
 
 
 def _extract_if_zip(path: Path) -> Path:
@@ -174,6 +184,23 @@ class DatasetLoader:
 
         return None
 
+    @staticmethod
+    def _detect_subset(img_path: Path, root: Path) -> Optional[str]:
+        """Xác định ảnh thuộc tập train / val / test dựa vào thư mục chứa nó.
+
+        Hỗ trợ cả .../images/train/a.jpg (Ultralytics) và .../train/images/a.jpg (Roboflow).
+        """
+        try:
+            rel_parts = img_path.relative_to(root).parts[:-1]
+        except ValueError:
+            rel_parts = img_path.parts[:-1]
+
+        for part in reversed(rel_parts):
+            subset = SUBSET_ALIASES.get(part.lower())
+            if subset:
+                return subset
+        return None
+
     def load_dataset(
         self,
         data_path: str | Path,
@@ -233,6 +260,7 @@ class DatasetLoader:
                     label=label,
                     class_name=class_name,
                     bbox=primary_box,
+                    subset=self._detect_subset(img_path, root),
                 )
             )
 
@@ -258,6 +286,8 @@ class DatasetLoader:
 
         counter = Counter(s.label for s in samples)
         class_counter = Counter(s.class_id for s in samples)
+        subset_counter = Counter(s.subset or "không rõ" for s in samples)
+        print(f"    - Phân bố theo thư mục gốc: {dict(subset_counter)}")
         print(f"    - Phân bố nhãn chuẩn: {dict(counter)}")
         print("    - Phân bố chi tiết theo từng lớp tư thế:")
         for cls_id in sorted(set(self.class_names.keys()) | set(class_counter.keys())):
@@ -333,6 +363,61 @@ class DatasetLoader:
         )
         return train_set, val_set, test_set
 
+    def split_by_subset(
+        self,
+        samples: List[PostureSample],
+        test_from_val: float = 0.5,
+        random_seed: int = 42,
+    ) -> Tuple[List[PostureSample], List[PostureSample], List[PostureSample]]:
+        """Chia tập theo đúng thư mục train / val / test có sẵn của dataset.
+
+        Tập train luôn giữ nguyên. Nếu dataset có sẵn thư mục test thì dùng luôn;
+        nếu không (như SPD-YOLO chỉ có train/ và val/), tách một phần tập val
+        làm tập test, phân tầng theo class_id.
+
+        Args:
+            samples: Danh sách mẫu đầu vào (đã có trường subset).
+            test_from_val: Tỉ lệ của tập val được tách ra làm test khi dataset
+                không có thư mục test. Đặt 0.0 để giữ nguyên tập val và tập test rỗng.
+            random_seed: Hạt giống ngẫu nhiên giúp tái lập kết quả.
+        """
+        if not samples:
+            raise ValueError("Dataset rỗng, không thể chia tập!")
+
+        if not 0.0 <= test_from_val < 1.0:
+            raise ValueError("test_from_val phải nằm trong khoảng [0.0, 1.0)!")
+
+        missing = sum(1 for s in samples if s.subset is None)
+        if missing:
+            raise ValueError(
+                f"Có {missing} mẫu không nằm trong thư mục train/val/test, "
+                "hãy dùng split_dataset() để chia theo tỉ lệ."
+            )
+
+        train_set = [s for s in samples if s.subset == "train"]
+        val_set = [s for s in samples if s.subset == "val"]
+        test_set = [s for s in samples if s.subset == "test"]
+
+        if not test_set and test_from_val > 0.0:
+            grouped: Dict[int, List[PostureSample]] = defaultdict(list)
+            for s in val_set:
+                grouped[s.class_id].append(s)
+
+            rng = random.Random(random_seed)
+            val_set, test_set = [], []
+            for _, group in sorted(grouped.items()):
+                group_copy = group.copy()
+                rng.shuffle(group_copy)
+                n_test = int(round(len(group_copy) * test_from_val))
+                test_set.extend(group_copy[:n_test])
+                val_set.extend(group_copy[n_test:])
+
+        print(
+            f"[✓] Kết quả chia tập (theo thư mục dataset): "
+            f"Train={len(train_set)}, Val={len(val_set)}, Test={len(test_set)}"
+        )
+        return train_set, val_set, test_set
+
     @staticmethod
     def compute_class_weights(
         samples: List[PostureSample],
@@ -378,6 +463,15 @@ def split_dataset(
     return loader.split_dataset(dataset, train_ratio, val_ratio, test_ratio)
 
 
+def split_by_subset(
+    dataset: List[PostureSample],
+    test_from_val: float = 0.5,
+) -> Tuple[List[PostureSample], List[PostureSample], List[PostureSample]]:
+    """Chia dataset theo thư mục train / val có sẵn (xem DatasetLoader.split_by_subset)."""
+    loader = DatasetLoader()
+    return loader.split_by_subset(dataset, test_from_val)
+
+
 if __name__ == "__main__":
     # Mặc định kiểm tra thư mục data/detect_dataset_blk
     default_path = Path("data/detect_dataset_blk")
@@ -390,7 +484,7 @@ if __name__ == "__main__":
         loader = DatasetLoader()
         loaded_samples = loader.load_dataset(target)
         if loaded_samples:
-            train_s, val_s, test_s = loader.split_dataset(loaded_samples)
+            train_s, val_s, test_s = loader.split_by_subset(loaded_samples)
             weights = loader.compute_class_weights(train_s, by="label")
 
             sample = train_s[0]
