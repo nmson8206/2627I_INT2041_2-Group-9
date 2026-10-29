@@ -170,30 +170,65 @@ QLabel#sectionTitle {
 /* Bộ chọn Camera trong khung Video Card */
 QComboBox#cameraSelector {
     background-color: #f8fafc;
-    color: #334155;
-    border: 1px solid #cbd5e1;
-    border-radius: 9px;
-    padding: 4px 10px;
-    font-size: 11.5px;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 6px 6px 6px 12px;
+    font-size: 12px;
     font-weight: 600;
-    min-height: 24px;
+    min-height: 22px;
 }
 QComboBox#cameraSelector:hover {
-    background-color: #f1f5f9;
-    border-color: #94a3b8;
+    background-color: #eef2ff;
+    border-color: #c7d2fe;
+    color: #4338ca;
+}
+QComboBox#cameraSelector:focus,
+QComboBox#cameraSelector:on {
+    background-color: #eef2ff;
+    border-color: #a5b4fc;
+    color: #4338ca;
+}
+QComboBox#cameraSelector:disabled {
+    background-color: #f8fafc;
+    border-color: #edf2f7;
+    color: #94a3b8;
 }
 QComboBox#cameraSelector::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
     border: none;
-    width: 18px;
+    width: 26px;
 }
-QComboBox#cameraSelector QAbstractItemView {
+QComboBox#cameraSelector::down-arrow {
+    image: url("{{ICONS_DIR}}/chevron_down.svg");
+    width: 14px;
+    height: 14px;
+}
+QListView#cameraOptions {
     background-color: #ffffff;
-    color: #1e293b;
+    color: #334155;
     border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 6px;
+    outline: none;
+    font-size: 12px;
+    font-weight: 600;
+}
+QListView#cameraOptions::item {
+    min-height: 34px;
+    padding: 0 10px;
+    margin: 2px 0;
+    border: none;
     border-radius: 8px;
-    selection-background-color: #e0e7ff;
-    selection-color: #4338ca;
-    padding: 4px;
+}
+QListView#cameraOptions::item:hover {
+    background-color: #f1f5f9;
+    color: #334155;
+}
+QListView#cameraOptions::item:selected {
+    background-color: #eef2ff;
+    color: #4338ca;
 }
 
 /* Huy hiệu trạng thái đang hoạt động / chưa bắt đầu */
@@ -239,8 +274,7 @@ QLabel#frameView {
  * 5. NÚT ĐIỀU KHIỂN CÔNG THÁI HỌC (ERGONOMIC 2-BUTTON SYSTEM)
  * ========================================================================== */
 QPushButton#actionButton,
-QPushButton#stopButton,
-QPushButton#primaryButton {
+QPushButton#stopButton {
     min-height: 44px;
     border-radius: 12px;
     padding: 0 20px;
@@ -249,58 +283,52 @@ QPushButton#primaryButton {
 }
 
 /* NÚT 1: ACTION BUTTON */
-QPushButton#actionButton[mode="start"],
-QPushButton#actionButton[status="start"],
-QPushButton#primaryButton {
+QPushButton#actionButton[status="start"] {
     color: #ffffff;
     background-color: #4f46e5;
     border: 1px solid #4338ca;
 }
-QPushButton#actionButton[mode="start"]:hover,
-QPushButton#actionButton[status="start"]:hover,
-QPushButton#primaryButton:hover {
+QPushButton#actionButton[status="start"]:hover {
     background-color: #4338ca;
     border-color: #3730a3;
 }
-QPushButton#actionButton[mode="start"]:pressed,
-QPushButton#actionButton[status="start"]:pressed,
-QPushButton#primaryButton:pressed {
+QPushButton#actionButton[status="start"]:pressed {
     background-color: #3730a3;
 }
 
-QPushButton#actionButton[mode="pause"],
 QPushButton#actionButton[status="pause"] {
     color: #ffffff;
     background-color: #f59e0b;
     border: 1px solid #d97706;
 }
-QPushButton#actionButton[mode="pause"]:hover,
 QPushButton#actionButton[status="pause"]:hover {
     background-color: #d97706;
     border-color: #b45309;
 }
-QPushButton#actionButton[mode="pause"]:pressed,
 QPushButton#actionButton[status="pause"]:pressed {
     background-color: #b45309;
 }
 
-QPushButton#actionButton[mode="resume"],
 QPushButton#actionButton[status="resume"] {
     color: #ffffff;
     background-color: #10b981;
     border: 1px solid #059669;
 }
-QPushButton#actionButton[mode="resume"]:hover,
 QPushButton#actionButton[status="resume"]:hover {
     background-color: #059669;
     border-color: #047857;
 }
-QPushButton#actionButton[mode="resume"]:pressed,
 QPushButton#actionButton[status="resume"]:pressed {
     background-color: #047857;
 }
 
 /* NÚT 2: STOP BUTTON */
+QPushButton#actionButton:disabled {
+    color: #64748b;
+    background-color: #e2e8f0;
+    border: 1px solid #cbd5e1;
+}
+
 QPushButton#stopButton {
     color: #dc2626;
     background-color: #fef2f2;
@@ -326,7 +354,6 @@ QPushButton#stopButton:disabled {
 QFrame#statePanel {
     background-color: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-left: 5px solid #6366f1;
     border-radius: 14px;
 }
 
@@ -360,14 +387,7 @@ QLabel#stateDetail {
     line-height: 1.5;
 }
 
-QFrame#divider {
-    color: #f1f5f9;
-    background-color: #f1f5f9;
-    min-height: 1px;
-    max-height: 1px;
-}
-
-QLabel#smallHeading {
+QLabel#infoHeading {
     color: #1e293b;
     font-size: 13px;
     font-weight: 750;

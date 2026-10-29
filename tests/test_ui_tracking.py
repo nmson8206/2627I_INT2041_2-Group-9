@@ -1,0 +1,156 @@
+"""Kiểm tra UI bằng ảnh/sự kiện mẫu, không mở camera hay chạy backend.
+
+Chạy: QT_QPA_PLATFORM=offscreen python -m unittest discover -s tests -p 'test_ui_*.py'
+"""
+import unittest
+
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QImage
+from PySide6.QtTest import QSignalSpy, QTest
+from PySide6.QtWidgets import QApplication
+
+from ui.main_window import MainWindow
+
+
+class TrackingUITest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        self.window = MainWindow()
+        self.window.show()
+        self.app.processEvents()
+        self.video = self.window.video_card
+        self.frame = QImage(640, 360, QImage.Format.Format_RGB32)
+        self.frame.fill(Qt.GlobalColor.red)
+
+    def tearDown(self):
+        self.window.close()
+        self.window.deleteLater()
+        self.app.processEvents()
+
+    def start(self):
+        self.window.action_button.click()
+        self.window.set_monitoring(True)
+
+    def test_commands_wait_for_confirmation_without_duplicate_signals(self):
+        start = QSignalSpy(self.window.start_requested)
+        pause = QSignalSpy(self.window.pause_requested)
+        resume = QSignalSpy(self.window.resume_requested)
+        stop = QSignalSpy(self.window.stop_requested)
+        self.window.action_button.click()
+        self.video.start_tracking()
+        self.assertEqual(start.count(), 1)
+        self.assertEqual(self.video.tracking_state, 'starting')
+        self.assertFalse(self.window.action_button.isEnabled())
+        self.window.set_video_frame(self.frame)
+        self.assertTrue(self.window.frame_view.pixmap().isNull())
+        self.window.set_monitoring(True)
+        self.window.action_button.click()
+        self.video.pause_tracking()
+        self.assertEqual(pause.count(), 1)
+        self.window.set_monitoring(True, True)
+        self.assertEqual(self.window.action_button.text(), 'Tiếp tục')
+        self.window.action_button.click()
+        self.video.resume_tracking()
+        self.assertEqual(resume.count(), 1)
+        self.window.set_monitoring(True)
+        self.window.stop_button.click()
+        self.video.stop_tracking()
+        self.assertEqual(stop.count(), 1)
+        self.assertFalse(self.window.action_button.isEnabled())
+        self.window.set_monitoring(False)
+        self.assertEqual(start.count(), 1)
+        self.assertEqual(stop.count(), 1)
+        self.assertTrue(self.window.camera_selector.isEnabled())
+
+    def test_late_frames_and_results_do_not_overwrite_pause_or_stop(self):
+        self.start()
+        self.window.show_frame(self.frame)
+        self.window.action_button.click()
+        self.window.set_monitoring(True, True)
+        for stopped in (False, True):
+            if stopped:
+                self.window.stop_button.click()
+                self.window.set_monitoring(False)
+            badge = self.window.connection_badge.text()
+            title = self.window.state_label.text()
+            self.window.set_video_frame(self.frame)
+            self.window.update_posture_status('good', 'Kết quả cũ', 'Đến muộn')
+            self.assertEqual(self.window.connection_badge.text(), badge)
+            self.assertEqual(self.window.state_label.text(), title)
+        self.assertTrue(self.window.frame_view.pixmap().isNull())
+
+    def test_frame_is_owned_and_scales_without_distortion(self):
+        self.start()
+        self.window.set_video_frame(self.frame)
+        self.frame.fill(Qt.GlobalColor.blue)
+        self.window.resize(1500, 900)
+        self.app.processEvents()
+        pixmap = self.window.frame_view.pixmap()
+        self.assertFalse(pixmap.isNull())
+        self.assertEqual(pixmap.toImage().pixelColor(0, 0), Qt.GlobalColor.red)
+        self.assertAlmostEqual(pixmap.width() / pixmap.height(), 16 / 9, delta=.02)
+        self.assertLessEqual(pixmap.width(), self.window.frame_view.width())
+        self.assertLessEqual(pixmap.height(), self.window.frame_view.height())
+
+    def test_error_waits_for_cleanup_then_allows_new_request(self):
+        self.start()
+        self.window.show_frame(self.frame)
+        start = QSignalSpy(self.window.start_requested)
+        self.window.show_error('Không thể truy cập camera.')
+        self.assertIn('Không thể truy cập camera', self.window.state_detail.text())
+        self.assertFalse(self.window.action_button.isEnabled())
+        self.window.show_frame(self.frame)
+        self.window.resize(1400, 850)
+        self.app.processEvents()
+        self.assertTrue(self.window.frame_view.pixmap().isNull())
+        self.window.set_monitoring(False)
+        self.assertEqual(self.window.state_detail.text(), 'Không thể truy cập camera.')
+        self.assertTrue(self.window.action_button.isEnabled())
+        self.window.action_button.click()
+        self.assertEqual(start.count(), 1)
+        self.assertEqual(self.video.tracking_state, 'starting')
+
+    def test_repeated_confirmation_keeps_current_result(self):
+        self.start()
+        self.window.show_frame(self.frame)
+        self.window.update_posture_status('good', 'Tư thế tốt', 'Giữ tư thế thoải mái.')
+        self.window.set_monitoring(True)
+        self.assertEqual(self.window.state_label.text(), 'Tư thế tốt')
+        self.assertEqual(self.window.connection_badge.text(), 'Đang nhận video')
+
+    def test_expanded_sidebar_does_not_overlap_video_at_minimum_size(self):
+        self.window.resize(self.window.minimumSize())
+        self.window.sidebar.toggle()
+        QTest.qWait(250)
+        self.app.processEvents()
+        self.assertTrue(self.video.rect().contains(self.window.preview.geometry()))
+        self.assertGreaterEqual(
+            self.video.width(), self.video.minimumSizeHint().width()
+        )
+
+    def test_stop_can_be_requested_during_startup(self):
+        stop = QSignalSpy(self.window.stop_requested)
+        self.window.action_button.click()
+        self.window.stop_button.click()
+        self.assertEqual(stop.count(), 1)
+        self.assertEqual(self.video.tracking_state, 'stopping')
+        self.window.set_monitoring(False)
+        self.assertEqual(self.video.tracking_state, 'idle')
+
+    def test_repeated_frames_leave_controls_responsive(self):
+        self.start()
+        pause = QSignalSpy(self.window.pause_requested)
+        for _ in range(300):
+            self.window.set_video_frame(self.frame)
+            self.app.processEvents()
+        QTimer.singleShot(0, self.window.action_button.click)
+        self.app.processEvents()
+        self.assertEqual(pause.count(), 1)
+        self.assertEqual(self.video.tracking_state, 'pausing')
+
+
+if __name__ == '__main__':
+    unittest.main()

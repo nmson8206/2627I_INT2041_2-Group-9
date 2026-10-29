@@ -55,6 +55,11 @@ class HeaderWidget(QWidget):
 
     def set_connection_status(self, text: str, status: str = "idle") -> None:
         """Cập nhật nội dung và màu sắc huy hiệu kết nối camera."""
+        if (
+            self.connection_badge.text() == text
+            and self.connection_badge.property("status") == status
+        ):
+            return
         self.connection_badge.setText(text)
         self.connection_badge.setProperty("status", status)
         self.connection_badge.style().unpolish(self.connection_badge)
