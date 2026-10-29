@@ -52,5 +52,4 @@ class CameraManager:
             try:
                 capture.release()
             except cv2.error:
-                # Không giữ handle lỗi và không làm gián đoạn quá trình shutdown.
                 pass
