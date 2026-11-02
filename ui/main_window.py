@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from backend.app_controller import AppController
 from .footer import FooterWidget
 from .header import HeaderWidget
 from .sidebar import COLLAPSED_WIDTH, EXPANDED_WIDTH, SidebarWidget
@@ -118,6 +119,7 @@ class MainWindow(QMainWindow):
         )
         self.setMinimumWidth(max(self.minimumWidth(), expanded_minimum))
 
+        self.controller = AppController(self)
     def showEvent(self, event) -> None:  # noqa: N802 - Qt override
         super().showEvent(event)
         # Qt hoàn tất kích thước chữ/widget theo QSS khi cửa sổ được hiển thị.
@@ -311,6 +313,12 @@ class MainWindow(QMainWindow):
         if stylesheet:
             self.setStyleSheet(stylesheet)
 
+    def closeEvent(self, event):
+        if self.controller.shutdown():
+            event.accept()
+        else:
+            self.show_error("Camera đang dừng. Vui lòng chờ rồi đóng cửa sổ lại.")
+            event.ignore()
 
 def run() -> int:
     """Khởi chạy cửa sổ chính của ứng dụng."""
