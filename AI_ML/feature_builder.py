@@ -1,7 +1,7 @@
 """Tạo feature cho các mô hình tư thế.
 
 Có hai loại feature:
-- Feature hình học từ mặt và vai (build_geometric_features): dùng cho webcam
+- Feature hình học từ mắt và vai (build_geometric_features): dùng cho webcam
   laptop, nơi camera thường chỉ thấy từ vai trở lên. Xem GEOMETRIC_FEATURE_NAMES.
 - Feature HOG từ ảnh khung xương (phần bên dưới): dùng cho tập SPD-YOLO.
 
@@ -169,36 +169,32 @@ def build_features_from_landmarks(
 
 
 # =======================================================================
-# Feature hình học từ mặt và vai (webcam laptop)
+# Feature hình học từ mắt và vai (webcam laptop)
 # =======================================================================
 
-NOSE, LEFT_EYE, RIGHT_EYE = 0, 2, 5
-MOUTH_LEFT, MOUTH_RIGHT = 9, 10
+LEFT_EYE, RIGHT_EYE = 2, 5
 LEFT_SHOULDER, RIGHT_SHOULDER = 11, 12
-GEOMETRIC_REQUIRED = (NOSE, LEFT_EYE, RIGHT_EYE, MOUTH_LEFT, MOUTH_RIGHT,
-                      LEFT_SHOULDER, RIGHT_SHOULDER)
+# Chỉ dùng mắt và vai, không dùng z: đủ để chạy với FramePacket của CV (x, y, visibility)
+GEOMETRIC_REQUIRED = (LEFT_EYE, RIGHT_EYE, LEFT_SHOULDER, RIGHT_SHOULDER)
 
 # Thứ tự cố định, lúc train và lúc chạy phải giống nhau.
 # Khoảng cách chia cho độ rộng vai (sw) để không phụ thuộc người ngồi xa hay gần.
+# Không dùng sw / chiều rộng khung hình: feature đó không phân biệt được GOOD và BAD
+# nhưng làm SVM báo BAD hết khi đổi độ phân giải hoặc khoảng cách ngồi.
 GEOMETRIC_FEATURE_NAMES = (
     "shoulder_tilt_deg",    # |góc nghiêng đường nối hai vai|
     "eye_tilt_deg",         # |góc nghiêng đường nối hai mắt| (nghiêng đầu)
     "neck_lateral_deg",     # |góc lệch của đoạn giữa vai -> giữa mắt so với phương thẳng đứng|
-    "nose_height",          # (y giữa vai - y mũi) / sw: giảm khi cúi đầu, gù lưng
-    "eye_height",           # (y giữa vai - y giữa mắt) / sw
-    "mouth_height",         # (y giữa vai - y giữa miệng) / sw
-    "head_offset_x",        # |x mũi - x giữa vai| / sw: đầu lệch sang bên
+    "eye_height",           # (y giữa vai - y giữa mắt) / sw: giảm khi cúi đầu, gù lưng
     "face_scale",           # khoảng cách hai mắt / sw: tăng khi đưa đầu về trước
-    "head_depth",           # (z mũi - z trung bình hai vai) quy về đơn vị sw
-    "shoulder_width_ratio", # sw / chiều rộng khung hình: ngồi gần hay xa camera
 )
 GEOMETRIC_FEATURE_DIM = len(GEOMETRIC_FEATURE_NAMES)
 
 
 def landmarks_to_array(landmarks: Sequence) -> np.ndarray:
-    """Danh sách landmarks MediaPipe -> mảng (33, 4) gồm x, y, z, visibility."""
+    """Danh sách landmarks -> mảng (33, 4) gồm x, y, z, visibility. Thiếu z thì ghi 0."""
     return np.array(
-        [[lm.x, lm.y, lm.z, getattr(lm, "visibility", 1.0)] for lm in landmarks],
+        [[lm.x, lm.y, getattr(lm, "z", 0.0), getattr(lm, "visibility", 1.0)] for lm in landmarks],
         dtype=np.float32,
     )
 
@@ -220,7 +216,7 @@ def build_geometric_features(
         frame_size: (rộng, cao) của khung hình, để tính góc đúng tỉ lệ.
 
     Returns:
-        None nếu thiếu mũi, mắt, miệng hoặc một trong hai vai.
+        None nếu thiếu một trong hai mắt hoặc hai vai.
     """
     if landmarks is None:
         return None
@@ -235,17 +231,14 @@ def build_geometric_features(
     width, height = frame_size
     px = arr[:, 0] * width
     py = arr[:, 1] * height
-    pz = arr[:, 2] * width  # z của MediaPipe cùng thang đo với x
 
     def point(idx: int) -> np.ndarray:
         return np.array([px[idx], py[idx]])
 
     l_sh, r_sh = point(LEFT_SHOULDER), point(RIGHT_SHOULDER)
     l_eye, r_eye = point(LEFT_EYE), point(RIGHT_EYE)
-    nose = point(NOSE)
     mid_sh = (l_sh + r_sh) / 2
     mid_eye = (l_eye + r_eye) / 2
-    mid_mouth = (point(MOUTH_LEFT) + point(MOUTH_RIGHT)) / 2
 
     sw = float(np.linalg.norm(l_sh - r_sh))
     if sw < 1e-3:
@@ -256,12 +249,7 @@ def build_geometric_features(
         _angle_deg(*(l_sh - r_sh)),
         _angle_deg(*(l_eye - r_eye)),
         float(abs(np.degrees(np.arctan2(neck[0], -neck[1])))),
-        (mid_sh[1] - nose[1]) / sw,
         (mid_sh[1] - mid_eye[1]) / sw,
-        (mid_sh[1] - mid_mouth[1]) / sw,
-        abs(nose[0] - mid_sh[0]) / sw,
         float(np.linalg.norm(l_eye - r_eye)) / sw,
-        (pz[NOSE] - (pz[LEFT_SHOULDER] + pz[RIGHT_SHOULDER]) / 2) / sw,
-        sw / width,
     ]
     return np.asarray(features, dtype=np.float32)
