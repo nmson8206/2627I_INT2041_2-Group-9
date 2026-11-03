@@ -1,14 +1,14 @@
 """Thẻ hiển thị camera và điều khiển phiên theo dõi tư thế.
 
 File này quản lý:
-- Khung chiếu webcam giữ tỷ lệ gốc, không cắt hoặc làm méo hình (nhận ảnh qua hàm set_frame).
+- Khung chiếu webcam chuẩn 16:9 chống méo hình (nhận ảnh qua hàm set_frame).
 - Bộ chọn cổng camera (Camera 0 / Camera 1) và huy hiệu trạng thái live.
 - Nút bấm công thái học: Bắt đầu -> Tạm dừng -> Tiếp tục và Kết thúc.
 - Phát các tín hiệu (Signals) bắt đầu/dừng ra ngoài cho MainWindow xử lý.
 """
 
-from PySide6.QtCore import QEvent, QRect, Qt, Signal, Slot
-from PySide6.QtGui import QImage, QPainter, QPainterPath, QPixmap
+from PySide6.QtCore import Qt, Signal, Slot
+from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
     QComboBox,
     QFrame,
@@ -23,24 +23,8 @@ from PySide6.QtWidgets import (
 )
 
 
-class VideoFrameLabel(QLabel):
-    """Bo góc ảnh khi vẽ; pixmap gốc vẫn đầy đủ và giữ nguyên tỷ lệ."""
-
-    def paintEvent(self, event) -> None:  # noqa: N802 - Qt override
-        pixmap = self.pixmap()
-        if pixmap is None or pixmap.isNull():
-            super().paintEvent(event)
-            return
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        path = QPainterPath()
-        path.addRoundedRect(self.rect().toRectF(), 14, 14)
-        painter.setClipPath(path)
-        painter.drawPixmap(0, 0, pixmap)
-
-
 class VideoCardWidget(QFrame):
-    """Thẻ video tự căn theo tỷ lệ frame, kèm bộ nút điều khiển."""
+    """Thẻ khung hiển thị camera chuẩn 16:9 kèm bộ nút điều khiển công thái học."""
 
     start_requested = Signal()
     pause_requested = Signal()
@@ -98,7 +82,7 @@ class VideoCardWidget(QFrame):
         heading.addWidget(self.live_badge)
         layout.addLayout(heading)
 
-        # Vùng chứa ổn định; ảnh bên trong tự căn giữa theo tỷ lệ frame.
+        # Khung hiển thị luồng video (tỷ lệ 16:9 chuẩn)
         self.preview = QFrame()
         self.preview.setObjectName("preview")
         self.preview.setMinimumSize(480, 270)
@@ -106,14 +90,16 @@ class VideoCardWidget(QFrame):
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding
         )
 
-        self.frame_view = VideoFrameLabel(self.preview)
+        preview_layout = QVBoxLayout(self.preview)
+        preview_layout.setContentsMargins(0, 0, 0, 0)
+        self.frame_view = QLabel()
         self.frame_view.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.frame_view.setObjectName("frameView")
         self.frame_view.setSizePolicy(
             QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored
         )
         self.reset_placeholder()
-        self.preview.installEventFilter(self)
+        preview_layout.addWidget(self.frame_view)
         layout.addWidget(self.preview, 1)
 
         # Cụm nút điều khiển công thái học
@@ -141,10 +127,7 @@ class VideoCardWidget(QFrame):
     # ======================================================================
     def reset_placeholder(self) -> None:
         """Đặt lại placeholder gợi ý trang nhã khi camera chưa hoạt động."""
-        self._latest_frame = None
-        self._set_video_visible(False)
         self.frame_view.clear()
-        self.frame_view.setGeometry(self.preview.contentsRect())
         self.frame_view.setText(
             "<div style='text-align: center;'>"
             "<div style='font-size: 38px; color: #94a3b8; margin-bottom: 8px;'>📷</div>"
@@ -158,9 +141,7 @@ class VideoCardWidget(QFrame):
     def clear_frame(self, message: str) -> None:
         """Xóa ảnh cũ để resize không vẽ lại frame đã hết hiệu lực."""
         self._latest_frame = None
-        self._set_video_visible(False)
         self.frame_view.clear()
-        self.frame_view.setGeometry(self.preview.contentsRect())
         self.frame_view.setText(message)
 
     @Slot(QImage)
@@ -169,41 +150,31 @@ class VideoCardWidget(QFrame):
         if not self.accepts_updates or frame.isNull():
             return
 
-        # Lật gương theo chiều ngang để người dùng thấy mình như đang soi gương
-        self._latest_frame = frame.mirrored(True, False)
-        self._set_video_visible(True)
+        self._latest_frame = frame.copy()
         self._display_latest_frame()
 
-    def _set_video_visible(self, visible: bool) -> None:
-        if self.preview.property("hasVideo") == visible:
-            return
-        self.preview.setProperty("hasVideo", visible)
-        self.preview.style().unpolish(self.preview)
-        self.preview.style().polish(self.preview)
-        self.preview.update()
-
     def _display_latest_frame(self) -> None:
-        """Khung ảnh ôm đúng frame, căn giữa vùng trống, không crop/stretch."""
-        available = self.preview.contentsRect()
+        """Hiển thị khung hình camera với cơ chế KeepAspectRatio chống méo hình."""
         if self._latest_frame is None:
-            self.frame_view.setGeometry(available)
             return
-        if available.width() <= 0 or available.height() <= 0:
+
+        target_size = self.frame_view.contentsRect().size()
+        if target_size.width() <= 0 or target_size.height() <= 0:
+            target_size = self.frame_view.size()
+
+        if target_size.width() <= 0 or target_size.height() <= 0:
             return
+
         pixmap = QPixmap.fromImage(self._latest_frame).scaled(
-            available.size(),
+            target_size,
             Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation,
         )
-        image_rect = QRect(0, 0, pixmap.width(), pixmap.height())
-        image_rect.moveCenter(available.center())
-        self.frame_view.setGeometry(image_rect)
         self.frame_view.setPixmap(pixmap)
 
-    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt override
-        if watched is self.preview and event.type() == QEvent.Type.Resize:
-            self._display_latest_frame()
-        return super().eventFilter(watched, event)
+    def resizeEvent(self, event) -> None:  # noqa: N802 - Qt override
+        super().resizeEvent(event)
+        self._display_latest_frame()
 
     # ======================================================================
     # ĐIỀU KHIỂN PHIÊN THEO DÕI
