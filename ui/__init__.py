@@ -1,4 +1,4 @@
-"""Gói giao diện người dùng (UI) của ứng dụng Theo dõi tư thế AI.
+"""Gói giao diện người dùng (UI) của ứng dụng theo dõi tư thế ngồi.
 
 Xuất các widget thành phần độc lập:
 - MainWindow: Cửa sổ chính điều phối giao diện.
