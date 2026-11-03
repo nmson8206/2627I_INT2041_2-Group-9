@@ -11,8 +11,8 @@ class Settings:
     # AlertPolicy
     bad_duration: float = 5.0
     alert_cooldown: float = 30.0
-
-    # Camera error handling
+    
+    # Camera error handling1
     max_camera_failures: int = 10
 
     def __post_init__(self):

@@ -26,7 +26,10 @@ class AlertPolicy:
         lasting_time = current_time -self.start_time
 
         #kiểm tra xem đã vượt ngưỡng chưa
-        check = current_time - self.last_time
+        check = (
+            float("inf")
+            if self.last_time is None
+            else current_time - self.last_time)
         if lasting_time >= self.time and check >=self.cooldown:
             self.last_time = current_time
             return True

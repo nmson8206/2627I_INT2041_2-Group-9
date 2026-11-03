@@ -35,6 +35,7 @@ class FramePacket:
     timestamp: float
     frame: np.ndarray
     landmarks: PoseLandmarks | None
+    raw_landmarks: tuple[Landmark, ...] | None = None
 
 
 # ================= AI =================
