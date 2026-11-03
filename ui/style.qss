@@ -264,6 +264,11 @@ QFrame#preview {
     border-radius: 14px;
 }
 
+QFrame#preview[hasVideo="true"] {
+    background-color: transparent;
+    border: none;
+}
+
 QLabel#frameView {
     color: #718097;
     font-size: 13px;

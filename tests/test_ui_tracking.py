@@ -3,6 +3,7 @@
 Chạy: QT_QPA_PLATFORM=offscreen python -m unittest discover -s tests -p 'test_ui_*.py'
 """
 import unittest
+from unittest.mock import patch
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QImage
@@ -18,6 +19,10 @@ class TrackingUITest(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def setUp(self):
+        # UI nay đã gắn controller thật: cô lập để test không mở webcam.
+        controller = patch('ui.main_window.AppController')
+        controller.start()
+        self.addCleanup(controller.stop)
         self.window = MainWindow()
         self.window.show()
         self.app.processEvents()
@@ -94,6 +99,30 @@ class TrackingUITest(unittest.TestCase):
         self.assertAlmostEqual(pixmap.width() / pixmap.height(), 16 / 9, delta=.02)
         self.assertLessEqual(pixmap.width(), self.window.frame_view.width())
         self.assertLessEqual(pixmap.height(), self.window.frame_view.height())
+
+    def test_video_bounds_follow_source_ratio_and_stay_centered_on_resize(self):
+        self.start()
+        for width, height in ((640, 480), (1280, 720), (480, 640)):
+            frame = QImage(width, height, QImage.Format.Format_RGB32)
+            frame.fill(Qt.GlobalColor.green)
+            self.window.show_frame(frame)
+            self.window.set_monitoring(True, True)
+            for size in ((1500, 900), (1200, 700)):
+                self.window.resize(*size)
+                self.app.processEvents()
+                bounds = self.window.frame_view.geometry()
+                available = self.window.preview.contentsRect()
+                self.assertTrue(available.contains(bounds))
+                self.assertLessEqual(abs(bounds.center().x() - available.center().x()), 1)
+                self.assertLessEqual(abs(bounds.center().y() - available.center().y()), 1)
+                self.assertAlmostEqual(bounds.width() / bounds.height(), width / height, delta=.01)
+                self.assertEqual(self.window.frame_view.pixmap().size(), bounds.size())
+                self.assertTrue(self.window.preview.property('hasVideo'))
+            self.window.set_monitoring(True)
+        self.window.set_monitoring(False)
+        self.assertFalse(self.window.preview.property('hasVideo'))
+        self.assertEqual(self.window.frame_view.geometry(), self.window.preview.contentsRect())
+        self.assertTrue(self.window.frame_view.pixmap().isNull())
 
     def test_error_waits_for_cleanup_then_allows_new_request(self):
         self.start()
