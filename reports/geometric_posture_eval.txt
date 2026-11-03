@@ -1,18 +1,18 @@
-Đánh giá Feature hình học mắt + vai, svm_rbf lúc 2026-11-03 21:29:47
+Đánh giá Feature hình học mắt + vai, logistic_regression lúc 2026-11-03 21:48:23
 
 Số mẫu test: 289
-Accuracy   : 0.9100
-F1 macro   : 0.8938
+Accuracy   : 0.8962
+F1 macro   : 0.8782
 
 Nhãn   Precision  Recall      F1  Số mẫu
-GOOD      0.8826  0.9947  0.9353     189
-BAD       0.9868  0.7500  0.8523     100
+GOOD      0.8768  0.9788  0.9250     189
+BAD       0.9487  0.7400  0.8315     100
 
 Ma trận nhầm lẫn (hàng = thật, cột = dự đoán):
          GOOD    BAD
-GOOD      188      1
-BAD        25     75
+GOOD      185      4
+BAD        26     74
 
 Tỉ lệ đúng theo nhóm (lớp tư thế gốc hoặc lượt thu webcam):
-  minh:4               (GOOD): 188/189 = 0.99
-  minh:1               (BAD ):  75/100 = 0.75
+  minh:4               (GOOD): 185/189 = 0.98
+  minh:1               (BAD ):  74/100 = 0.74

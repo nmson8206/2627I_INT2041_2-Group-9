@@ -6,7 +6,7 @@ Hàm theo đặc tả AI_ML_MODULE_SPEC.md:
 Ngoài ra có TemporalSmoother: lấy trung bình xác suất BAD trong vài giây gần
 nhất trước khi gán nhãn. Một khung hình lẻ hay bị nhận nhầm (MediaPipe rung,
 người cử động nhanh); thử trên dữ liệu webcam, làm mượt 2 giây nâng F1 macro
-của svm_rbf từ 0.82 lên 0.87 khi test trên lượt thu chưa thấy (trung bình 9 cặp lượt).
+của logistic_regression từ 0.79 lên 0.84 khi test trên lượt thu chưa thấy (trung bình 9 cặp lượt).
 
 File này không phát cảnh báo và không gọi UI.
 """

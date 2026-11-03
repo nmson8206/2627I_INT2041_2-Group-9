@@ -1,5 +1,5 @@
 {
-  "evaluated_at": "2026-11-03 21:29:47",
+  "evaluated_at": "2026-11-03 21:48:23",
   "n_samples": 289,
   "accuracy": 0.9343,
   "per_label": {
@@ -42,22 +42,21 @@
     }
   },
   "model_metadata": {
-    "model": "Feature hình học mắt + vai, svm_rbf",
+    "model": "Feature hình học mắt + vai, logistic_regression",
     "feature_names": [
       "shoulder_tilt_deg",
       "eye_tilt_deg",
       "neck_lateral_deg",
       "eye_height",
-      "face_scale",
-      "shoulder_width_ratio"
+      "face_scale"
     ],
     "cv_f1_macro": {
-      "logistic_regression": 0.7642,
-      "svm_rbf": 0.7508,
-      "random_forest": 0.7828
+      "logistic_regression": 0.7553,
+      "svm_rbf": 0.7451,
+      "random_forest": 0.7451
     },
     "n_train_samples": 518,
     "n_train_sessions": 4,
-    "trained_at": "2026-11-03 21:29:46"
+    "trained_at": "2026-11-03 21:48:23"
   }
 }

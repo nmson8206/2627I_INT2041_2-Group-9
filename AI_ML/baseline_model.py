@@ -223,8 +223,9 @@ def load_model(path: str | Path = DEFAULT_MODEL_PATH) -> TrainedModel:
 DEFAULT_GEOMETRIC_MODEL_PATH = Path("models/geometric_posture.joblib")
 DEFAULT_WEBCAM_DATA_DIR = Path("data/webcam_landmarks")
 # Mô hình dùng cho app, chọn bằng cách để riêng lần lượt 9 cặp lượt GOOD + BAD rồi
-# làm mượt 2 giây. So sánh lại khi có thêm lượt thu, nhất là của người khác.
-DEFAULT_GEOMETRIC_MODEL = "svm_rbf"
+# làm mượt 2 giây: logistic_regression F1 macro 0.84 (cặp thấp nhất 0.75), svm_rbf
+# 0.84 (thấp nhất 0.63). So sánh lại khi có thêm lượt thu, nhất là của người khác.
+DEFAULT_GEOMETRIC_MODEL = "logistic_regression"
 # Số mẫu làm mượt khi đánh giá: dữ liệu thu 5 mẫu/giây nên 10 mẫu = 2 giây,
 # khớp với posture_classifier.DEFAULT_WINDOW_SECONDS lúc chạy thật
 EVAL_SMOOTH_WINDOW = 10

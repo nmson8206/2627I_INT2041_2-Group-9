@@ -41,7 +41,27 @@ class GeometricFeatureTests(unittest.TestCase):
         # sw = 320 px, vai cách mắt 144 px, hai mắt cách nhau 64 px.
         self.assertAlmostEqual(self.feature(values, "eye_height"), 0.45, places=3)
         self.assertAlmostEqual(self.feature(values, "face_scale"), 0.2, places=3)
-        self.assertAlmostEqual(self.feature(values, "shoulder_width_ratio"), 0.5, places=3)
+
+    def test_same_scene_at_different_resolution_gives_same_features(self):
+        # Thu dữ liệu ở 1280x720 nhưng CameraManager mở 640x480: feature không được đổi
+        # khi cùng một cảnh chỉ khác độ phân giải.
+        np.testing.assert_allclose(
+            build_geometric_features(make_landmarks(), (1280, 720)),
+            build_geometric_features(make_landmarks(), (640, 360)),
+            rtol=1e-5,
+        )
+
+    def test_sitting_closer_or_farther_gives_same_features(self):
+        # Phóng to quanh tâm ảnh giống người ngồi gần hoặc xa camera hơn.
+        for scale in (0.8, 1.15):
+            arr = make_landmarks()
+            arr[:, :2] = 0.5 + (arr[:, :2] - 0.5) * scale
+            np.testing.assert_allclose(
+                build_geometric_features(arr, FRAME_SIZE),
+                build_geometric_features(make_landmarks(), FRAME_SIZE),
+                rtol=1e-4,
+                atol=1e-3,
+            )
 
     def test_head_tilt_changes_eye_tilt(self):
         arr = make_landmarks()

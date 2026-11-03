@@ -179,13 +179,14 @@ GEOMETRIC_REQUIRED = (LEFT_EYE, RIGHT_EYE, LEFT_SHOULDER, RIGHT_SHOULDER)
 
 # Thứ tự cố định, lúc train và lúc chạy phải giống nhau.
 # Khoảng cách chia cho độ rộng vai (sw) để không phụ thuộc người ngồi xa hay gần.
+# Không dùng sw / chiều rộng khung hình: feature đó không phân biệt được GOOD và BAD
+# nhưng làm SVM báo BAD hết khi đổi độ phân giải hoặc khoảng cách ngồi.
 GEOMETRIC_FEATURE_NAMES = (
     "shoulder_tilt_deg",    # |góc nghiêng đường nối hai vai|
     "eye_tilt_deg",         # |góc nghiêng đường nối hai mắt| (nghiêng đầu)
     "neck_lateral_deg",     # |góc lệch của đoạn giữa vai -> giữa mắt so với phương thẳng đứng|
     "eye_height",           # (y giữa vai - y giữa mắt) / sw: giảm khi cúi đầu, gù lưng
     "face_scale",           # khoảng cách hai mắt / sw: tăng khi đưa đầu về trước
-    "shoulder_width_ratio", # sw / chiều rộng khung hình: ngồi gần hay xa camera
 )
 GEOMETRIC_FEATURE_DIM = len(GEOMETRIC_FEATURE_NAMES)
 
@@ -250,6 +251,5 @@ def build_geometric_features(
         float(abs(np.degrees(np.arctan2(neck[0], -neck[1])))),
         (mid_sh[1] - mid_eye[1]) / sw,
         float(np.linalg.norm(l_eye - r_eye)) / sw,
-        sw / width,
     ]
     return np.asarray(features, dtype=np.float32)
