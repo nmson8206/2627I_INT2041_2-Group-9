@@ -82,16 +82,29 @@ def evaluate_arrays(
     groups: np.ndarray,
     report_dir: str | Path | None = DEFAULT_REPORT_DIR,
     report_name: str = "baseline_eval",
+    smooth_window: int = 1,
 ) -> EvaluationReport:
     """Đánh giá trên ma trận feature có sẵn.
 
     groups: tên nhóm của từng mẫu (lớp tư thế gốc, hoặc lượt thu webcam), để
     báo tỉ lệ đúng theo từng nhóm trong per_class_accuracy.
+    smooth_window: > 1 thì lấy trung bình xác suất BAD của smooth_window mẫu
+    gần nhất trong cùng nhóm trước khi gán nhãn, mô phỏng TemporalSmoother.
+    Chỉ có nghĩa khi mẫu trong mỗi nhóm xếp theo thời gian (lượt thu webcam).
     """
     if len(y_true) == 0:
         raise ValueError("Tập test rỗng, không thể đánh giá!")
 
-    y_pred = (predict_proba_bad(model, X) >= 0.5).astype(np.int64) * LABELS.index("BAD")
+    prob_bad = predict_proba_bad(model, X)
+    if smooth_window > 1:
+        prob_bad = prob_bad.copy()
+        for g in set(groups.tolist()):
+            idx = np.flatnonzero(groups == g)
+            cumsum = np.cumsum(np.insert(prob_bad[idx], 0, 0.0))
+            ends = np.arange(1, len(idx) + 1)
+            starts = np.maximum(ends - smooth_window, 0)
+            prob_bad[idx] = (cumsum[ends] - cumsum[starts]) / (ends - starts)
+    y_pred = (prob_bad >= 0.5).astype(np.int64) * LABELS.index("BAD")
     label_ids = list(range(len(LABELS)))
 
     precision, recall, f1, support = precision_recall_fscore_support(
