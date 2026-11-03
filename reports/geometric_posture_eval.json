@@ -1,62 +1,63 @@
 {
-  "evaluated_at": "2026-11-03 21:48:23",
-  "n_samples": 289,
-  "accuracy": 0.8962,
+  "evaluated_at": "2026-10-26 14:14:56",
+  "n_samples": 231,
+  "accuracy": 0.7922,
   "per_label": {
     "GOOD": {
-      "precision": 0.8768,
-      "recall": 0.9788,
-      "f1": 0.925,
-      "support": 189
+      "precision": 0.7823,
+      "recall": 0.8779,
+      "f1": 0.8273,
+      "support": 131
     },
     "BAD": {
-      "precision": 0.9487,
-      "recall": 0.74,
-      "f1": 0.8315,
+      "precision": 0.8095,
+      "recall": 0.68,
+      "f1": 0.7391,
       "support": 100
     }
   },
-  "macro_f1": 0.8782,
+  "macro_f1": 0.7832,
   "confusion_matrix": [
     [
-      185,
-      4
+      115,
+      16
     ],
     [
-      26,
-      74
+      32,
+      68
     ]
   ],
   "per_class_accuracy": {
-    "minh:4": {
+    "minh:2": {
       "label": "GOOD",
-      "correct": 185,
-      "total": 189,
-      "accuracy": 0.9788
+      "correct": 115,
+      "total": 131,
+      "accuracy": 0.8779
     },
     "minh:1": {
       "label": "BAD",
-      "correct": 74,
+      "correct": 68,
       "total": 100,
-      "accuracy": 0.74
+      "accuracy": 0.68
     }
   },
   "model_metadata": {
-    "model": "Feature hình học mắt + vai, logistic_regression",
+    "model": "Feature hình học mặt + vai, logistic_regression",
     "feature_names": [
       "shoulder_tilt_deg",
       "eye_tilt_deg",
       "neck_lateral_deg",
+      "nose_height",
       "eye_height",
-      "face_scale"
+      "mouth_height",
+      "head_offset_x",
+      "face_scale",
+      "head_depth",
+      "shoulder_width_ratio"
     ],
-    "cv_f1_macro": {
-      "logistic_regression": 0.7553,
-      "svm_rbf": 0.7451,
-      "random_forest": 0.7451
-    },
-    "n_train_samples": 518,
-    "n_train_sessions": 4,
-    "trained_at": "2026-11-03 21:48:23"
+    "cv_f1_macro": {},
+    "n_train_samples": 220,
+    "n_train_sessions": 2,
+    "trained_at": "2026-10-26 14:14:56"
   }
 }

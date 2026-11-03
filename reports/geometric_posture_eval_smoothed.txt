@@ -1,5 +1,3 @@
-Đánh giá Feature hình học mắt + vai, logistic_regression lúc 2026-11-03 21:48:23
-
 Số mẫu test: 289
 Accuracy   : 0.9343
 F1 macro   : 0.9236

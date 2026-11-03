@@ -1,7 +1,7 @@
 """Mô hình baseline phân loại tư thế GOOD / BAD.
 
 Có hai mô hình, cùng dùng predict / save_model / load_model:
-- "geometric": feature hình học từ mắt và vai (feature_builder.build_geometric_features),
+- "geometric": feature hình học từ mặt và vai (feature_builder.build_geometric_features),
   train trên dữ liệu tự thu bằng webcam (AI_ML/webcam_collector.py). Đây là mô
   hình dùng cho app, vì webcam laptop thường chỉ thấy từ vai trở lên.
 - "hog": HOG + SVM trên ảnh khung xương SPD-YOLO, nhãn lấy từ dataset_loader
@@ -222,13 +222,6 @@ def load_model(path: str | Path = DEFAULT_MODEL_PATH) -> TrainedModel:
 
 DEFAULT_GEOMETRIC_MODEL_PATH = Path("models/geometric_posture.joblib")
 DEFAULT_WEBCAM_DATA_DIR = Path("data/webcam_landmarks")
-# Mô hình dùng cho app, chọn bằng cách để riêng lần lượt 9 cặp lượt GOOD + BAD rồi
-# làm mượt 2 giây: logistic_regression F1 macro 0.84 (cặp thấp nhất 0.75), svm_rbf
-# 0.84 (thấp nhất 0.63). So sánh lại khi có thêm lượt thu, nhất là của người khác.
-DEFAULT_GEOMETRIC_MODEL = "logistic_regression"
-# Số mẫu làm mượt khi đánh giá: dữ liệu thu 5 mẫu/giây nên 10 mẫu = 2 giây,
-# khớp với posture_classifier.DEFAULT_WINDOW_SECONDS lúc chạy thật
-EVAL_SMOOTH_WINDOW = 10
 
 
 @dataclass
@@ -306,42 +299,26 @@ def _geometric_candidates() -> Dict[str, Pipeline]:
     }
 
 
-def train_geometric(
-    X: np.ndarray,
-    y: np.ndarray,
-    groups: np.ndarray,
-    model_name: Optional[str] = None,
-) -> TrainedModel:
-    """Train mô hình feature hình học.
-
-    model_name: tên trong _geometric_candidates() để dùng cố định. Mặc định
-    None: tự chọn mô hình có F1 macro cao nhất khi kiểm định chéo theo lượt thu.
-    Lưu ý: với 2 lượt mỗi nhãn, random forest từng dẫn đầu nhưng sụp hẳn
-    (nhận đúng GOOD 61%) khi thêm một lượt GOOD ngồi thẳng hơn, vì cây quyết
-    định không ngoại suy được ra ngoài vùng đã thấy. Đừng cố định mô hình khi
-    dữ liệu còn ít lượt.
-    """
+def train_geometric(X: np.ndarray, y: np.ndarray, groups: np.ndarray) -> TrainedModel:
+    """Chọn mô hình tốt nhất theo F1 macro khi kiểm định chéo theo lượt thu."""
     if len(set(y.tolist())) < 2:
         raise ValueError("Cần có cả mẫu GOOD và BAD!")
     n_splits = min(5, len(set(groups[y == 0])), len(set(groups[y == 1])))
 
     scores = {}
-    if n_splits >= 2:
+    if n_splits < 2:
+        # Chưa đủ lượt để kiểm định chéo: dùng mô hình đơn giản nhất, ít overfit nhất
+        best = "logistic_regression"
+        print(f"[!] Mỗi nhãn cần ít nhất 2 lượt thu để chọn mô hình, tạm dùng {best}")
+    else:
         for name, pipe in _geometric_candidates().items():
             cv = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=42)
             scores[name] = float(np.mean(cross_val_score(
                 pipe, X, y, groups=groups, cv=cv, scoring="f1_macro"
             )))
             print(f"    {name:<20} F1 macro (CV theo lượt) = {scores[name]:.4f}")
-
-    if model_name is not None:
-        best = model_name
-    elif scores:
         best = max(scores, key=scores.get)
-    else:
-        best = DEFAULT_GEOMETRIC_MODEL
-        print("[!] Mỗi nhãn cần ít nhất 2 lượt thu để tự chọn mô hình")
-    print(f"[✓] Dùng {best}")
+        print(f"[✓] Chọn {best}")
 
     pipeline = _geometric_candidates()[best].fit(X, y)
     return TrainedModel(
@@ -349,7 +326,7 @@ def train_geometric(
         feature_dim=GEOMETRIC_FEATURE_DIM,
         feature_type="geometric",
         metadata={
-            "model": f"Feature hình học mắt + vai, {best}",
+            "model": f"Feature hình học mặt + vai, {best}",
             "feature_names": list(GEOMETRIC_FEATURE_NAMES),
             "cv_f1_macro": {k: round(v, 4) for k, v in scores.items()},
             "n_train_samples": int(len(y)),
@@ -378,23 +355,16 @@ if __name__ == "__main__":
                   f"({len(set(data.groups[test_idx]))} lượt thu để riêng)")
 
             print("\n=== HUẤN LUYỆN MÔ HÌNH FEATURE HÌNH HỌC ===")
-            model = bm.train_geometric(data.X[train_idx], y_train, data.groups[train_idx],
-                                       model_name=DEFAULT_GEOMETRIC_MODEL)
+            model = bm.train_geometric(data.X[train_idx], y_train, data.groups[train_idx])
 
-            print("\n=== ĐÁNH GIÁ TRÊN CÁC LƯỢT THU ĐỂ RIÊNG (từng khung) ===")
+            print("\n=== ĐÁNH GIÁ TRÊN CÁC LƯỢT THU ĐỂ RIÊNG ===")
             evaluate_arrays(model, data.X[test_idx], data.y[test_idx],
                             groups=data.groups[test_idx], report_name="geometric_posture_eval")
-
-            print(f"\n=== ĐÁNH GIÁ SAU KHI LÀM MƯỢT {EVAL_SMOOTH_WINDOW} MẪU (2 GIÂY) ===")
-            evaluate_arrays(model, data.X[test_idx], data.y[test_idx],
-                            groups=data.groups[test_idx], smooth_window=EVAL_SMOOTH_WINDOW,
-                            report_name="geometric_posture_eval_smoothed")
 
         print("\n=== HUẤN LUYỆN MODEL CUỐI TRÊN TOÀN BỘ DỮ LIỆU ===")
 
         # Model dùng cho app được train lại trên toàn bộ dữ liệu
-        final = bm.train_geometric(data.X, data.y, data.groups,
-                                   model_name=DEFAULT_GEOMETRIC_MODEL)
+        final = bm.train_geometric(data.X, data.y, data.groups)
         bm.save_model(final, DEFAULT_GEOMETRIC_MODEL_PATH)
         sys.exit(0)
 
