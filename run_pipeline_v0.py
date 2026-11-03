@@ -5,6 +5,7 @@ import time
 
 import cv2
 
+from AI_ML.model_service import ModelService, RuleBasedPostureClassifier
 from computer_vision.camera_manager import CameraManager
 from posture_pipeline import PosturePipeline
 
@@ -119,7 +120,7 @@ def draw_debug(frame, packet, result, fps):
 
     metric("Posture", label, 30, color)
     metric("FPS", f"{fps:.1f}", 60)
-    metric("Landmark visibility", f"{result.confidence:.2f}", 90)
+    metric("Confidence", f"{result.confidence:.2f}", 90)
 
     metric(
         "Shoulder tilt",
@@ -162,6 +163,10 @@ def main():
     parser.add_argument(
         "--no-preview", action="store_true"
     )
+    parser.add_argument(
+        "--classifier", choices=["model", "rule"], default="model",
+        help="model: model da train; rule: luat V0 theo do nghieng",
+    )
 
     args = parser.parse_args()
 
@@ -176,7 +181,11 @@ def main():
     overlay_enabled = True
 
     try:
-        pipeline = PosturePipeline()
+        classifier = (
+            ModelService() if args.classifier == "model"
+            else RuleBasedPostureClassifier()
+        )
+        pipeline = PosturePipeline(classifier=classifier)
 
         start_time = time.monotonic()
         previous_time = start_time
@@ -223,7 +232,7 @@ def main():
                 print(
                     f"frame={result.frame_id} "
                     f"posture={result.label.value} "
-                    f"visibility={result.confidence:.2f}"
+                    f"confidence={result.confidence:.2f}"
                 )
                 last_print = now
 
