@@ -1,0 +1,18 @@
+Đánh giá Feature hình học mắt + vai, svm_rbf lúc 2026-11-03 21:29:47
+
+Số mẫu test: 289
+Accuracy   : 0.9343
+F1 macro   : 0.9236
+
+Nhãn   Precision  Recall      F1  Số mẫu
+GOOD      0.9087  1.0000  0.9521     189
+BAD       1.0000  0.8100  0.8950     100
+
+Ma trận nhầm lẫn (hàng = thật, cột = dự đoán):
+         GOOD    BAD
+GOOD      189      0
+BAD        19     81
+
+Tỉ lệ đúng theo nhóm (lớp tư thế gốc hoặc lượt thu webcam):
+  minh:4               (GOOD): 189/189 = 1.00
+  minh:1               (BAD ):  81/100 = 0.81
