@@ -392,17 +392,32 @@ QLabel#stateDetail {
     line-height: 1.5;
 }
 
-QLabel#infoHeading {
-    color: #1e293b;
-    font-size: 13px;
-    font-weight: 750;
-    letter-spacing: 0.3px;
+QLabel#resultMeta {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 500;
 }
 
-QLabel#infoText {
-    color: #475569;
+QFrame#reminderPanel {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+QFrame#reminderPanel[status="warning"] {
+    background-color: #fffbeb;
+    border-color: #fde68a;
+}
+
+QLabel#reminderTitle {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+QLabel#reminderDetail {
+    color: #64748b;
     font-size: 12px;
-    line-height: 1.5;
 }
 
 QLabel#privacyNote {
