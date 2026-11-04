@@ -1,7 +1,7 @@
 """Thanh tiêu đề trên cùng của ứng dụng.
 
 File này quản lý:
-- Định danh thương hiệu nhóm: "TƯ THẾ AI" và mô tả ngắn.
+- Tiêu đề trang và mô tả ngắn.
 - Huy hiệu hiển thị trạng thái kết nối của camera (Chưa kết nối, Đang nhận video...).
 - Cập nhật trạng thái linh hoạt qua hàm set_connection_status().
 """
@@ -24,8 +24,9 @@ class HeaderWidget(QWidget):
         title_group = QVBoxLayout()
         title_group.setSpacing(4)
 
-        self.eyebrow = QLabel("TƯ THẾ AI  /  WORKSPACE")
+        self.eyebrow = QLabel()
         self.eyebrow.setObjectName("eyebrow")
+        self.eyebrow.hide()
 
         self.page_title = QLabel("Theo dõi tư thế ngồi")
         self.page_title.setObjectName("pageTitle")
@@ -35,7 +36,6 @@ class HeaderWidget(QWidget):
         )
         self.page_subtitle.setObjectName("subtitle")
 
-        title_group.addWidget(self.eyebrow)
         title_group.addWidget(self.page_title)
         title_group.addWidget(self.page_subtitle)
         row.addLayout(title_group)

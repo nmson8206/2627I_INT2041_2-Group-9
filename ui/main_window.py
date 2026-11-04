@@ -55,7 +55,7 @@ class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
 
-        self.setWindowTitle("Tư thế AI | Hệ thống theo dõi tư thế ngồi")
+        self.setWindowTitle("Hệ thống theo dõi tư thế ngồi")
         self.setMinimumSize(1040, 680)
         self.resize(1280, 820)
 
@@ -168,21 +168,18 @@ class MainWindow(QMainWindow):
         self.pages.setCurrentIndex(index)
 
         if index == 0:
-            self.header.eyebrow.setText("TƯ THẾ AI  /  WORKSPACE")
             self.header.page_title.setText("Theo dõi tư thế ngồi")
             self.header.page_subtitle.setText(
                 "Giữ tư thế thoải mái trong lúc học tập và làm việc."
             )
             self.header.connection_badge.show()
         elif index == 1:
-            self.header.eyebrow.setText("TƯ THẾ AI  /  ANALYTICS")
             self.header.page_title.setText("Lịch sử & Thống kê")
             self.header.page_subtitle.setText(
                 "Theo dõi lịch sử và các chỉ số thống kê phiên làm việc."
             )
             self.header.connection_badge.hide()
         elif index == 2:
-            self.header.eyebrow.setText("TƯ THẾ AI  /  SETTINGS")
             self.header.page_title.setText("Cài đặt hệ thống")
             self.header.page_subtitle.setText(
                 "Cấu hình thiết bị camera và thông số ngưỡng cảnh báo."
@@ -245,7 +242,7 @@ class MainWindow(QMainWindow):
 def run() -> int:
     """Khởi chạy cửa sổ chính của ứng dụng."""
     app = QApplication.instance() or QApplication([])
-    app.setApplicationName("Tư thế AI")
+    app.setApplicationName("Hệ thống theo dõi tư thế ngồi")
     window = MainWindow()
     window.show()
     return app.exec()
