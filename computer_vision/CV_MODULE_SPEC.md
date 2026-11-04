@@ -127,7 +127,6 @@ Các điểm tối thiểu nên thống nhất:
 left_eye, right_eye
 left_ear, right_ear
 left_shoulder, right_shoulder
-left_hip, right_hip
 ```
 
 - Có thể lấy thêm các điểm khác nếu AI cần.
