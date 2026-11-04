@@ -5,11 +5,12 @@ Chạy: QT_QPA_PLATFORM=offscreen python -m unittest discover -s tests -p 'test_
 import unittest
 from unittest.mock import patch
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QImage
 from PySide6.QtTest import QSignalSpy, QTest
 from PySide6.QtWidgets import QApplication
 
+from backend.contracts import PostureLabel, PostureResult
 from ui.main_window import MainWindow
 
 
@@ -168,6 +169,81 @@ class TrackingUITest(unittest.TestCase):
         self.assertEqual(self.video.tracking_state, 'stopping')
         self.window.set_monitoring(False)
         self.assertEqual(self.video.tracking_state, 'idle')
+
+    def test_posture_result_mapping_and_missing_data(self):
+        self.start()
+        card = self.window.status_card
+        self.window.show_result(PostureResult(0, 1.0, PostureLabel.GOOD, .86))
+        self.assertEqual(self.window.state_label.text(), 'Tư thế phù hợp')
+        self.assertEqual(card.state_panel.property('status'), 'good')
+        self.assertIn('86%', card.result_meta.text())
+        self.window.show_result(PostureResult(1, 2.0, PostureLabel.BAD, .74))
+        self.assertEqual(self.window.state_label.text(), 'Cần điều chỉnh')
+        self.assertEqual(card.state_panel.property('status'), 'warning')
+        # BAD tự nó không được phát nhắc nhở: điều kiện do backend quyết định.
+        self.assertEqual(card.warning_panel.property('status'), 'idle')
+        self.window.show_warning('Hãy chỉnh lại tư thế ngồi.')
+        self.window.show_result(PostureResult(2, 3.0, PostureLabel.UNKNOWN, 0.0))
+        self.assertEqual(self.window.state_label.text(), 'Chưa đủ dữ liệu')
+        self.assertTrue(card.result_meta.isHidden())
+        self.assertEqual(card.warning_panel.property('status'), 'idle')
+
+    def test_old_results_are_ignored_and_new_session_resets_order(self):
+        self.start()
+        self.window.show_result(PostureResult(10, 10.0, PostureLabel.GOOD, .9))
+        self.window.show_result(PostureResult(9, 9.0, PostureLabel.BAD, .9))
+        self.assertEqual(self.window.state_label.text(), 'Tư thế phù hợp')
+        self.window.stop_button.click()
+        self.window.set_monitoring(False)
+        self.start()
+        self.window.show_result(PostureResult(0, 11.0, PostureLabel.BAD, .8))
+        self.assertEqual(self.window.state_label.text(), 'Cần điều chỉnh')
+
+    def test_warning_is_inline_and_does_not_steal_focus(self):
+        self.start()
+        self.window.action_button.setFocus()
+        focus = self.app.focusWidget()
+        card = self.window.status_card
+        self.window.show_warning('Hãy chỉnh lại tư thế ngồi.')
+        self.window.show_warning('Hãy chỉnh lại tư thế ngồi.')
+        self.assertEqual(card.warning_detail.text(), 'Hãy chỉnh lại tư thế ngồi.')
+        self.assertEqual(card.warning_panel.property('status'), 'warning')
+        self.assertIs(self.app.focusWidget(), focus)
+        self.assertTrue(self.window.stop_button.isEnabled())
+        self.window.show_warning('   ')
+        self.assertEqual(card.warning_detail.text(), 'Hãy chỉnh lại tư thế ngồi.')
+        self.window.show_result(PostureResult(0, 1.0, PostureLabel.GOOD, .9))
+        self.assertEqual(card.warning_panel.property('status'), 'idle')
+
+    def test_queued_result_and_warning_do_not_overwrite_paused_ui(self):
+        class Events(QObject):
+            result = Signal(object)
+            warning = Signal(str)
+        events = Events()
+        events.result.connect(self.window.show_result, Qt.ConnectionType.QueuedConnection)
+        events.warning.connect(self.window.show_warning, Qt.ConnectionType.QueuedConnection)
+        self.start()
+        events.result.emit(PostureResult(0, 1.0, PostureLabel.BAD, .9))
+        events.warning.emit('Nhắc nhở đến muộn')
+        self.window.action_button.click()
+        self.window.set_monitoring(True, True)
+        self.app.processEvents()
+        self.assertEqual(self.window.state_label.text(), 'Đã tạm dừng')
+        self.assertEqual(self.window.status_card.warning_panel.property('status'), 'idle')
+        self.window.action_button.click()
+        self.window.set_monitoring(True)
+        events.result.emit(PostureResult(1, 2.0, PostureLabel.BAD, .9))
+        events.warning.emit('Hãy điều chỉnh tư thế.')
+        self.app.processEvents()
+        self.assertEqual(self.window.state_label.text(), 'Cần điều chỉnh')
+        self.assertEqual(self.window.status_card.warning_detail.text(), 'Hãy điều chỉnh tư thế.')
+        self.window.show_error('Lỗi camera')
+        events.warning.emit('Nhắc nhở cũ')
+        self.app.processEvents()
+        self.assertEqual(self.window.status_card.warning_panel.property('status'), 'idle')
+        self.window.set_monitoring(False)
+        self.start()
+        self.assertEqual(self.window.status_card.warning_panel.property('status'), 'idle')
 
     def test_repeated_frames_leave_controls_responsive(self):
         self.start()

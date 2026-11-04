@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from backend.app_controller import AppController
+from backend.contracts import PostureResult
 from .footer import FooterWidget
 from .header import HeaderWidget
 from .sidebar import COLLAPSED_WIDTH, EXPANDED_WIDTH, SidebarWidget
@@ -58,6 +59,7 @@ class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self._last_error: str | None = None
+        self._last_result_frame_id = -1
 
         self.setWindowTitle("Hệ thống theo dõi tư thế ngồi")
         self.setMinimumSize(1040, 680)
@@ -209,6 +211,8 @@ class MainWindow(QMainWindow):
     # ==========================================================================
     def _on_start(self) -> None:
         self._last_error = None
+        self._last_result_frame_id = -1
+        self.status_card.clear_warning()
         self.header.set_connection_status("Đang kết nối camera", "idle")
         self.status_card.set_posture_status(
             "idle", "Đang kết nối", "Đang chờ hệ thống bắt đầu theo dõi."
@@ -216,6 +220,7 @@ class MainWindow(QMainWindow):
         self.start_requested.emit()
 
     def _on_pause(self) -> None:
+        self.status_card.clear_warning()
         self.header.set_connection_status("Đang tạm dừng", "paused")
         self.status_card.set_posture_status(
             "idle", "Đang tạm dừng", "Đang chờ hệ thống xác nhận."
@@ -223,6 +228,7 @@ class MainWindow(QMainWindow):
         self.pause_requested.emit()
 
     def _on_resume(self) -> None:
+        self.status_card.clear_warning()
         self.header.set_connection_status("Đang tiếp tục", "paused")
         self.status_card.set_posture_status(
             "idle", "Đang tiếp tục", "Đang chờ hệ thống xác nhận."
@@ -230,6 +236,7 @@ class MainWindow(QMainWindow):
         self.resume_requested.emit()
 
     def _on_stop(self) -> None:
+        self.status_card.clear_warning()
         self.header.set_connection_status("Đang kết thúc", "paused")
         self.status_card.set_posture_status(
             "idle", "Đang kết thúc", "Đang chờ hệ thống dừng theo dõi."
@@ -249,6 +256,7 @@ class MainWindow(QMainWindow):
         if state == self.video_card.tracking_state:
             return
         self.video_card.set_tracking_state(state)
+        self.status_card.clear_warning()
         if not active and self._last_error is not None:
             self.show_error(self._last_error)
         elif not active:
@@ -273,6 +281,7 @@ class MainWindow(QMainWindow):
         Backend gọi set_monitoring(False) sau khi dừng an toàn.
         """
         self._last_error = message
+        self.status_card.clear_warning()
         if self.video_card.tracking_state != "idle":
             self.video_card.set_tracking_state("error")
         self.video_card.clear_frame(
@@ -303,6 +312,22 @@ class MainWindow(QMainWindow):
         """Bỏ qua kết quả đến muộn sau khi pause/stop hoặc khi đang lỗi."""
         if self.video_card.accepts_updates:
             self.status_card.set_posture_status(state_type, title, detail)
+
+    @Slot(object)
+    def show_result(self, result: PostureResult) -> None:
+        """Backend truyền PostureResult; bỏ kết quả cũ/đảo thứ tự trong phiên."""
+        if not self.video_card.accepts_updates:
+            return
+        if result.frame_id <= self._last_result_frame_id:
+            return
+        self._last_result_frame_id = result.frame_id
+        self.status_card.set_result(result)
+
+    @Slot(str)
+    def show_warning(self, message: str) -> None:
+        """Backend sở hữu điều kiện cảnh báo/cooldown, UI chỉ hiển thị event."""
+        if self.video_card.accepts_updates and message.strip():
+            self.status_card.show_warning(message.strip())
 
     def _apply_styles(self) -> None:
         """Nạp kiểu dáng từ file style.qss."""
