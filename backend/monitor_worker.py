@@ -1,4 +1,5 @@
 from computer_vision.camera_manager import CameraManager
+from backend.alert_policy import AlertPolicy
 
 from threading import Event
 
@@ -10,6 +11,7 @@ class MonitorWorker(QThread):
     frame_ready = Signal(QImage)
     error_occurred = Signal(str)
 
+    alert_triggered = Signal(str)
     def __init__(self,
                  camera_index: int = 0,
                  target_fps: float = 30,
@@ -23,6 +25,8 @@ class MonitorWorker(QThread):
         self.camera_index = camera_index
         self.frame_interval = 1.0/target_fps
         self.stop_event = Event()
+
+        self.alert_policy = AlertPolicy(time = 5.0, cooldown = 30.0)
 
     def stop(self) -> None:
         self.stop_event.set()
@@ -59,8 +63,11 @@ class MonitorWorker(QThread):
                 else:
                     consecutive_failures = 0
 
-                    height, width = frame.shape[:2]
+                    is_bad_posture = False
+                    if self.alert_policy.evaluate(is_bad_posture):
+                        self.alert_triggered.emit("Ngồi thằng lên bro")
 
+                    height, width = frame.shape[:2]
                     image = QImage(
                         frame.data,
                         width,

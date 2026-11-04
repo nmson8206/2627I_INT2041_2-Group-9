@@ -3,10 +3,15 @@
 File này quản lý:
 - Khung đánh giá tư thế với màu sắc cảnh báo linh hoạt (Tốt, Cảnh báo, Xấu).
 - Cập nhật tiêu đề và nội dung nhắc nhở qua hàm set_posture_status().
-- Danh sách lưu ý thói quen ngồi và cam kết xử lý hình ảnh cục bộ.
+- Hiển thị kết quả theo contract chung và nhắc nhở do backend gửi.
 """
 
+import math
+
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout, QWidget
+
+from backend.contracts import PostureLabel, PostureResult
 
 
 class StatusCardWidget(QFrame):
@@ -35,15 +40,23 @@ class StatusCardWidget(QFrame):
 
         self.state_label = QLabel("Chưa có dữ liệu")
         self.state_label.setObjectName("stateTitle")
+        self.state_label.setWordWrap(True)
+        self.state_label.setTextFormat(Qt.TextFormat.PlainText)
 
         self.state_detail = QLabel(
             "Bật theo dõi để xem phản hồi về tư thế của bạn."
         )
         self.state_detail.setObjectName("stateDetail")
+        self.state_detail.setTextFormat(Qt.TextFormat.PlainText)
         self.state_detail.setWordWrap(True)
 
         panel_layout.addWidget(self.state_label)
         panel_layout.addWidget(self.state_detail)
+        self.result_meta = QLabel()
+        self.result_meta.setObjectName("resultMeta")
+        self.result_meta.setWordWrap(True)
+        self.result_meta.hide()
+        panel_layout.addWidget(self.result_meta)
         layout.addWidget(self.state_panel)
 
         line = QFrame()
@@ -51,18 +64,21 @@ class StatusCardWidget(QFrame):
         line.setStyleSheet("color: #e2e8f0; margin: 4px 0;")
         layout.addWidget(line)
 
-        info_title = QLabel("Trong phiên theo dõi")
-        info_title.setObjectName("infoHeading")
-        layout.addWidget(info_title)
-
-        info = QLabel(
-            "•  Trạng thái được hiển thị tại đây\n"
-            "•  Nhắc nhở sẽ xuất hiện khi cần\n"
-            "•  Bạn có thể tạm dừng bất cứ lúc nào"
-        )
-        info.setObjectName("infoText")
-        info.setWordWrap(True)
-        layout.addWidget(info)
+        self.warning_panel = QFrame()
+        self.warning_panel.setObjectName("reminderPanel")
+        reminder_layout = QVBoxLayout(self.warning_panel)
+        reminder_layout.setContentsMargins(14, 14, 14, 14)
+        reminder_layout.setSpacing(6)
+        self.warning_title = QLabel("Nhắc nhở")
+        self.warning_title.setObjectName("reminderTitle")
+        self.warning_detail = QLabel()
+        self.warning_detail.setObjectName("reminderDetail")
+        self.warning_detail.setWordWrap(True)
+        self.warning_detail.setTextFormat(Qt.TextFormat.PlainText)
+        reminder_layout.addWidget(self.warning_title)
+        reminder_layout.addWidget(self.warning_detail)
+        layout.addWidget(self.warning_panel)
+        self.clear_warning()
         layout.addStretch(1)
 
         privacy = QLabel("Định hướng: xử lý hình ảnh cục bộ trên thiết bị.")
@@ -71,15 +87,51 @@ class StatusCardWidget(QFrame):
         layout.addWidget(privacy)
 
     def set_posture_status(
-        self, state_type: str, title: str, detail: str
+        self, state_type: str, title: str, detail: str, metadata: str = ""
     ) -> None:
         """Cập nhật trạng thái và màu sắc phản hồi tư thế từ AI/CV."""
+        self.result_meta.setText(metadata)
+        self.result_meta.setVisible(bool(metadata))
         self.state_label.setText(title)
         self.state_detail.setText(detail)
         self._set_status_property(self.state_panel, state_type)
 
+    def set_result(self, result: PostureResult) -> None:
+        """Chỉ trình bày nhãn AI đã cung cấp, không tự phân loại/ngưỡng hóa."""
+        presentation = {
+            PostureLabel.GOOD: (
+                "good", "Tư thế phù hợp", "Tiếp tục duy trì tư thế thoải mái."
+            ),
+            PostureLabel.BAD: (
+                "warning", "Cần điều chỉnh", "Hãy kiểm tra lại tư thế đầu và vai."
+            ),
+            PostureLabel.UNKNOWN: (
+                "idle", "Chưa đủ dữ liệu", "Hãy giữ đầu và vai trong khung hình để hệ thống đánh giá."
+            ),
+        }
+        state, title, detail = presentation.get(result.label, presentation[PostureLabel.UNKNOWN])
+        metadata = ""
+        if result.label in (PostureLabel.GOOD, PostureLabel.BAD):
+            if math.isfinite(result.confidence) and 0 <= result.confidence <= 1:
+                metadata = f"Độ tin cậy mô hình: {result.confidence:.0%}"
+        self.set_posture_status(state, title, detail, metadata)
+        if result.label != PostureLabel.BAD:
+            self.clear_warning()
+
+    def show_warning(self, message: str) -> None:
+        """Hiện sự kiện backend gửi, không popup/âm thanh/timer hay cooldown riêng."""
+        self.warning_title.setText("Đến lúc chỉnh tư thế")
+        self.warning_detail.setText(message)
+        self._set_status_property(self.warning_panel, "warning")
+
+    def clear_warning(self) -> None:
+        self.warning_title.setText("Nhắc nhở")
+        self.warning_detail.setText("Không có nhắc nhở cần hiển thị.")
+        self._set_status_property(self.warning_panel, "idle")
+
     def reset_status(self) -> None:
         """Đặt lại trạng thái ban đầu khi chưa có phiên theo dõi."""
+        self.clear_warning()
         self.set_posture_status(
             "idle",
             "Chưa có dữ liệu",
@@ -88,6 +140,8 @@ class StatusCardWidget(QFrame):
 
     def _set_status_property(self, widget: QWidget, status: str) -> None:
         """Cập nhật dynamic property trong Qt để áp dụng lại kiểu QSS tương ứng."""
+        if widget.property("status") == status:
+            return
         widget.setProperty("status", status)
         widget.style().unpolish(widget)
         widget.style().polish(widget)
