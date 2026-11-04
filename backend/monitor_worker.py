@@ -36,9 +36,10 @@ class MonitorWorker(QThread):
         self.stop_event.set()
 
     def run(self) -> None:
-        camera = CameraManager(self.camera_index)
+        camera = None
 
         try:
+            camera = CameraManager(self.camera_index)
             if not camera.open():
                 if not self.stop_event.is_set():
                     self.error_occurred.emit(f"Failed to open camera {self.camera_index}")
@@ -59,7 +60,7 @@ class MonitorWorker(QThread):
                 if self.stop_event.is_set():
                     break
 
-                if not success:
+                if not success or frame is None:
                     consecutive_failures += 1
 
                     if consecutive_failures >= 10:
@@ -107,9 +108,10 @@ class MonitorWorker(QThread):
                 self.error_occurred.emit(str(error))
 
         finally:
-            try:
-                camera.release()
-            except Exception as error:
-                self.error_occurred.emit(
-                    f"Failed to release camera: {error}"
-                )
+            if camera is not None:
+                try:
+                    camera.release()
+                except Exception as error:
+                    self.error_occurred.emit(
+                        f"Failed to release camera: {error}"
+                    )
