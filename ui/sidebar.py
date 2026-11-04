@@ -94,7 +94,7 @@ class SidebarWidget(QFrame):
         self.btn_toggle.clicked.connect(self.toggle)
         self.top_row.addWidget(self.btn_toggle)
 
-        # Logo Nhận diện Tư thế AI & Tên hệ thống (chỉ hiện khi mở rộng)
+        # Logo và Tên hệ thống (chỉ hiện khi mở rộng)
         self.brand_widget = QWidget()
         self.brand_widget.setObjectName("brandWidget")
         brand_layout = QHBoxLayout(self.brand_widget)
