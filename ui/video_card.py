@@ -169,7 +169,8 @@ class VideoCardWidget(QFrame):
         if not self.accepts_updates or frame.isNull():
             return
 
-        self._latest_frame = frame.copy()
+        # Lật gương theo chiều ngang để người dùng thấy mình như đang soi gương
+        self._latest_frame = frame.mirrored(True, False)
         self._set_video_visible(True)
         self._display_latest_frame()
 

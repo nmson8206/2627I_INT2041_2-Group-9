@@ -24,9 +24,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from backend.app_controller import AppController
+from backend.contracts import PostureResult
 from .footer import FooterWidget
 from .header import HeaderWidget
-from .sidebar import SidebarWidget
+from .sidebar import COLLAPSED_WIDTH, EXPANDED_WIDTH, SidebarWidget
 from .status_card import StatusCardWidget
 from .video_card import VideoCardWidget
 
@@ -37,7 +39,9 @@ def load_stylesheet() -> str:
     """Đọc file QSS riêng biệt để tách mã kiểu dáng khỏi logic Python."""
     if STYLE_PATH.exists():
         try:
-            return STYLE_PATH.read_text(encoding="utf-8")
+            return STYLE_PATH.read_text(encoding="utf-8").replace(
+                "{{ICONS_DIR}}", (STYLE_PATH.parent / "icons").as_posix()
+            )
         except OSError as e:
             print(f"[!] Không thể đọc file style.qss: {e}")
     return ""
@@ -54,6 +58,8 @@ class MainWindow(QMainWindow):
 
     def __init__(self) -> None:
         super().__init__()
+        self._last_error: str | None = None
+        self._last_result_frame_id = -1
 
         self.setWindowTitle("Hệ thống theo dõi tư thế ngồi")
         self.setMinimumSize(1040, 680)
@@ -109,6 +115,20 @@ class MainWindow(QMainWindow):
         self._setup_compatibility_aliases()
 
         self._apply_styles()
+        # Đủ chỗ cho video và thẻ trạng thái ngay cả khi mở rộng sidebar.
+        expanded_minimum = (
+            self.minimumSizeHint().width() + EXPANDED_WIDTH - COLLAPSED_WIDTH
+        )
+        self.setMinimumWidth(max(self.minimumWidth(), expanded_minimum))
+
+        self.controller = AppController(self)
+    def showEvent(self, event) -> None:  # noqa: N802 - Qt override
+        super().showEvent(event)
+        # Qt hoàn tất kích thước chữ/widget theo QSS khi cửa sổ được hiển thị.
+        self.setMinimumWidth(max(
+            self.minimumWidth(),
+            self.minimumSizeHint().width() + EXPANDED_WIDTH - self.sidebar.width(),
+        ))
 
     def _build_tracking_page(self) -> QWidget:
         """Dựng trang theo dõi trực tiếp gồm khung video camera và bảng trạng thái."""
@@ -190,47 +210,124 @@ class MainWindow(QMainWindow):
     # ĐIỀU PHỐI TRẠNG THÁI CAMERA
     # ==========================================================================
     def _on_start(self) -> None:
-        self.header.set_connection_status("Đang chờ luồng video", "active")
+        self._last_error = None
+        self._last_result_frame_id = -1
+        self.status_card.clear_warning()
+        self.header.set_connection_status("Đang kết nối camera", "idle")
         self.status_card.set_posture_status(
-            "good", "Đang theo dõi", "Đang chờ dữ liệu đánh giá tư thế."
+            "idle", "Đang kết nối", "Đang chờ hệ thống bắt đầu theo dõi."
         )
         self.start_requested.emit()
 
     def _on_pause(self) -> None:
-        self.header.set_connection_status("Đã tạm dừng", "paused")
+        self.status_card.clear_warning()
+        self.header.set_connection_status("Đang tạm dừng", "paused")
         self.status_card.set_posture_status(
-            "warning", "Đã tạm dừng", "Nhấn tiếp tục để theo dõi trở lại."
+            "idle", "Đang tạm dừng", "Đang chờ hệ thống xác nhận."
         )
         self.pause_requested.emit()
 
     def _on_resume(self) -> None:
-        self.header.set_connection_status("Đang theo dõi", "active")
+        self.status_card.clear_warning()
+        self.header.set_connection_status("Đang tiếp tục", "paused")
         self.status_card.set_posture_status(
-            "good", "Đang theo dõi", "Đang chờ dữ liệu đánh giá tư thế."
+            "idle", "Đang tiếp tục", "Đang chờ hệ thống xác nhận."
         )
         self.resume_requested.emit()
 
     def _on_stop(self) -> None:
-        self.header.set_connection_status("Camera chưa kết nối", "idle")
-        self.status_card.reset_status()
+        self.status_card.clear_warning()
+        self.header.set_connection_status("Đang kết thúc", "paused")
+        self.status_card.set_posture_status(
+            "idle", "Đang kết thúc", "Đang chờ hệ thống dừng theo dõi."
+        )
         self.stop_requested.emit()
 
-    # ==========================================================================
-    # CÁC HÀM CÔNG KHAI DÀNH CHO BACKEND & AI MODULE TÍCH HỢP
-    # ==========================================================================
+    @Slot(bool)
+    @Slot(bool, bool)
+    def set_monitoring(self, active: bool, paused: bool = False) -> None:
+        """Backend gọi sau khi xác nhận start/resume/pause/stop (không phát lệnh).
+
+        True: đang chạy; (True, True): đã tạm dừng; False: đã dừng và
+        giải phóng tài nguyên. Khi lỗi, backend cần xác nhận đã dừng trước
+        khi UI cho bắt đầu lại. Hàm này không mở/đóng camera.
+        """
+        state = "paused" if active and paused else "monitoring" if active else "idle"
+        if state == self.video_card.tracking_state:
+            return
+        self.video_card.set_tracking_state(state)
+        self.status_card.clear_warning()
+        if not active and self._last_error is not None:
+            self.show_error(self._last_error)
+        elif not active:
+            self.header.set_connection_status("Camera chưa kết nối", "idle")
+            self.status_card.reset_status()
+        elif paused:
+            self.header.set_connection_status("Đã tạm dừng", "paused")
+            self.status_card.set_posture_status(
+                "idle", "Đã tạm dừng", "Nhấn tiếp tục để theo dõi trở lại."
+            )
+        else:
+            self.header.set_connection_status("Đang chờ luồng video", "active")
+            self.status_card.set_posture_status(
+                "idle", "Đang chờ đánh giá", "Chưa có kết quả đánh giá tư thế."
+            )
+
+    @Slot(str)
+    def show_error(self, message: str) -> None:
+        """Hiện thông điệp cho người dùng do backend cung cấp, không tự retry.
+
+        Nếu phiên chưa dừng, giữ khóa bắt đầu để tránh mở hai phiên.
+        Backend gọi set_monitoring(False) sau khi dừng an toàn.
+        """
+        self._last_error = message
+        self.status_card.clear_warning()
+        if self.video_card.tracking_state != "idle":
+            self.video_card.set_tracking_state("error")
+        self.video_card.clear_frame(
+            "Không có hình ảnh camera.\nKiểm tra kết nối và quyền truy cập camera."
+        )
+        self.header.set_connection_status("Không thể theo dõi", "alert")
+        self.status_card.set_posture_status(
+            "alert", "Không thể theo dõi", message
+        )
+
     @Slot(QImage)
     def set_video_frame(self, frame: QImage) -> None:
-        """Nhận frame từ mô-đun Computer Vision để hiển thị lên khung hình."""
+        """Nhận QImage; backend/CV chịu trách nhiệm chuyển đổi ảnh đầu vào."""
+        if not self.video_card.accepts_updates or frame.isNull():
+            return
         self.video_card.set_frame(frame)
-        if not frame.isNull():
-            self.header.set_connection_status("Đang nhận video", "active")
+        self.header.set_connection_status("Đang nhận video", "active")
+
+    @Slot(QImage)
+    def show_frame(self, frame: QImage) -> None:
+        """Tên hàm tương thích đặc tả backend, giữ set_video_frame hiện có."""
+        self.set_video_frame(frame)
 
     @Slot(str, str, str)
     def update_posture_status(
         self, state_type: str, title: str, detail: str
     ) -> None:
-        """Cập nhật trạng thái và màu sắc phản hồi tư thế từ AI/CV."""
-        self.status_card.set_posture_status(state_type, title, detail)
+        """Bỏ qua kết quả đến muộn sau khi pause/stop hoặc khi đang lỗi."""
+        if self.video_card.accepts_updates:
+            self.status_card.set_posture_status(state_type, title, detail)
+
+    @Slot(object)
+    def show_result(self, result: PostureResult) -> None:
+        """Backend truyền PostureResult; bỏ kết quả cũ/đảo thứ tự trong phiên."""
+        if not self.video_card.accepts_updates:
+            return
+        if result.frame_id <= self._last_result_frame_id:
+            return
+        self._last_result_frame_id = result.frame_id
+        self.status_card.set_result(result)
+
+    @Slot(str)
+    def show_warning(self, message: str) -> None:
+        """Backend sở hữu điều kiện cảnh báo/cooldown, UI chỉ hiển thị event."""
+        if self.video_card.accepts_updates and message.strip():
+            self.status_card.show_warning(message.strip())
 
     def _apply_styles(self) -> None:
         """Nạp kiểu dáng từ file style.qss."""
@@ -238,6 +335,12 @@ class MainWindow(QMainWindow):
         if stylesheet:
             self.setStyleSheet(stylesheet)
 
+    def closeEvent(self, event):
+        if self.controller.shutdown():
+            event.accept()
+        else:
+            self.show_error("Camera đang dừng. Vui lòng chờ rồi đóng cửa sổ lại.")
+            event.ignore()
 
 def run() -> int:
     """Khởi chạy cửa sổ chính của ứng dụng."""
