@@ -448,3 +448,198 @@ QLabel#footerTag {
     font-weight: 700;
     letter-spacing: 0.8px;
 }
+
+/* Trang cài đặt: chỉ chủ đề và cỡ chữ đang được kích hoạt. */
+QWidget#settingsPage, QWidget#settingsContent, QWidget#settingsColumn,
+QWidget#settingsGroup, QScrollArea#settingsScroll {
+    background: transparent;
+    border: none;
+}
+QFrame#settingsSection {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+}
+QLabel#settingsSectionTitle {
+    color: #1e293b;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+QFrame#settingsDivider {
+    background-color: #e2e8f0;
+    border: none;
+}
+QLabel#settingsLabel {
+    color: #334155;
+    font-size: 16px;
+    font-weight: 600;
+}
+QLabel#settingsDescription {
+    color: #64748b;
+    font-size: 13px;
+}
+QWidget#settingsPage QComboBox, QWidget#settingsPage QSpinBox {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 8px;
+    min-height: 20px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+QWidget#settingsPage QComboBox:enabled {
+    background-color: #ffffff;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+QWidget#settingsPage QComboBox:enabled:hover {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+}
+QWidget#settingsPage QComboBox:focus {
+    border-color: #818cf8;
+}
+QListView#settingsOptions {
+    background-color: #ffffff;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    selection-background-color: #eef2ff;
+    selection-color: #4338ca;
+    padding: 4px;
+    outline: none;
+    font-size: 12px;
+    font-weight: 600;
+}
+QListView#settingsOptions::item {
+    min-height: 34px;
+    padding: 0 10px;
+    margin: 2px 0;
+    border: none;
+    border-radius: 8px;
+}
+QListView#settingsOptions::item:selected {
+    background-color: #eef2ff;
+    color: #4338ca;
+}
+QListView#settingsOptions::item:hover {
+    background-color: #f1f5f9;
+}
+QWidget#settingsPage QComboBox::drop-down {
+    border: none;
+    width: 26px;
+}
+QWidget#settingsPage QComboBox::down-arrow {
+    image: url("{{ICONS_DIR}}/chevron_down.svg");
+    width: 14px;
+    height: 14px;
+}
+QWidget#settingsPage QSpinBox::up-button, QWidget#settingsPage QSpinBox::down-button {
+    width: 0;
+    border: none;
+}
+QWidget#settingsPage QCheckBox {
+    color: #64748b;
+    font-size: 12px;
+    spacing: 0;
+}
+QWidget#settingsPage QCheckBox::indicator {
+    width: 34px;
+    height: 20px;
+    image: url("{{ICONS_DIR}}/toggle_off.svg");
+    border: none;
+}
+QWidget#settingsPage QPushButton {
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background-color: #f8fafc;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 600;
+}
+QWidget#settingsPage QPushButton:enabled {
+    color: #334155;
+    background-color: #ffffff;
+    border-color: #cbd5e1;
+}
+QWidget#settingsPage QPushButton:enabled:hover {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+}
+QWidget#settingsPage QCheckBox::indicator:checked {
+    image: url("{{ICONS_DIR}}/toggle_on.svg");
+}
+QDialog#confirmationDialog {
+    background: transparent;
+}
+QFrame#confirmationPanel {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+}
+QLabel#confirmationTitle {
+    color: #1e293b;
+    font-size: 21px;
+    font-weight: 700;
+}
+QLabel#confirmationDescription {
+    color: #64748b;
+    font-size: 13px;
+}
+QDialog#confirmationDialog QPushButton {
+    min-height: 38px;
+    min-width: 76px;
+    padding: 0 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+QPushButton#confirmationCancel {
+    background-color: #ffffff;
+    color: #475569;
+}
+QPushButton#confirmationCancel:hover {
+    background-color: #f1f5f9;
+}
+QPushButton#confirmationAccept {
+    background-color: #4f46e5;
+    color: #ffffff;
+    border-color: #4f46e5;
+}
+QPushButton#confirmationAccept:hover {
+    background-color: #4338ca;
+}
+QDialog#confirmationDialog QPushButton:focus {
+    border-color: #818cf8;
+}
+QScrollArea#settingsScroll QScrollBar:vertical {
+    width: 6px;
+    background: transparent;
+    margin: 3px 0;
+}
+QScrollArea#settingsScroll QScrollBar::handle:vertical {
+    background: #cbd5e1;
+    min-height: 36px;
+    border-radius: 3px;
+}
+QScrollArea#settingsScroll QScrollBar::add-line:vertical,
+QScrollArea#settingsScroll QScrollBar::sub-line:vertical {
+    height: 0;
+}
+QScrollArea#settingsScroll QScrollBar::add-page:vertical,
+QScrollArea#settingsScroll QScrollBar::sub-page:vertical {
+    background: transparent;
+}
+
+QFrame#statusDivider {
+    color: #e2e8f0;
+    background-color: #e2e8f0;
+    border: none;
+    min-height: 1px;
+    max-height: 1px;
+}

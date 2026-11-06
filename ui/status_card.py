@@ -61,7 +61,7 @@ class StatusCardWidget(QFrame):
 
         line = QFrame()
         line.setFrameShape(QFrame.Shape.HLine)
-        line.setStyleSheet("color: #e2e8f0; margin: 4px 0;")
+        line.setObjectName("statusDivider")
         layout.addWidget(line)
 
         self.warning_panel = QFrame()
