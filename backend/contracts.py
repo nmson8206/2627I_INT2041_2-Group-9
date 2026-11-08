@@ -24,8 +24,8 @@ class AppState(str, Enum):
 class Landmark:
     x: float
     y: float
-    z: float = 0.0
     visibility: float = 1.0   #độ nhìn thấy được (ảnh có bị che khuất hay ko)
+    z: float = 0.0
 
 #tập hợp các landmark để mô tả 1 bộ phận nào đó
 @dataclass(frozen=True)

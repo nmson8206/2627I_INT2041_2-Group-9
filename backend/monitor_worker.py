@@ -30,7 +30,11 @@ class MonitorWorker(QThread):
                  target_fps: float = 30,
                  parent=None,
                  cv_pipeline = None,
-                 ai_engine = None) -> None:
+                 ai_engine = None,
+                 
+                 #set tạm 2 giá trị này để test chức năng cho dễ
+                 w_time:float = 2.0,
+                 cooldown_s: float = 5.0) -> None:
         super().__init__(parent)
 
         if target_fps <= 0:
@@ -42,8 +46,7 @@ class MonitorWorker(QThread):
         self.stop_event = Event()
         self.cv_pipeline = cv_pipeline
         self.ai_engine = ai_engine
-        self.alert_policy = AlertPolicy(time = 5.0, cooldown = 30.0)
-
+        self.alert_policy = AlertPolicy(time = w_time, cooldown = cooldown_s)
     #nếu app_controller báo dừng thì dừng
     def stop(self) -> None:
         self.stop_event.set()
@@ -52,6 +55,7 @@ class MonitorWorker(QThread):
     def run(self) -> None:
         #reset lại camera tránh bị khởi tạo trước đó rồi
         camera = None
+        self.alert_policy.reset()
         try:
             #khởi tạo camera
             camera = CameraManager(self.camera_index)
@@ -79,15 +83,14 @@ class MonitorWorker(QThread):
                 if not success or frame is None:
                     #ghi sổ
                     consecutive_failures += 1
+                    self.alert_policy.evaluate(False)
                     #sai nhiều quá thì mách dev
                     if consecutive_failures >= 10:
                         self.error_occurred.emit("khong doc duoc hinh anh camera")
                         break
                 else:
                     consecutive_failures = 0
-                    is_bad_posture = False   #khai báo trạng thái
-                    if self.alert_policy.evaluate(is_bad_posture):   #check xem có báo được ko
-                        self.alert_triggered.emit("Ngồi thằng lên bro")
+                    
                     height, width = frame.shape[:2]
                     image = QImage(
                         frame.data,
@@ -106,11 +109,19 @@ class MonitorWorker(QThread):
                         packet = self.cv_pipeline.process(frame)
                         if self.stop_event.is_set():
                             break
-                        result = self.ai_engine.predict(packet)
+                        result = self.ai_engine.analyze(packet)
                         if self.stop_event.is_set():
                             break
                         # 3. Gửi kết qua AI ve Controller
                         self.posture_ready.emit(result)
+
+                        #in tạm ra cảnh báo này để test chức năng trước
+                        if self.alert_policy.update(result):
+                            mess = (
+                                "Ngồi thẳng lên bro, bro ngồi sai "
+                                f"{self.alert_policy.time:g} giây ròi đó!"
+                            )
+                            self.alert_triggered.emit(mess)
 
                 elapsed = time.monotonic() - frame_started
                 remaining = max(0.0, self.frame_interval - elapsed)
