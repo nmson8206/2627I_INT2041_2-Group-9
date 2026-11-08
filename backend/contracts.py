@@ -1,3 +1,4 @@
+#contracts.py là hàm định nghĩa các kiểu dữ liệu, class để giao tiếp giữa các module
 
 from dataclasses import dataclass
 from enum import Enum
@@ -5,24 +6,28 @@ from math import isfinite
 
 import numpy as np
 
+#Định nghĩa các label
 class PostureLabel(str, Enum):
     GOOD = "GOOD"
     BAD = "BAD"
     UNKNOWN = "UNKNOWN"
 
+#Các trạng thái của ứng dụng 
 class AppState(str, Enum):
-    IDLE = "IDLE"
-    MONITORING = "MONITORING"
-    PAUSED = "PAUSED"
-    ERROR = "ERROR"
+    IDLE = "IDLE"  #Ứng dụng đang chờ (chưa khởi động)
+    MONITORING = "MONITORING"   #đang theo dõi tư thế
+    PAUSED = "PAUSED"    #tạm dừng theo dõi
+    ERROR = "ERROR"    #lỗi
 
+#tọa độ của 1 điểm
 @dataclass(frozen=True)
 class Landmark:
     x: float
     y: float
-    visibility: float = 1.0
     z: float = 0.0
+    visibility: float = 1.0   #độ nhìn thấy được (ảnh có bị che khuất hay ko)
 
+#tập hợp các landmark để mô tả 1 bộ phận nào đó
 @dataclass(frozen=True)
 class PoseLandmarks:
     left_eye: Landmark | None = None
@@ -31,15 +36,19 @@ class PoseLandmarks:
     right_ear: Landmark | None = None
     left_shoulder: Landmark | None = None
     right_shoulder: Landmark | None = None
+    left_hip: Landmark | None = None
+    right_hip: Landmark | None = None
 
+#chứa toàn bộ thông tin của 1 bức ảnh
 @dataclass
 class FramePacket:
     frame_id: int
-    timestamp: float
+    timestamp: float  # thời điểm chụp
     frame: np.ndarray
     landmarks: PoseLandmarks | None = None
     raw_landmarks: tuple[Landmark, ...] | None = None
 
+#định nghĩa cấu trúc trả về từ dự đoán cả ML
 @dataclass(frozen=True)
 class PostureResult:
     frame_id: int
@@ -54,6 +63,7 @@ class PostureResult:
         if not isfinite(self.confidence) or not 0.0 <= self.confidence <= 1.0:
             raise ValueError("confidence must be between 0 and 1")
 
+#lưu toàn bộ số liệu thống kê của 1 phiên theo dõi
 @dataclass
 class SessionStatistics:
     started_at: float | None = None
@@ -65,6 +75,7 @@ class SessionStatistics:
     warning_count: int = 0
     good_percentage: float = 0.0
 
+#lưu cấu trúc hoạt động của ứng dụng, nó lưu cách mà ứng dụng hoạt động
 @dataclass
 class AppSettings:
     camera_index: int = 0

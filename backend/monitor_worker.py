@@ -1,4 +1,6 @@
-
+#chịu trách nhiệm chạy toàn bộ quá trình theo dõi
+#app_controller ra lệnh xem khi nào dừng hoặc tiếp tục > monitor
+#monitor kiểu kiểu như game manager trong arkanoid năm 2
 import time
 
 from computer_vision.camera_manager import CameraManager
@@ -34,59 +36,58 @@ class MonitorWorker(QThread):
         if target_fps <= 0:
             raise ValueError("target_fps must be a positive integer")
 
+        #khởi tạo các giá trị
         self.camera_index = camera_index
         self.frame_interval = 1.0/target_fps
         self.stop_event = Event()
-
-
         self.cv_pipeline = cv_pipeline
         self.ai_engine = ai_engine
-
         self.alert_policy = AlertPolicy(time = 5.0, cooldown = 30.0)
 
-
+    #nếu app_controller báo dừng thì dừng
     def stop(self) -> None:
         self.stop_event.set()
 
+    #app báo chạy thì...
     def run(self) -> None:
+        #reset lại camera tránh bị khởi tạo trước đó rồi
         camera = None
-
         try:
+            #khởi tạo camera
             camera = CameraManager(self.camera_index)
+
+            #không mở được cam thì hú cho dev để sửa
             if not camera.open():
                 if not self.stop_event.is_set():
                     self.error_occurred.emit(f"Failed to open camera {self.camera_index}")
-
                 return
-
+            
+            #đang chạy mà ng dùng bấm dừng thì dừng
             if self.stop_event.is_set():
                 return
-
             self.camera_opened.emit()
             consecutive_failures = 0
 
+            #vòng lặp nếu k bấm dừng thì:
             while not self.stop_event.is_set():
                 frame_started = time.monotonic()
-
                 success, frame = camera.read()
-
                 if self.stop_event.is_set():
                     break
 
+                #nếu nhận ảnh fail hoặc ko có ảnh thì:
                 if not success or frame is None:
+                    #ghi sổ
                     consecutive_failures += 1
-
+                    #sai nhiều quá thì mách dev
                     if consecutive_failures >= 10:
                         self.error_occurred.emit("khong doc duoc hinh anh camera")
                         break
-
                 else:
                     consecutive_failures = 0
-
-                    is_bad_posture = False
-                    if self.alert_policy.evaluate(is_bad_posture):
+                    is_bad_posture = False   #khai báo trạng thái
+                    if self.alert_policy.evaluate(is_bad_posture):   #check xem có báo được ko
                         self.alert_triggered.emit("Ngồi thằng lên bro")
-
                     height, width = frame.shape[:2]
                     image = QImage(
                         frame.data,
@@ -98,18 +99,16 @@ class MonitorWorker(QThread):
 
                     self.frame_ready.emit(image)
                     #xử lí CV và AI
+                    #cv pipeline xử lí các điểm trên ảnh
+                    #ai engine đoán xem người đó ngồi đúng tư thế chưa
+                    
                     if self.cv_pipeline is not None and self.ai_engine is not None:
-
                         packet = self.cv_pipeline.process(frame)
-
                         if self.stop_event.is_set():
                             break
-
                         result = self.ai_engine.predict(packet)
-
                         if self.stop_event.is_set():
                             break
-
                         # 3. Gửi kết qua AI ve Controller
                         self.posture_ready.emit(result)
 

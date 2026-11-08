@@ -1,4 +1,5 @@
-
+#app_controller.py điều khiển luồng hoạt động của ứng dụng
+#nhận yêu cầu từ UI, điều khiển các luồng để đáp ứng yêu cầu và back lại UI
 import time
 
 from PySide6.QtCore import QObject, Slot, Signal
@@ -10,7 +11,7 @@ from backend.session_repository import SessionRepository
 from backend.settings import SettingsRepository
 
 
-class AppController(QObject):
+class AppController(QObject):                                                                                                                                       
 
     posture_updated = Signal(object)
     warning_triggered = Signal(object)
@@ -33,9 +34,12 @@ class AppController(QObject):
         self.session_repo = SessionRepository()
         self.session_tracker = SessionTracker()
 
+        # Khởi tạo bộ kiểm soát cảnh báo
+        # Ngồi sai liên tục 5 giây mới cảnh báo
+        # Mỗi lần cảnh báo cách nhau ít nhất 30 giây
         self.alert_policy = AlertPolicy(
-            warning_after_seconds=self.settings.warning_after_seconds,
-            cooldown_seconds=self.settings.cooldown_seconds,
+            time=self.settings.warning_after_seconds,
+            cooldown=30.0
         )
 
         self.window.start_requested.connect(self.start_monitoring)
