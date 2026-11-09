@@ -12,10 +12,11 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 class SettingsRepository:
     def __init__(self, file_path = "data/settings.json"):
-        self.file_path = Path(file_path)
+        path = Path(file_path)
+        # Nếu là đường dẫn tương đối, chuyển thành đường dẫn từ gốc project
         if not path.is_absolute():
             path = PROJECT_ROOT / path
-
+        # Lưu đường dẫn file cấu hình
         self.file_path = path
 
     def load(self) -> AppSettings:
@@ -72,3 +73,4 @@ class SettingsRepository:
             # Don file tam neu con
             if temp_path and os.path.exists(temp_path):
                 os.unlink(temp_path)
+ 

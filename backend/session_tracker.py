@@ -1,8 +1,7 @@
+#session_tracker tính toán các dữ liệu từ theo dõi người dùng
 import time
 from dataclasses import replace
-
 from backend.contracts import PostureLabel, SessionStatistics
-
 
 class SessionTracker:
     def __init__(self):
@@ -11,8 +10,9 @@ class SessionTracker:
     def start(self, now=None):
         if now is None:
             now = time.monotonic()
-
+        #reset lại toàn bộ dữ liệu
         self.reset()
+        #khai báo
         self.started_at = time.time()
         self.last_update = now
         self.active = True
@@ -20,7 +20,6 @@ class SessionTracker:
     def update(self, result, now):
         if not self.active or self.paused:
             return
-
         self._accumulate(now)
 
         self.last_label = result.label
@@ -59,7 +58,6 @@ class SessionTracker:
     def resume(self, now=None):
         if not self.active or not self.paused:
             return
-
         if now is None:
             now = time.monotonic()
 
