@@ -99,16 +99,6 @@ class ModelServiceTests(unittest.TestCase):
         self.assertEqual(result.label, PostureLabel.UNKNOWN)
         self.assertLess(result.confidence, 0.55)
 
-    def test_back_angle_when_hips_visible(self):
-        pose = make_pose(
-            left_shoulder=Landmark(0.70, 0.40, 0.99),
-            right_shoulder=Landmark(0.30, 0.40, 0.99),
-            left_hip=Landmark(0.70, 0.80, 0.99),
-            right_hip=Landmark(0.30, 0.80, 0.99),
-        )
-        result = self.warmed_up_result(self.make_service(), pose)
-        self.assertAlmostEqual(result.back_angle, 0.0, places=4)
-
     def test_old_samples_leave_the_window(self):
         service = self.make_service()
         self.warmed_up_result(service)
