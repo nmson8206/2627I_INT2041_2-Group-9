@@ -1,21 +1,71 @@
+"""Kết nối tiền xử lý ảnh và trích xuất landmarks để tạo FramePacket."""
+
 import time
+import numpy as np
+
 from backend.contracts import FramePacket
 from computer_vision.frame_preprocessor import FramePreprocessor
 from computer_vision.pose_landmark_extractor import PoseLandmarkExtractor
 
 class CVPipeline:
-    def __init__(self, extractor=None, preprocessor=None):
-        self.extractor = extractor if extractor is not None else PoseLandmarkExtractor()
-        self.preprocessor = preprocessor if preprocessor is not None else FramePreprocessor()
+    """Điều phối xử lý ảnh và landmarks, không mở camera hoặc gọi AI/UI."""
+
+    def __init__(self, preprocessor=None, extractor=None):
+        """Nhận các thành phần xử lý hoặc tự tạo khi tham số là None.
+
+        Args:
+            preprocessor: Đối tượng có pre_process() và to_rgb(). Mặc định
+                tạo FramePreprocessor để kiểm tra và chuyển màu ảnh.
+            extractor: Đối tượng có extract() và close(). Mặc định tạo
+                PoseLandmarkExtractor; có thể truyền đối tượng giả khi test.
+        """
+        self._preprocessor = (
+            preprocessor
+            if preprocessor is not None
+            else FramePreprocessor()
+        )
+        self._extractor = (
+            extractor
+            if extractor is not None
+            else PoseLandmarkExtractor()
+        )
         self._frame_id = 0
 
-    def process(self, frame):
-        bgr = self.preprocessor.preprocess(frame)
-        rgb = self.preprocessor.to_rgb(bgr)
-        named, raw = self.extractor.extract(rgb)
+    def process(self, frame: np.ndarray) -> FramePacket:
+        """Xử lý frame BGR và đóng gói kết quả trích xuất điểm mốc.
+
+        Args:
+            frame: Ảnh BGR dạng numpy.ndarray, uint8, có ba kênh màu.
+
+        Returns:
+            FramePacket chứa ảnh BGR đã tiền xử lý, landmarks hoặc None,
+            ID bắt đầu từ 0 và timestamp lấy lúc bắt đầu xử lý (giây).
+            ID chỉ tăng sau khi tạo packet thành công.
+
+        Raises:
+            ValueError: Nếu frame không hợp lệ.
+
+        Lỗi từ các thành phần xử lý được chuyển tới bên gọi.
+        """
+        timestamp = time.time()
+
+        processed_frame = self._preprocessor.pre_process(frame)
+
+        rgb_frame = self._preprocessor.to_rgb(processed_frame)
+
+        landmarks = self._extractor.extract(rgb_frame)
+
+        packet = FramePacket(
+            frame_id=self._frame_id,
+            timestamp=timestamp,
+            frame=processed_frame,
+            landmarks=landmarks,
+        )
+
         self._frame_id += 1
-        return FramePacket(self._frame_id, time.monotonic(), bgr, named, raw)
+
+        return packet
 
     def close(self):
-        if hasattr(self.extractor, 'close'):
-            self.extractor.close()
+        """Giải phóng extractor; không đóng camera do Backend quản lý."""
+        self._extractor.close()
