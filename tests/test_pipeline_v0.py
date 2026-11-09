@@ -7,7 +7,7 @@ from posture_pipeline import PosturePipeline
 
 class FakeExtractor:
     def __init__(self, pose): self.pose = pose
-    def extract(self, rgb): return self.pose, None
+    def extract(self, rgb): return self.pose
     def close(self): pass
 
 class PipelineTests(unittest.TestCase):
