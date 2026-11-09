@@ -22,7 +22,9 @@ from PySide6.QtWidgets import (
     QStackedWidget,
     QVBoxLayout,
     QWidget,
+    QTableWidget, QTableWidgetItem,QHeaderView
 )
+from datetime import datetime
 
 from backend.app_controller import AppController
 from backend.contracts import PostureResult
@@ -56,7 +58,7 @@ class MainWindow(QMainWindow):
     stop_requested = Signal()
     camera_changed = Signal(int)
 
-    def __init__(self) -> None:
+    def __init__(self, cv_pipeline, ai_engine) -> None:
         super().__init__()
         self._last_error: str | None = None
         self._last_result_frame_id = -1
@@ -94,7 +96,7 @@ class MainWindow(QMainWindow):
         # Trang 0: Giao diện chính / Theo dõi trực tiếp (Camera + Trạng thái)
         self.page_tracking = self._build_tracking_page()
         # Trang 1: Lịch sử & Thống kê (để trống để thành viên nhóm tự code tiếp)
-        self.page_analytics = QWidget()
+        self.page_analytics = self._build_analytics_page()
         # Trang 2: Cài đặt hệ thống (để trống để thành viên nhóm tự code tiếp)
         self.page_settings = QWidget()
 
@@ -121,7 +123,8 @@ class MainWindow(QMainWindow):
         )
         self.setMinimumWidth(max(self.minimumWidth(), expanded_minimum))
 
-        self.controller = AppController(self)
+        self.controller = AppController(self,cv_pipeline, ai_engine)
+        self._load_history()
     def showEvent(self, event) -> None:  # noqa: N802 - Qt override
         super().showEvent(event)
         # Qt hoàn tất kích thước chữ/widget theo QSS khi cửa sổ được hiển thị.
@@ -192,6 +195,7 @@ class MainWindow(QMainWindow):
             self.header.page_subtitle.setText(
                 "Giữ tư thế thoải mái trong lúc học tập và làm việc."
             )
+            self._load_history()
             self.header.connection_badge.show()
         elif index == 1:
             self.header.page_title.setText("Lịch sử & Thống kê")
@@ -342,10 +346,53 @@ class MainWindow(QMainWindow):
             self.show_error("Camera đang dừng. Vui lòng chờ rồi đóng cửa sổ lại.")
             event.ignore()
 
-def run() -> int:
-    """Khởi chạy cửa sổ chính của ứng dụng."""
-    app = QApplication.instance() or QApplication([])
-    app.setApplicationName("Hệ thống theo dõi tư thế ngồi")
-    window = MainWindow()
-    window.show()
-    return app.exec()
+    def run() -> int:
+        """Khởi chạy cửa sổ chính của ứng dụng."""
+        app = QApplication.instance() or QApplication([])
+        app.setApplicationName("Hệ thống theo dõi tư thế ngồi")
+        window = MainWindow()
+        window.show()
+        return app.exec()
+    def _build_analytics_page(self):
+        page = QWidget()
+        layout = QVBoxLayout(page)
+
+        self.history_table = QTableWidget()
+        self.history_table.setColumnCount(6)
+        self.history_table.setHorizontalHeaderLabels([
+            "Thời điểm", "Tổng (s)", "GOOD (s)",
+            "BAD (s)", "GOOD (%)", "Cảnh báo"
+        ])
+
+        self.history_table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch
+        )
+
+        layout.addWidget(self.history_table)
+        return page
+
+
+    def _load_history(self):
+        sessions = self.controller.get_session_history()
+        print("DEBUG HISTORY:", sessions)
+        sessions = self.controller.get_session_history()
+        self.history_table.setRowCount(len(sessions))
+
+        for row, session in enumerate(sessions):
+            created_at = datetime.fromisoformat(
+                session["created_at"]
+            ).astimezone().strftime("%d/%m/%Y %H:%M")
+
+            values = [
+                created_at,
+                f'{session["total_time"]:.1f}',
+                f'{session["good_time"]:.1f}',
+                f'{session["bad_time"]:.1f}',
+                f'{session["good_percentage"]:.1f}%',
+                str(session["alert_count"])
+            ]
+
+            for col, value in enumerate(values):
+                self.history_table.setItem(
+                    row, col, QTableWidgetItem(value)
+                )

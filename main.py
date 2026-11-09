@@ -1,76 +1,70 @@
-import signal
 import sys
-import time
 
-from PySide6.QtCore import QCoreApplication, QTimer
+from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QMenu, QStyle, QSystemTrayIcon
 
-from backend.app_controller import AppController
-from backend.monitor_worker import MonitorWorker
+from ui.main_window import MainWindow
 from computer_vision.cv_pipeline import CVPipeline
 from AI_ML.model_service import RuleBasedPostureClassifier
 
+
 def main():
-    app = QCoreApplication(sys.argv)
+    app = QApplication(sys.argv)
+
     cv_pipeline = CVPipeline()
     ai_engine = RuleBasedPostureClassifier()
-    #khoi tao backend
-    worker = MonitorWorker(
-        camera_index=0,
-        target_fps=15,
-        cv_pipeline=cv_pipeline,
-        ai_engine= ai_engine,
-        w_time=2.0,  #set tam sau sua laio
-        cooldown_s= 5.0  # set tam de test
-    )
 
-    last_print = 0.0
+    window = MainWindow(cv_pipeline, ai_engine)
+    if QSystemTrayIcon.isSystemTrayAvailable():
+        app.setQuitOnLastWindowClosed(False)
+        window._tray_enabled = True
 
-    #nhan ket qua AI
-    def on_posture(result):
-        nonlocal last_print
+        tray = QSystemTrayIcon(
+            app.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon),
+            window
+        )
 
-        now = time.monotonic()
-        if now - last_print>= 1:
-            print(
-                f"Posture: {result.label.value} | "
-                f"Confidence: {result.confidence:.2%}",
-                flush=True
-                )
-            last_print = now
+        tray.setToolTip("PostureAI - Theo dõi tư thế")
 
-    # Nhận cảnh báo
-    def on_alert(message):
-        print(f"[CANH BAO] {message}", flush=True)
+        menu = QMenu()
 
-    def on_error(message):
-        print(f"[LOI] {message}", flush=True)
-        worker.stop()
+        def show_window():
+            window.showNormal()
+            window.raise_()
+            window.activateWindow()
 
-    # Kết nối các tín hiệu
-    worker.posture_ready.connect(on_posture)
-    worker.alert_triggered.connect(on_alert)
-    worker.error_occurred.connect(on_error)
-    worker.finished.connect(app.quit)
+        def quit_app():
+            if window.controller.shutdown():
+                tray.hide()
+                app.quit()
+            else:
+                show_window()
+                window.show_error("Camera đang dừng, vui lòng thử lại.")
 
-    # Cho phép Ctrl+C để dừng
-    signal.signal(signal.SIGINT, lambda *_: worker.stop())
+        menu.addAction("Mở PostureAI", show_window)
+        menu.addAction("Thoát hoàn toàn", quit_app)
 
-    timer = QTimer()
-    timer.timeout.connect(lambda: None)
-    timer.start(100)
+        tray.setContextMenu(menu)
 
-    print("PostureAI dang chay...")
-    worker.start()
+        window.controller.warning_triggered.connect(
+            lambda message: tray.showMessage(
+                "PostureAI - Cảnh báo tư thế",
+                message,
+                QSystemTrayIcon.MessageIcon.Warning,
+                5000
+            )
+        )
+
+        tray.show()
+    window.show()
 
     try:
-        app.exec()
+        return app.exec()
     finally:
-        worker.stop()
-        worker.wait()
         cv_pipeline.close()
         if hasattr(ai_engine, "close"):
             ai_engine.close()
 
-    return 0
+
 if __name__ == "__main__":
     sys.exit(main())

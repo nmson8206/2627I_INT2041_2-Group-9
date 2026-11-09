@@ -5,7 +5,6 @@ import time
 from PySide6.QtCore import QObject, Slot, Signal
 
 from backend.monitor_worker import MonitorWorker
-from backend.alert_policy import AlertPolicy
 from backend.session_tracker import SessionTracker
 from backend.session_repository import SessionRepository
 from backend.settings import SettingsRepository
@@ -14,7 +13,7 @@ from backend.settings import SettingsRepository
 class AppController(QObject):                                                                                                                                       
 
     posture_updated = Signal(object)
-    warning_triggered = Signal(object)
+    warning_triggered = Signal(str)
 
     def __init__(self, window, cv_pipeline, ai_engine):
         super().__init__(window)
@@ -22,6 +21,8 @@ class AppController(QObject):
         self.window = window
         self.cv_pipeline = cv_pipeline
         self.ai_engine = ai_engine
+        self.posture_updated.connect(self.window.show_result)
+        self.warning_triggered.connect(self.window.show_warning)
 
         self.worker = None
         self.state = "IDLE"
@@ -33,14 +34,6 @@ class AppController(QObject):
 
         self.session_repo = SessionRepository()
         self.session_tracker = SessionTracker()
-
-        # Khởi tạo bộ kiểm soát cảnh báo
-        # Ngồi sai liên tục 5 giây mới cảnh báo
-        # Mỗi lần cảnh báo cách nhau ít nhất 30 giây
-        self.alert_policy = AlertPolicy(
-            time=self.settings.warning_after_seconds,
-            cooldown=30.0
-        )
 
         self.window.start_requested.connect(self.start_monitoring)
         self.window.stop_requested.connect(self.stop_monitoring)
@@ -54,6 +47,8 @@ class AppController(QObject):
             parent=self,
             cv_pipeline=self.cv_pipeline,
             ai_engine=self.ai_engine,
+            w_time = 2.0,
+            cooldown_s = 5.0
         )
 
         worker.camera_opened.connect(self.on_camera_opened)
@@ -61,9 +56,18 @@ class AppController(QObject):
         worker.posture_ready.connect(self.on_posture_result)
         worker.error_occurred.connect(self.on_camera_error)
         worker.finished.connect(self.on_worker_finished)
+        worker.alert_triggered.connect(self.on_worker_alert)
 
         self.worker = worker
         worker.start()
+
+    @Slot(str)
+    def on_worker_alert(self, message):
+        if self.state != "RUNNING" or self.stopping:
+            return
+
+        self.session_tracker.add_warning()
+        self.warning_triggered.emit(message)
 
     @Slot()
     def start_monitoring(self):
@@ -74,7 +78,6 @@ class AppController(QObject):
         self.pending_action = None
 
         self.session_tracker.start()
-        self.alert_policy.reset()
 
         self.state = "STARTING"
         self._create_worker()
@@ -96,11 +99,6 @@ class AppController(QObject):
 
         self.session_tracker.update(result, now)
         self.posture_updated.emit(result)
-
-        if self.alert_policy.update(result, now):
-            self.session_tracker.add_warning()
-            self.warning_triggered.emit(result)
-
     @Slot()
     def pause_preview(self):
         if self.state != "RUNNING" or self.worker is None:
@@ -172,7 +170,6 @@ class AppController(QObject):
         if self.pending_action == "PAUSE":
             # Can co pause() trong SessionTracker
             self.session_tracker.pause()
-            self.alert_policy.reset()
 
             self.state = "PAUSED"
             self.stopping = False
@@ -192,9 +189,14 @@ class AppController(QObject):
         statistics = self.session_tracker.finish()
 
         if statistics is not None:
-            self.session_repo.save(statistics)
-
-        self.alert_policy.reset()
+            self.session_repo.save_session({
+                "total_time": statistics.total_seconds,
+                "good_time": statistics.good_seconds,
+                "bad_time": statistics.bad_seconds,
+                "unknown_time": statistics.unknown_seconds,
+                "good_percentage": statistics.good_percentage,
+                "alert_count": statistics.warning_count,
+            })
 
         self.state = "IDLE"
         self.stopping = False
@@ -203,6 +205,9 @@ class AppController(QObject):
         self.window.set_monitoring(False)
         self.window.camera_selector.setEnabled(True)
 
+    def get_session_history(self):
+        return self.session_repo.get_all_sessions()
+
     def shutdown(self):
         self.stop_monitoring()
 
@@ -210,3 +215,4 @@ class AppController(QObject):
             return True
 
         return self.worker.wait(3000)
+    
