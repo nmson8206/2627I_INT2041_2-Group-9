@@ -146,7 +146,7 @@ Dự án sử dụng tập dữ liệu tư thế ngồi công khai:
   └── requirements.txt
   ```
 ### 3. Chạy demo chương trình
-Chạy demo chương trình:
 Mở terminal tại thư mục gốc của dự án và chạy:
+```bash
 .\.venv\Scripts\python.exe main.py
 
