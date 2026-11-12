@@ -57,7 +57,7 @@ class AppearanceTest(unittest.TestCase):
             self.assertTrue(window.property('darkMode'))
         for kind in (QComboBox, QSpinBox, QCheckBox):
             for control in page.findChildren(kind):
-                expected = control in (page.theme_selector, page.font_size_selector, page.confirm_exit_toggle)
+                expected = control in (page.theme_selector, page.font_size_selector, page.confirm_exit_toggle, page.warning_delay, page.warning_cooldown)
                 self.assertEqual(control.isEnabled(), expected, control.objectName())
         page.theme_selector.setCurrentIndex(page.theme_selector.findData('light'))
         self.settle()

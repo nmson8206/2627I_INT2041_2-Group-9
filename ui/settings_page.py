@@ -1,4 +1,4 @@
-"""Cài đặt giao diện; các chức năng backend chưa hỗ trợ vẫn khóa."""
+"""Cài đặt giao diện và nhắc nhở có phản hồi lưu rõ ràng."""
 
 from PySide6.QtCore import Qt, Signal, QSignalBlocker
 from PySide6.QtWidgets import (
@@ -24,6 +24,7 @@ from .combo_box import StyledComboBox
 class SettingsPage(QWidget):
     """Thay đổi chủ đề/cỡ chữ ngay; không phát lệnh camera hay backend."""
 
+    reminders_changed = Signal(int, int)
     appearance_changed = Signal(str, str)
     restore_settings_requested = Signal()
     confirm_exit_changed = Signal(bool)
@@ -55,14 +56,6 @@ class SettingsPage(QWidget):
         scroll.setWidget(content)
         page.addWidget(scroll, 1)
 
-        general = self._section("Cài đặt chung")
-        self.restore_settings_button = self._button("Khôi phục", "restoreSettingsButton")
-        self.restore_settings_button.setEnabled(True)
-        self.restore_settings_button.clicked.connect(self.restore_settings_requested)
-        self._row(general, "Khôi phục cài đặt mặc định",
-                  "Đưa các cài đặt về mặc định. Lịch sử phiên được giữ nguyên.",
-                  self.restore_settings_button)
-
         appearance = self._section("Giao diện")
         self.theme_selector = self._combo("themeSelector", ["Sáng", "Tối", "Theo hệ thống"])
         for index, key in enumerate(("light", "dark", "system")):
@@ -74,34 +67,37 @@ class SettingsPage(QWidget):
             control.setEnabled(True)
             control.setToolTip("")
             control.currentIndexChanged.connect(self._appearance_changed)
-        self._row(appearance, "Chủ đề", "Sáng, tối hoặc theo hệ thống. Tự động lưu khi thay đổi.", self.theme_selector)
+        self._row(appearance, "Chủ đề", "Sáng, tối hoặc theo hệ thống.", self.theme_selector)
         self._row(appearance, "Cỡ chữ", "Chọn kích thước chữ phù hợp để dễ đọc hơn.", self.font_size_selector)
 
         reminders = self._section("Nhắc nhở")
+        self.warning_delay = self._seconds("warningDelay")
+        self.warning_cooldown = self._seconds("warningCooldown")
+        def seconds_control(field):
+            control = QWidget()
+            row = QHBoxLayout(control)
+            row.setContentsMargins(0, 0, 0, 0)
+            row.setSpacing(8)
+            row.addWidget(field)
+            unit = QLabel("giây")
+            unit.setObjectName("settingsUnit")
+            row.addWidget(unit)
+            return control
+        for field in (self.warning_delay, self.warning_cooldown):
+            field.setRange(1, 3600)
+            field.setSpecialValueText("")
+            field.setEnabled(True)
+            field.editingFinished.connect(self._reminders_changed)
         self._row(reminders, "Thời gian trước khi nhắc",
-                  "Nhắc khi tư thế cần điều chỉnh kéo dài liên tục.", self._seconds("warningDelay"))
+                  "Nhắc khi tư thế cần điều chỉnh kéo dài liên tục.", seconds_control(self.warning_delay))
         self._row(reminders, "Khoảng cách giữa các lần nhắc",
-                  "Thời gian tối thiểu giữa hai lời nhắc liên tiếp.", self._seconds("warningCooldown"))
-        sound = QWidget()
-        sound_layout = QHBoxLayout(sound)
-        sound_layout.setContentsMargins(0, 0, 0, 0)
-        sound_layout.setSpacing(10)
-        sound_layout.addWidget(self._button("Nghe thử", "testSoundButton"))
-        sound_layout.addWidget(self._toggle("soundToggle"))
-        self._row(reminders, "Âm thanh nhắc nhở", "Phát âm thanh khi có lời nhắc.", sound)
-        self._row(reminders, "Thông báo ngoài ứng dụng",
-                  "Nhận lời nhắc khi bạn đang làm việc ở cửa sổ khác.", self._toggle("desktopNotificationToggle"))
+                  "Thời gian tối thiểu giữa hai lời nhắc liên tiếp.", seconds_control(self.warning_cooldown))
+        self.save_message = QLabel()
+        self.save_message.setWordWrap(True)
+        self.save_message.setObjectName("settingsDescription")
+        reminders.addWidget(self.save_message)
 
-        self._row(reminders, "Tạm ngưng nhắc nhở",
-                  "Tạm dừng lời nhắc trong một khoảng thời gian, vẫn tiếp tục theo dõi.",
-                  self._combo("snoozeSelector", ["Không tạm ngưng", "5 phút", "15 phút", "30 phút", "1 giờ"]))
-
-        background = self._section("Hoạt động nền")
-        self._row(background, "Khởi động cùng hệ điều hành",
-                  "Tự mở ứng dụng khi bạn đăng nhập vào máy tính.", self._toggle("launchAtLoginToggle"))
-        self._row(background, "Khi đóng cửa sổ", "Thoát ứng dụng hoặc tiếp tục chạy trong khay hệ thống.",
-                  self._combo("closeActionSelector", ["Thoát ứng dụng", "Thu nhỏ vào khay hệ thống"]))
-
+        background = self._section("Kết thúc phiên")
         self.confirm_exit_toggle = self._toggle("confirmExitToggle")
         self.confirm_exit_toggle.setEnabled(True)
         self.confirm_exit_toggle.toggled.connect(self.confirm_exit_changed)
@@ -109,12 +105,21 @@ class SettingsPage(QWidget):
                   "Hỏi lại khi bạn thoát ứng dụng trong lúc phiên theo dõi chưa kết thúc.",
                   self.confirm_exit_toggle)
 
-        history = self._section("Dữ liệu phiên")
-        self._row(history, "Lưu lịch sử phiên", "Lưu thời lượng, tỷ lệ tư thế phù hợp và số lần nhắc.",
-                  self._toggle("saveHistoryToggle"))
-        self._row(history, "Xóa lịch sử đã lưu", "Xóa số liệu của các phiên sử dụng trước đây.",
-                  self._button("Xóa lịch sử", "deleteHistoryButton"))
+        general = self._section("Khác")
+        self.restore_settings_button = self._button("Khôi phục mặc định", "restoreSettingsButton")
+        self.restore_settings_button.setEnabled(True)
+        self.restore_settings_button.clicked.connect(self.restore_settings_requested)
+        self._row(general, "Đặt lại cài đặt", "Không xóa lịch sử phiên.", self.restore_settings_button)
         self.sections.addStretch(1)
+
+    def set_reminders(self, delay, cooldown):
+        for field, value in ((self.warning_delay, delay), (self.warning_cooldown, cooldown)):
+            blocker = QSignalBlocker(field)
+            field.setValue(round(value))
+            del blocker
+
+    def _reminders_changed(self):
+        self.reminders_changed.emit(self.warning_delay.value(), self.warning_cooldown.value())
 
     def set_appearance(self, theme: str, font_size: str) -> None:
         """Đồng bộ lựa chọn đã lưu mà không phát tín hiệu thay đổi."""
@@ -207,9 +212,8 @@ class SettingsPage(QWidget):
         field = QSpinBox()
         field.setObjectName(name)
         field.setSpecialValueText("Chưa thiết lập")
-        field.setFixedWidth(160)
+        field.setFixedWidth(88)
         field.lineEdit().setTextMargins(10, 0, 0, 0)
-        field.setSuffix(" giây")
         field.setEnabled(False)
         return field
 

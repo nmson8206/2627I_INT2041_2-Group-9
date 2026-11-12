@@ -16,7 +16,7 @@ def main():
 
     window = MainWindow(cv_pipeline, ai_engine)
     if QSystemTrayIcon.isSystemTrayAvailable():
-        app.setQuitOnLastWindowClosed(False)
+        app.setQuitOnLastWindowClosed(True)
         window._tray_enabled = True
 
         tray = QSystemTrayIcon(

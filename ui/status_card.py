@@ -59,11 +59,6 @@ class StatusCardWidget(QFrame):
         panel_layout.addWidget(self.result_meta)
         layout.addWidget(self.state_panel)
 
-        line = QFrame()
-        line.setFrameShape(QFrame.Shape.HLine)
-        line.setObjectName("statusDivider")
-        layout.addWidget(line)
-
         self.warning_panel = QFrame()
         self.warning_panel.setObjectName("reminderPanel")
         reminder_layout = QVBoxLayout(self.warning_panel)
@@ -79,9 +74,16 @@ class StatusCardWidget(QFrame):
         reminder_layout.addWidget(self.warning_detail)
         layout.addWidget(self.warning_panel)
         self.clear_warning()
+        self.session_summary = QLabel("Chưa có dữ liệu thống kê phiên.")
+        self.session_summary.setObjectName("sessionSummary")
+        self.session_summary.setWordWrap(True)
+        session_title = QLabel("Phiên theo dõi")
+        session_title.setObjectName("sectionTitle")
+        layout.addWidget(session_title)
+        layout.addWidget(self.session_summary)
         layout.addStretch(1)
 
-        privacy = QLabel("Định hướng: xử lý hình ảnh cục bộ trên thiết bị.")
+        privacy = QLabel("Camera chỉ hoạt động khi theo dõi. Ứng dụng không lưu video.")
         privacy.setObjectName("privacyNote")
         privacy.setWordWrap(True)
         layout.addWidget(privacy)
@@ -123,11 +125,13 @@ class StatusCardWidget(QFrame):
         self.warning_title.setText("Đến lúc chỉnh tư thế")
         self.warning_detail.setText(message)
         self._set_status_property(self.warning_panel, "warning")
+        self.warning_panel.show()
 
     def clear_warning(self) -> None:
         self.warning_title.setText("Nhắc nhở")
         self.warning_detail.setText("Không có nhắc nhở cần hiển thị.")
         self._set_status_property(self.warning_panel, "idle")
+        self.warning_panel.hide()
 
     def reset_status(self) -> None:
         """Đặt lại trạng thái ban đầu khi chưa có phiên theo dõi."""

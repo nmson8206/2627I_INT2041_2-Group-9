@@ -1,10 +1,10 @@
 """Cửa sổ chính của ứng dụng theo dõi và nhắc nhở tư thế.
 
 File này đóng vai trò điều phối (Orchestrator):
-- Ráp nối thanh Sidebar (Gemini Rail), HeaderWidget, QStackedWidget các trang, và FooterWidget.
+- Ráp nối thanh Sidebar, HeaderWidget, QStackedWidget các trang, và FooterWidget.
 - Chuyển đổi mượt mà giữa 3 phân hệ:
   1. Theo dõi trực tiếp (Khung camera 16:9 & thẻ trạng thái)
-  2. Lịch sử & Thống kê (Dành sẵn trang trống để thành viên nhóm tự code)
+  2. Lịch sử & Thống kê (Lọc, tổng hợp và xuất lịch sử phiên)
   3. Cài đặt giao diện và bố cục các tùy chọn hệ thống
 - Cung cấp cổng nhận dữ liệu từ Backend/AI: set_video_frame() và update_posture_status().
 - Nạp bảng mã kiểu dáng giao diện từ file style.qss.
@@ -23,9 +23,10 @@ from PySide6.QtWidgets import (
     QStackedWidget,
     QVBoxLayout,
     QWidget,
-    QTableWidget, QTableWidgetItem,QHeaderView
 )
-from datetime import datetime
+import sqlite3
+
+from .analytics_page import AnalyticsPage, duration
 
 from backend.app_controller import AppController
 from backend.contracts import PostureResult
@@ -81,6 +82,7 @@ class MainWindow(QMainWindow):
         if self._font_size not in {"standard", "large"}:
             self._font_size = "standard"
         self._confirm_exit = self._appearance_settings.value("window/confirm_exit", True, type=bool)
+        self.history_notice = ""
         self._last_error: str | None = None
         self._last_result_frame_id = -1
 
@@ -97,7 +99,7 @@ class MainWindow(QMainWindow):
         app_layout.setContentsMargins(0, 0, 0, 0)
         app_layout.setSpacing(0)
 
-        # 1. Thanh điều hướng bên trái (Sidebar trượt phong cách Google Gemini)
+        # 1. Thanh điều hướng bên trái
         self.sidebar = SidebarWidget()
         app_layout.addWidget(self.sidebar)
 
@@ -223,9 +225,9 @@ class MainWindow(QMainWindow):
             self.header.page_subtitle.setText(
                 "Giữ tư thế thoải mái trong lúc học tập và làm việc."
             )
-            self._load_history()
             self.header.connection_badge.show()
         elif index == 1:
+            self._load_history()
             self.header.page_title.setText("Lịch sử & Thống kê")
             self.header.page_subtitle.setText(
                 "Theo dõi lịch sử và các chỉ số thống kê phiên làm việc."
@@ -260,6 +262,7 @@ class MainWindow(QMainWindow):
         self.pause_requested.emit()
 
     def _on_resume(self) -> None:
+        self._last_result_frame_id = -1
         self.status_card.clear_warning()
         self.header.set_connection_status("Đang tiếp tục", "paused")
         self.status_card.set_posture_status(
@@ -388,13 +391,15 @@ class MainWindow(QMainWindow):
     def _restore_settings(self) -> None:
         if self._confirm_action(
             "Khôi phục cài đặt?",
-            "Đưa toàn bộ cài đặt về mặc định? Lịch sử phiên của bạn được giữ nguyên.",
+            "Khôi phục giao diện, nhắc nhở và xác nhận thoát? Lịch sử phiên được giữ nguyên.",
             "Khôi phục",
         ):
             self.page_settings.set_appearance("light", "standard")
             self._change_appearance("light", "standard")
             self.page_settings.set_confirm_exit(True)
             self._change_confirm_exit(True)
+            self.page_settings.set_reminders(5, 30)
+            self.controller.save_reminders(5, 30)
 
     def _system_theme_changed(self, _scheme) -> None:
         if self._theme == "system":
@@ -440,47 +445,26 @@ class MainWindow(QMainWindow):
             event.ignore()
 
     def _build_analytics_page(self):
-        page = QWidget()
-        layout = QVBoxLayout(page)
-
-        self.history_table = QTableWidget()
-        self.history_table.setColumnCount(6)
-        self.history_table.setHorizontalHeaderLabels([
-            "Thời điểm", "Tổng (s)", "GOOD (s)",
-            "BAD (s)", "GOOD (%)", "Cảnh báo"
-        ])
-
-        self.history_table.horizontalHeader().setSectionResizeMode(
-            QHeaderView.ResizeMode.Stretch
-        )
-
-        layout.addWidget(self.history_table)
+        page = AnalyticsPage()
+        self.history_table = page.table
         return page
 
     def _load_history(self):
-        sessions = self.controller.get_session_history()
-        print("DEBUG HISTORY:", sessions)
-        sessions = self.controller.get_session_history()
-        self.history_table.setRowCount(len(sessions))
+        try:
+            self.page_analytics.set_sessions(self.controller.get_session_history())
+            if self.history_notice:
+                self.page_analytics.message.setText(self.history_notice)
+        except (OSError, ValueError, sqlite3.Error):
+            self.page_analytics.show_error("Không đọc được lịch sử phiên. Hãy kiểm tra quyền truy cập thư mục data.")
 
-        for row, session in enumerate(sessions):
-            created_at = datetime.fromisoformat(
-                session["created_at"]
-            ).astimezone().strftime("%d/%m/%Y %H:%M")
+    def show_statistics(self, statistics):
+        self.status_card.session_summary.setText(
+            f"Đã theo dõi  {duration(statistics.total_seconds)}\n"
+            f"Tư thế phù hợp  {statistics.good_percentage:.1f}%\n"
+            f"Lần nhắc  {statistics.warning_count}"
+            if statistics.total_seconds else "Chưa có dữ liệu thống kê phiên."
+        )
 
-            values = [
-                created_at,
-                f'{session["total_time"]:.1f}',
-                f'{session["good_time"]:.1f}',
-                f'{session["bad_time"]:.1f}',
-                f'{session["good_percentage"]:.1f}%',
-                str(session["alert_count"])
-            ]
-
-            for col, value in enumerate(values):
-                self.history_table.setItem(
-                    row, col, QTableWidgetItem(value)
-                )
 
 
 def run() -> int:

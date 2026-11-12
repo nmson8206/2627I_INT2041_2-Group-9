@@ -71,8 +71,8 @@ class VideoCardWidget(QFrame):
 
         self.camera_selector = StyledComboBox()
         self.camera_selector.setObjectName("cameraSelector")
-        self.camera_selector.addItems(["Camera 0 (Mặc định)", "Camera 1 (USB ngoài)"])
-        self.camera_selector.setToolTip("Chọn cổng camera thu hình")
+        self.camera_selector.addItems(["Webcam tích hợp", "Webcam ngoài"])
+        self.camera_selector.setToolTip("Chọn thiết bị ghi hình")
         self.camera_selector.setCursor(Qt.CursorShape.PointingHandCursor)
         self.camera_selector.setAccessibleName("Chọn camera")
         camera_list = QListView(self.camera_selector)

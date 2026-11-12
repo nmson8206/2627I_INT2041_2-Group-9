@@ -1,6 +1,5 @@
 #session_tracker tính toán các dữ liệu từ theo dõi người dùng
 import time
-from dataclasses import replace
 from backend.contracts import PostureLabel, SessionStatistics
 
 class SessionTracker:
@@ -74,30 +73,34 @@ class SessionTracker:
 
         if not self.paused:
             self._accumulate(now)
+            self.last_update = now
 
-        total = (
-            self.good_seconds
-            + self.bad_seconds
-            + self.unknown_seconds
-        )
-
-        result = SessionStatistics(
-            started_at=self.started_at,
-            ended_at=time.time(),
-            total_seconds=total,
-            good_seconds=self.good_seconds,
-            bad_seconds=self.bad_seconds,
-            unknown_seconds=self.unknown_seconds,
-            warning_count=self.warning_count,
-            good_percentage=(
-                100.0 * self.good_seconds / total
-                if total > 0
-                else 0.0
-            ),
-        )
+        result = self.snapshot(now)
+        result.ended_at = time.time()
 
         self.reset()
         return result
+
+    def snapshot(self, now=None):
+        """Đọc số liệu mà không thay đổi bộ đếm; không cộng thời gian tạm dừng."""
+        if now is None:
+            now = time.monotonic()
+        good, bad, unknown = self.good_seconds, self.bad_seconds, self.unknown_seconds
+        if self.active and not self.paused and self.last_update is not None:
+            delta = max(0, now - self.last_update)
+            if self.last_label == PostureLabel.GOOD:
+                good += delta
+            elif self.last_label == PostureLabel.BAD:
+                bad += delta
+            elif self.last_label == PostureLabel.UNKNOWN:
+                unknown += delta
+        total = good + bad + unknown
+        return SessionStatistics(
+            started_at=self.started_at, total_seconds=total,
+            good_seconds=good, bad_seconds=bad, unknown_seconds=unknown,
+            warning_count=self.warning_count,
+            good_percentage=100 * good / total if total else 0.0,
+        )
 
     def reset(self):
         self.started_at = None

@@ -63,7 +63,7 @@ class MonitorWorker(QThread):
             #không mở được cam thì hú cho dev để sửa
             if not camera.open():
                 if not self.stop_event.is_set():
-                    self.error_occurred.emit(f"Failed to open camera {self.camera_index}")
+                    self.error_occurred.emit(f"Không mở được camera {self.camera_index}. Kiểm tra quyền truy cập hoặc đóng ứng dụng khác đang dùng camera.")
                 return
             
             #đang chạy mà ng dùng bấm dừng thì dừng
@@ -86,7 +86,7 @@ class MonitorWorker(QThread):
                     self.alert_policy.evaluate(False)
                     #sai nhiều quá thì mách dev
                     if consecutive_failures >= 10:
-                        self.error_occurred.emit("khong doc duoc hinh anh camera")
+                        self.error_occurred.emit("Mất hình ảnh camera. Kiểm tra kết nối và thử bắt đầu lại.")
                         break
                 else:
                     consecutive_failures = 0
@@ -118,8 +118,8 @@ class MonitorWorker(QThread):
                         #in tạm ra cảnh báo này để test chức năng trước
                         if self.alert_policy.update(result):
                             mess = (
-                                "Ngồi thẳng lên bro, bro ngồi sai "
-                                f"{self.alert_policy.time:g} giây ròi đó!"
+                                "Tư thế cần điều chỉnh đã kéo dài "
+                                f"{self.alert_policy.time:g} giây. Hãy kiểm tra lại vị trí đầu và vai."
                             )
                             self.alert_triggered.emit(mess)
 
