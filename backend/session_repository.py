@@ -1,4 +1,4 @@
-
+#session_respository.py lưu các dữ liệu được tính toán từ tracker
 import sqlite3
 from pathlib import Path
 from datetime import datetime, timezone

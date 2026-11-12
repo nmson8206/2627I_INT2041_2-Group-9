@@ -55,20 +55,6 @@ def _landmarks_to_array(pose):
     return arr
 
 
-def _back_angle(pose, width, height):
-    """Góc lệch của đoạn giữa hông -> giữa vai so với phương thẳng đứng.
-
-    Webcam laptop thường không thấy hông, khi đó trả None.
-    """
-    points = (pose.left_shoulder, pose.right_shoulder, pose.left_hip, pose.right_hip)
-    if any(p is None for p in points):
-        return None
-    left_sh, right_sh, left_hip, right_hip = points
-    dx = ((left_sh.x + right_sh.x) - (left_hip.x + right_hip.x)) / 2 * width
-    dy = ((left_sh.y + right_sh.y) - (left_hip.y + right_hip.y)) / 2 * height
-    return float(abs(math.degrees(math.atan2(dx, -dy))))
-
-
 class TrainedPostureClassifier:
     """Giữ model đã tải và lịch sử làm mượt của một phiên theo dõi."""
 
@@ -116,7 +102,7 @@ class TrainedPostureClassifier:
             PostureLabel(classify(smoothed)),
             smoothed.confidence,
             neck_angle=float(features[_NECK_FEATURE]),
-            back_angle=_back_angle(pose, width, height),
+            back_angle=None,  # PoseLandmarks không có hông nên chưa tính được
         )
 
     def close(self):

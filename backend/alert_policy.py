@@ -1,3 +1,4 @@
+from backend.contracts import PostureLabel, PostureResult
 import time
 
 #hàm ALertPolicy để kiểm soát thời gian để đưa ra cảnh báo
@@ -35,8 +36,16 @@ class AlertPolicy:
             return True
 
         return False
+    
+    def update(self, result: PostureResult, now: float = None) -> bool:
+        # UNKNOWN không được coi là ngồi sai
+        bad = result.label == PostureLabel.BAD
 
+        # Sử dụng logic cảnh báo đã có
+        return self.evaluate(bad)
+    
     #Hàm để reset lại toàn bộ trạng thái
     def reset(self):
         self.start_time = None
         self.last_time = None
+

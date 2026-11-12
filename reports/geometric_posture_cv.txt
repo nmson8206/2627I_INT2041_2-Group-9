@@ -1,0 +1,19 @@
+Đánh giá lúc 2026-11-09 22:30:20
+
+Số mẫu: 807, 6 lượt thu, 9 cặp lượt GOOD + BAD để riêng
+Mô hình dùng cho app: logistic_regression
+Feature: shoulder_tilt_deg, eye_tilt_deg, neck_lateral_deg, eye_height, face_scale
+
+Làm mượt 10 mẫu (2 giây), trung bình các cặp:
+Mô hình                   F1  F1 min  P GOOD  R GOOD   P BAD   R BAD  F1 từng khung
+logistic_regression    0.839   0.754   0.822   0.909   0.896   0.758          0.792
+svm_rbf                0.840   0.628   0.825   0.908   0.876   0.772          0.777
+random_forest          0.700   0.258   0.763   0.643   0.706   0.830          0.647
+
+Luật V0 (từng khung, không làm mượt): F1 0.738, thấp nhất 0.663, R GOOD 1.000, R BAD 0.492
+
+Đổi khung hình (mô phỏng trên dữ liệu đã học, chỉ để xem độ ổn định):
+  Như lúc thu          R GOOD 0.929 | R BAD 0.744 | 807 mẫu
+  Khung 4:3, 640x480   R GOOD 0.929 | R BAD 0.733 | 792 mẫu
+  Ngồi xa hơn 20%      R GOOD 0.929 | R BAD 0.744 | 807 mẫu
+  Ngồi gần hơn 15%     R GOOD 0.929 | R BAD 0.743 | 805 mẫu

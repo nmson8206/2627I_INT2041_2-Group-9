@@ -1,0 +1,98 @@
+{
+  "evaluated_at": "2026-11-09 22:30:20",
+  "n_samples": 807,
+  "n_sessions": 6,
+  "n_pairs": 9,
+  "app_model": "logistic_regression",
+  "feature_names": [
+    "shoulder_tilt_deg",
+    "eye_tilt_deg",
+    "neck_lateral_deg",
+    "eye_height",
+    "face_scale"
+  ],
+  "cross_session": {
+    "logistic_regression": {
+      "per_frame": {
+        "f1_macro": 0.7916,
+        "good_precision": 0.7811,
+        "good_recall": 0.8609,
+        "bad_precision": 0.8353,
+        "bad_recall": 0.7135,
+        "f1_macro_min": 0.735
+      },
+      "smoothed": {
+        "f1_macro": 0.8387,
+        "good_precision": 0.8223,
+        "good_recall": 0.9086,
+        "bad_precision": 0.8959,
+        "bad_recall": 0.7583,
+        "f1_macro_min": 0.7542
+      }
+    },
+    "svm_rbf": {
+      "per_frame": {
+        "f1_macro": 0.7766,
+        "good_precision": 0.7713,
+        "good_recall": 0.8547,
+        "bad_precision": 0.8016,
+        "bad_recall": 0.7046,
+        "f1_macro_min": 0.6057
+      },
+      "smoothed": {
+        "f1_macro": 0.8395,
+        "good_precision": 0.8254,
+        "good_recall": 0.9085,
+        "bad_precision": 0.8759,
+        "bad_recall": 0.7724,
+        "f1_macro_min": 0.6278
+      }
+    },
+    "random_forest": {
+      "per_frame": {
+        "f1_macro": 0.6473,
+        "good_precision": 0.7004,
+        "good_recall": 0.5964,
+        "bad_precision": 0.6394,
+        "bad_recall": 0.7468,
+        "f1_macro_min": 0.2939
+      },
+      "smoothed": {
+        "f1_macro": 0.6995,
+        "good_precision": 0.7628,
+        "good_recall": 0.643,
+        "bad_precision": 0.7064,
+        "bad_recall": 0.8296,
+        "f1_macro_min": 0.258
+      }
+    }
+  },
+  "rule_v0": {
+    "f1_macro": 0.738,
+    "good_recall": 1.0,
+    "bad_recall": 0.492,
+    "f1_macro_min": 0.6633
+  },
+  "framings": {
+    "Như lúc thu": {
+      "n_samples": 807,
+      "good_recall": 0.9289,
+      "bad_recall": 0.7439
+    },
+    "Khung 4:3, 640x480": {
+      "n_samples": 792,
+      "good_recall": 0.9289,
+      "bad_recall": 0.7331
+    },
+    "Ngồi xa hơn 20%": {
+      "n_samples": 807,
+      "good_recall": 0.9289,
+      "bad_recall": 0.7439
+    },
+    "Ngồi gần hơn 15%": {
+      "n_samples": 805,
+      "good_recall": 0.9289,
+      "bad_recall": 0.7425
+    }
+  }
+}

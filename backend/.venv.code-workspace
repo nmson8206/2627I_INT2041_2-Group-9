@@ -1,0 +1,40 @@
+{
+	"folders": [
+		{
+			"path": "../.venv"
+		},
+		{
+			"path": "../.venv-yolo"
+		},
+		{
+			"path": "../__pycache__"
+		},
+		{
+			"path": "../AI_ML"
+		},
+		{
+			"path": "."
+		},
+		{
+			"path": "../computer_vision"
+		},
+		{
+			"path": "../data"
+		},
+		{
+			"path": "../docs"
+		},
+		{
+			"path": "../models"
+		},
+		{
+			"path": "../reports"
+		},
+		{
+			"path": "../tests"
+		},
+		{
+			"path": "../ui"
+		}
+	]
+}
