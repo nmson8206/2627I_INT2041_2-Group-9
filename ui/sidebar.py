@@ -21,6 +21,8 @@ from PySide6.QtCore import (
     Signal,
 )
 from PySide6.QtGui import QIcon
+
+from .appearance import sidebar_icon
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -182,6 +184,14 @@ class SidebarWidget(QFrame):
             "  Lịch sử && Thống kê",
             "  Cài đặt hệ thống",
         ]
+
+    def set_dark_mode(self, dark: bool) -> None:
+        self.btn_toggle.setIcon(sidebar_icon(ICONS_DIR / "menu.svg", dark))
+        self._normal_icons = [sidebar_icon(ICONS_DIR / f"{name}.svg", dark)
+                              for name in ("camera", "chart", "settings")]
+        self._active_icons = [sidebar_icon(ICONS_DIR / f"{name}_active.svg", dark)
+                              for name in ("camera", "chart", "settings")]
+        self._update_button_states()
 
     def _setup_animation(self) -> None:
         """Thiết lập animation trượt co giãn chiều rộng mượt mà."""

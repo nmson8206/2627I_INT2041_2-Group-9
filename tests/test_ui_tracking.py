@@ -32,7 +32,8 @@ class TrackingUITest(unittest.TestCase):
         self.frame.fill(Qt.GlobalColor.red)
 
     def tearDown(self):
-        self.window.close()
+        with patch.object(self.window, '_confirm_action', return_value=True):
+            self.window.close()
         self.window.deleteLater()
         self.app.processEvents()
 

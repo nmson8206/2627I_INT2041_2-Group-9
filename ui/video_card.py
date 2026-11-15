@@ -10,7 +10,6 @@ File này quản lý:
 from PySide6.QtCore import QEvent, QRect, Qt, Signal, Slot
 from PySide6.QtGui import QImage, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
-    QComboBox,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -21,6 +20,9 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
+
+from .combo_box import StyledComboBox
 
 
 class VideoFrameLabel(QLabel):
@@ -67,10 +69,10 @@ class VideoCardWidget(QFrame):
         heading.addWidget(section_title)
         heading.addStretch(1)
 
-        self.camera_selector = QComboBox()
+        self.camera_selector = StyledComboBox()
         self.camera_selector.setObjectName("cameraSelector")
-        self.camera_selector.addItems(["Camera 0 (Mặc định)", "Camera 1 (USB ngoài)"])
-        self.camera_selector.setToolTip("Chọn cổng camera thu hình")
+        self.camera_selector.addItems(["Webcam tích hợp", "Webcam ngoài"])
+        self.camera_selector.setToolTip("Chọn thiết bị ghi hình")
         self.camera_selector.setCursor(Qt.CursorShape.PointingHandCursor)
         self.camera_selector.setAccessibleName("Chọn camera")
         camera_list = QListView(self.camera_selector)
@@ -147,10 +149,10 @@ class VideoCardWidget(QFrame):
         self.frame_view.setGeometry(self.preview.contentsRect())
         self.frame_view.setText(
             "<div style='text-align: center;'>"
-            "<div style='font-size: 38px; color: #94a3b8; margin-bottom: 8px;'>📷</div>"
-            "<div style='font-size: 15px; font-weight: 700; color: #475569; margin-bottom: 5px;'>"
-            "Camera đang ở trạng thái chờ</div>"
-            "<div style='font-size: 12px; color: #94a3b8;'>"
+            ""
+            "<div><b>"
+            "Camera đang ở trạng thái chờ</b></div>"
+            "<div>"
             "Nhấn nút <b>'Bắt đầu theo dõi'</b> bên dưới để kích hoạt webcam</div>"
             "</div>"
         )

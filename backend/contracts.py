@@ -83,6 +83,7 @@ class AppSettings:
     target_fps: int = 15
     model_path: str = "models/posture_model.joblib"
     enable_system_tray: bool = False
+    warning_cooldown_seconds: float = 30.0
 
     def __post_init__(self):
         if self.camera_index < 0:
@@ -90,6 +91,9 @@ class AppSettings:
 
         if not isfinite(self.warning_after_seconds) or self.warning_after_seconds < 0:
             raise ValueError("warning_after_seconds must be >= 0")
+
+        if not isfinite(self.warning_cooldown_seconds) or self.warning_cooldown_seconds < 0:
+            raise ValueError("warning_cooldown_seconds must be >= 0")
 
         if self.target_fps <= 0:
             raise ValueError("target_fps must be > 0")

@@ -2,7 +2,11 @@
 #nhận yêu cầu từ UI, điều khiển các luồng để đáp ứng yêu cầu và back lại UI
 import time
 
-from PySide6.QtCore import QObject, Slot, Signal
+from PySide6.QtCore import QObject, Slot, Signal, QTimer
+from dataclasses import replace
+import sqlite3
+import sys
+from pathlib import Path
 
 from backend.monitor_worker import MonitorWorker
 from backend.session_tracker import SessionTracker
@@ -30,7 +34,12 @@ class AppController(QObject):
         self.pending_action = None
 
         self.settings_repo = SettingsRepository()
-        self.settings = self.settings_repo.load()
+        try:
+            self.settings = self.settings_repo.load()
+        except (OSError, ValueError, TypeError):
+            from backend.contracts import AppSettings
+            self.settings = AppSettings()
+            self.window.page_settings.save_message.setText("Không đọc được cài đặt đã lưu. Đang dùng giá trị mặc định.")
 
         self.session_repo = SessionRepository()
         self.session_tracker = SessionTracker()
@@ -39,6 +48,80 @@ class AppController(QObject):
         self.window.stop_requested.connect(self.stop_monitoring)
         self.window.pause_requested.connect(self.pause_preview)
         self.window.resume_requested.connect(self.resume_preview)
+        self.window.camera_changed.connect(self.change_camera)
+        self.window.page_settings.set_reminders(self.settings.warning_after_seconds, self.settings.warning_cooldown_seconds)
+        self.window.page_settings.reminders_changed.connect(self.save_reminders)
+        selector = self.window.camera_selector
+        if sys.platform.startswith("linux"):
+            devices = []
+            for path in sorted(Path("/dev").glob("video*")):
+                if not path.name[5:].isdigit():
+                    continue
+                device = int(path.name[5:])
+                metadata = Path("/sys/class/video4linux") / path.name
+                try:
+                    name = (metadata / "name").read_text().strip().split(":")[0]
+                except OSError:
+                    name = "Camera"
+                devices.append((device, name))
+            if devices:
+                selector.blockSignals(True)
+                selector.clear()
+                for position, (device, name) in enumerate(devices):
+                    label = "Webcam tích hợp" if position == 0 else "Webcam ngoài"
+                    selector.addItem(label, device)
+                selector.blockSignals(False)
+                if self.settings.camera_index not in [device for device, _ in devices]:
+                    self.settings = replace(self.settings, camera_index=devices[0][0])
+        else:
+            for index in range(selector.count()):
+                selector.setItemData(index, index)
+        while selector.count() <= self.settings.camera_index:
+            if sys.platform.startswith("linux"):
+                break
+            selector.addItem(f"Camera {selector.count()}", selector.count())
+        selected = selector.findData(self.settings.camera_index)
+        selector.setCurrentIndex(selected if selected >= 0 else 0)
+        self.statistics_timer = QTimer(self)
+        self.statistics_timer.setInterval(1000)
+        self.statistics_timer.timeout.connect(self.publish_statistics)
+        self.statistics_timer.start()
+
+    def publish_statistics(self):
+        if self.session_tracker.active:
+            self.window.show_statistics(self.session_tracker.snapshot())
+
+    @Slot(int)
+    def change_camera(self, index):
+        if self.state != "IDLE":
+            return
+        previous = self.settings.camera_index
+        camera_index = self.window.camera_selector.itemData(index)
+        if camera_index is None:
+            return
+        updated = replace(self.settings, camera_index=camera_index)
+        try:
+            self.settings_repo.save(updated)
+        except OSError:
+            from PySide6.QtCore import QSignalBlocker
+            blocker = QSignalBlocker(self.window.camera_selector)
+            self.window.camera_selector.setCurrentIndex(self.window.camera_selector.findData(previous))
+            del blocker
+            self.window.show_error("Không lưu được lựa chọn camera. Kiểm tra quyền ghi thư mục data.")
+        else:
+            self.settings = updated
+
+    @Slot(int, int)
+    def save_reminders(self, delay, cooldown):
+        updated = replace(self.settings, warning_after_seconds=delay, warning_cooldown_seconds=cooldown)
+        try:
+            self.settings_repo.save(updated)
+        except OSError:
+            self.window.page_settings.set_reminders(self.settings.warning_after_seconds, self.settings.warning_cooldown_seconds)
+            self.window.page_settings.save_message.setText("Không lưu được cài đặt. Giá trị đang áp dụng được giữ nguyên.")
+        else:
+            self.settings = updated
+            self.window.page_settings.save_message.clear()
 
     def _create_worker(self):
         worker = MonitorWorker(
@@ -47,8 +130,8 @@ class AppController(QObject):
             parent=self,
             cv_pipeline=self.cv_pipeline,
             ai_engine=self.ai_engine,
-            w_time = 2.0,
-            cooldown_s = 5.0
+            w_time=self.settings.warning_after_seconds,
+            cooldown_s=self.settings.warning_cooldown_seconds
         )
 
         worker.camera_opened.connect(self.on_camera_opened)
@@ -78,6 +161,7 @@ class AppController(QObject):
         self.pending_action = None
 
         self.session_tracker.start()
+        self.publish_statistics()
 
         self.state = "STARTING"
         self._create_worker()
@@ -189,14 +273,22 @@ class AppController(QObject):
         statistics = self.session_tracker.finish()
 
         if statistics is not None:
-            self.session_repo.save_session({
-                "total_time": statistics.total_seconds,
-                "good_time": statistics.good_seconds,
-                "bad_time": statistics.bad_seconds,
-                "unknown_time": statistics.unknown_seconds,
-                "good_percentage": statistics.good_percentage,
-                "alert_count": statistics.warning_count,
-            })
+            self.window.show_statistics(statistics)
+            try:
+                self.session_repo.save_session({
+                    "total_time": statistics.total_seconds,
+                    "good_time": statistics.good_seconds,
+                    "bad_time": statistics.bad_seconds,
+                    "unknown_time": statistics.unknown_seconds,
+                    "good_percentage": statistics.good_percentage,
+                    "alert_count": statistics.warning_count,
+                })
+            except (OSError, sqlite3.Error):
+                self.window.history_notice = "Phiên đã kết thúc nhưng không lưu được lịch sử. Kiểm tra dung lượng và quyền ghi thư mục data."
+                self.window._load_history()
+            else:
+                self.window.history_notice = ""
+                self.window._load_history()
 
         self.state = "IDLE"
         self.stopping = False
@@ -214,5 +306,13 @@ class AppController(QObject):
         if self.worker is None:
             return True
 
-        return self.worker.wait(3000)
+        worker = self.worker
+        if not worker.wait(3000):
+            return False
+        # Khi chờ đồng bộ lúc thoát, signal finished chưa được event loop xử lý.
+        if self.worker is worker:
+            self.worker = None
+            worker.deleteLater()
+            self._finish_session()
+        return True
     
