@@ -1,0 +1,3 @@
+# Giữ thư mục này trong repo khi chưa có file CSV nào.
+# Mỗi file CSV = dữ liệu của một người, tạo bằng:
+#   python -m AI_ML.webcam_collector --person <ten>
