@@ -2,9 +2,9 @@
 SHOULDER_LEAN, LEAN_SIDE, LEAN_BACK). Script đứng riêng, không cần import AI_ML.
 
 Chạy (trong venv của dự án, ở thư mục gốc repo):
-    python thu_6_tu_the.py --person p01 --lighting den_tran
-    python thu_6_tu_the.py --summary
-    python thu_6_tu_the.py --nop --person p01      # đẩy CSV của p01 lên nhánh data
+    python -m AI_ML.webcam_collector --person p01 --lighting den_tran
+    python -m AI_ML.webcam_collector --summary
+    python -m AI_ML.webcam_collector --nop --person p01      # đẩy CSV của p01 lên nhánh data
 
 Phím trong cửa sổ xem trước:
     1 GOOD  2 FORWARD_HEAD  3 HEAD_TILT  4 SHOULDER_LEAN  5 LEAN_SIDE  6 LEAN_BACK

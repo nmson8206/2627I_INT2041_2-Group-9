@@ -12,7 +12,7 @@ Nhóm cần dữ liệu tư thế ngồi của **nhiều người** để train 
    git switch main
    git pull
    ```
-   Kiểm tra trong thư mục gốc repo có file `thu_6_tu_the.py`.
+   Kiểm tra trong thư mục gốc repo có file `AI_ML/webcam_collector.py`.
    Cần có quyền push vào repo: nếu chưa được mời làm thành viên (collaborator) thì nhắn Minh.
 2. Mở terminal ở **thư mục gốc repo**, rồi tạo môi trường và cài thư viện nếu máy chưa có:
    ```
@@ -31,7 +31,7 @@ Nhóm cần dữ liệu tư thế ngồi của **nhiều người** để train 
 ## 3. Chạy script
 
 ```
-venv\Scripts\python thu_6_tu_the.py --person p02 --lighting den_tran
+venv\Scripts\python -m AI_ML.webcam_collector --person p02 --lighting den_tran
 ```
 
 - `--person`: mã người của bạn.
@@ -92,7 +92,7 @@ Mỗi lần chạy lệnh (mỗi điều kiện ánh sáng) sẽ tạo một fil
 - Ghi hỏng (ngồi sai, có người đi qua, quên giữ tư thế...) thì bấm **`d`** ngay để xoá lượt vừa ghi, rồi quay lại.
 - Xem tổng số mẫu đã thu:
   ```
-  venv\Scripts\python thu_6_tu_the.py --summary
+  venv\Scripts\python -m AI_ML.webcam_collector --summary
   ```
 
 ## 7. Nộp dữ liệu lên GitHub
@@ -101,7 +101,7 @@ File nằm trong `data/posture_landmarks_6/`, tên dạng `p02_den_tran_20261117
 Quay xong (có thể sau mỗi buổi), chạy **một lệnh** để nộp:
 
 ```
-venv\Scripts\python thu_6_tu_the.py --nop --person p02
+venv\Scripts\python -m AI_ML.webcam_collector --nop --person p02
 ```
 
 Lệnh này tự động:
@@ -123,7 +123,7 @@ và bạn **đang ở nhánh nào cũng được**. Minh sẽ gộp nhánh `data
 
 | Lỗi | Cách xử lý |
 |---|---|
-| `can't open file ... thu_6_tu_the.py` | Chưa `git pull`, hoặc terminal không đứng ở thư mục gốc repo. |
+| `No module named AI_ML.webcam_collector` | Chưa `git pull`, hoặc terminal không đứng ở thư mục gốc repo. |
 | `No module named mediapipe` / `cv2` | Đang dùng nhầm Python hệ thống. Chạy bằng `venv\Scripts\python`. |
 | `Không mở được webcam 0` | Đóng Zoom, Meet hoặc app khác đang dùng camera. Có webcam ngoài thì thử thêm `--camera 1`. |
 | Màn hình báo không thấy đủ mắt và vai | Lùi ghế ra sau, nâng hoặc hạ màn hình, bật thêm đèn. |

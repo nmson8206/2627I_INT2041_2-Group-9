@@ -55,7 +55,7 @@ htmlcov/
 # repo để cả nhóm dùng chung: chỉ chứa toạ độ điểm mốc, không có hình ảnh.
 data/*
 !data/webcam_landmarks/
-# CSV landmarks 6 tư thế (thu_6_tu_the.py), cả nhóm nộp lên nhánh data
+# CSV landmarks 6 tư thế (AI_ML/webcam_collector.py), cả nhóm nộp lên nhánh data
 !data/posture_landmarks_6/
 
 

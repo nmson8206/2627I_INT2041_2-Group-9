@@ -8,7 +8,7 @@ import pandas as pd
 
 from AI_ML.evaluate_webcam import load_raw_sessions, rule_predict, run
 from AI_ML.feature_builder import GEOMETRIC_FEATURE_DIM, GEOMETRIC_FEATURE_NAMES
-# Định dạng cột CSV landmarks (giống thu_6_tu_the.py, bỏ các cột person/lighting/posture)
+# Định dạng cột CSV landmarks (giống AI_ML/webcam_collector.py, bỏ các cột person/lighting/posture)
 HEADER = ["session_id", "label", "timestamp", "frame_w", "frame_h"] + [
     f"lm{i}_{c}" for i in range(33) for c in ("x", "y", "z", "v")
 ]

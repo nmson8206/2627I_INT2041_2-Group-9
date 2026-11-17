@@ -1,6 +1,6 @@
-"""Train mô hình 6 tư thế từ dữ liệu của thu_6_tu_the.py.
+"""Train mô hình 6 tư thế từ dữ liệu của AI_ML/webcam_collector.py.
 
-Chạy ở thư mục gốc repo (cùng chỗ với thu_6_tu_the.py):
+Chạy ở thư mục gốc repo (chỗ có thư mục AI_ML/):
     python train_6_tu_the.py        # đọc data/posture_landmarks_6/*.csv
 
 Feature: 5 feature hình học của app + rel_shoulder_width (độ rộng vai trên khung
@@ -32,7 +32,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from thu_6_tu_the import POSTURES, geometric_features  # noqa: E402
+from AI_ML.webcam_collector import POSTURES, geometric_features  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
