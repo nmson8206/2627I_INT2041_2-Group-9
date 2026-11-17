@@ -5,14 +5,15 @@ from PySide6.QtWidgets import QMenu, QStyle, QSystemTrayIcon
 
 from ui.main_window import MainWindow
 from computer_vision.cv_pipeline import CVPipeline
-from AI_ML.model_service import RuleBasedPostureClassifier
+from AI_ML.posture6_service import Posture6Classifier
 
 
 def main():
     app = QApplication(sys.argv)
 
     cv_pipeline = CVPipeline()
-    ai_engine = RuleBasedPostureClassifier()
+    # Mô hình 6 tư thế (models/posture6.joblib); thiếu model thì tự dùng luật V0 cũ
+    ai_engine = Posture6Classifier()
 
     window = MainWindow(cv_pipeline, ai_engine)
     if QSystemTrayIcon.isSystemTrayAvailable():

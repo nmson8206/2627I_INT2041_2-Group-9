@@ -1,0 +1,109 @@
+# Hướng dẫn thu dữ liệu 6 tư thế ngồi (Nhóm 9)
+
+Nhóm cần dữ liệu tư thế ngồi của **nhiều người** để train mô hình nhận diện tư thế. Mỗi bạn chỉ cần ngồi trước webcam laptop khoảng **20–25 phút**. Script chỉ lưu **toạ độ các điểm trên cơ thể** (mắt, vai...), **không lưu ảnh hay video**.
+
+---
+
+## 1. Chuẩn bị (làm một lần)
+
+1. Lấy code mới nhất của repo về máy (`git pull`). Kiểm tra trong thư mục gốc repo có file `thu_6_tu_the.py`.
+2. Mở terminal ở **thư mục gốc repo**, rồi tạo môi trường và cài thư viện nếu máy chưa có:
+   ```
+   python -m venv venv
+   venv\Scripts\pip install -r requirements.txt
+   ```
+3. Nhận **mã người** từ Duc (`p02`, `p03`...). **Không dùng tên thật.**
+
+## 2. Chỗ ngồi và camera
+
+- Laptop đặt trên bàn như lúc học bình thường, webcam nhìn thẳng vào mặt, ngồi cách màn hình **50–80 cm**.
+- Trong khung hình phải thấy rõ **cả mặt và hai vai**. Nếu màn hình báo *"Khong thay du 2 mat va 2 vai"* thì lùi ra xa một chút hoặc chỉnh lại góc màn hình.
+- Không có người khác lọt vào khung hình. Tóc hoặc tay không che mắt.
+- Mặc áo bình thường, đeo kính hay không đeo đều được.
+
+## 3. Chạy script
+
+```
+venv\Scripts\python thu_6_tu_the.py --person p02 --lighting den_tran
+```
+
+- `--person`: mã người của bạn.
+- `--lighting`: điều kiện ánh sáng lúc quay, chọn một trong 3 giá trị:
+  - `ban_ngay`: ánh sáng từ cửa sổ
+  - `den_tran`: đèn phòng
+  - `toi`: chỉ có đèn màn hình, hoặc ngồi ngược sáng
+
+### Phím bấm
+
+| Phím | Tư thế | Phím | Chức năng |
+|---|---|---|---|
+| `1` | GOOD | `d` | Xoá lượt vừa ghi (khi ghi hỏng) |
+| `2` | FORWARD_HEAD | `q` / `Esc` | Thoát và lưu |
+| `3` | HEAD_TILT | | |
+| `4` | SHOULDER_LEAN | | |
+| `5` | LEAN_SIDE | | |
+| `6` | LEAN_BACK | | |
+
+Bấm phím của một tư thế thì có **3 giây chuẩn bị** (chữ vàng "CHUAN BI"), sau đó script **ghi 30 giây** (chữ đỏ "DANG GHI"). Giữ tư thế đó cho tới khi chữ đỏ biến mất.
+
+## 4. Cách ngồi từng tư thế
+
+> **Luôn quay GOOD trước tiên.** Script lấy lượt GOOD làm mốc của bạn để kiểm tra các tư thế sau.
+
+| Phím | Tư thế | Cách ngồi | Lưu ý |
+|---|---|---|---|
+| 1 | **GOOD** | Lưng thẳng, vai cân và thả lỏng, đầu thẳng giữa hai vai, mắt nhìn ngang màn hình. | Ngồi tự nhiên, đừng cứng đơ. |
+| 2 | **FORWARD_HEAD** | Đưa đầu và cổ về phía màn hình như đang nhìn chữ nhỏ. Lưng vẫn tựa ghế. Mặt sẽ to hơn và thấp hơn trong khung hình. | Vai vẫn phải nằm trong khung hình. |
+| 3 | **HEAD_TILT** | Nghiêng đầu sang một bên 15–30°, hai mắt lệch nhau rõ. **Vai giữ cân, người không nghiêng.** | Mỗi lượt đổi bên trái/phải. |
+| 4 | **SHOULDER_LEAN** | Hạ một vai xuống như đang tì tay lên một bên tay ghế. Một vai cao, một vai thấp, đầu nghiêng theo người. | Mỗi lượt đổi bên. |
+| 5 | **LEAN_SIDE** | Dịch cả người sang một bên của ghế, có thể chống khuỷu tay lên bàn. **Đầu giữ tương đối thẳng.** Cổ lệch khỏi giữa màn hình. | Mỗi lượt đổi bên. |
+| 6 | **LEAN_BACK** | Ngả lưng ra sau ghế, xa màn hình hơn. Mặt nhỏ lại và cao hơn trong khung hình. | Vai vẫn phải nằm trong khung hình. |
+
+**Trong 30 giây ghi**, hãy cử động nhẹ cho tự nhiên (gõ phím, nhìn quanh màn hình) nhưng **không ra khỏi tư thế**. Lượt sau thay đổi mức độ, có lượt nhẹ, có lượt rõ.
+
+### Dòng "Luat:" trên màn hình
+
+Trong lúc ghi, dòng **"Luat: ..."** cho biết script đang nhận ra tư thế gì. Dòng này chuyển **xanh lá** khi khớp với tư thế bạn đang ghi. Đây chỉ là gợi ý: luật có thể nhầm giữa SHOULDER_LEAN, LEAN_SIDE và LEAN_BACK. **Cứ ngồi đúng như mô tả ở bảng trên.** Nhãn được lấy theo phím bạn bấm.
+
+## 5. Cần quay bao nhiêu
+
+Cho **mỗi điều kiện ánh sáng** (ít nhất 2 trong 3 điều kiện):
+
+| Tư thế | Số lượt × 30 giây |
+|---|---|
+| GOOD | 3 lượt |
+| FORWARD_HEAD, HEAD_TILT, SHOULDER_LEAN, LEAN_SIDE, LEAN_BACK | 2–3 lượt mỗi tư thế (đổi bên, đổi mức độ) |
+
+Thứ tự gợi ý mỗi buổi: `1` → `2` → `3` → `4` → `5` → `6`, rồi quay lại vòng hai bắt đầu từ `1`. Giữa các lượt có thể nghỉ thoải mái, vì script chỉ ghi khi bạn bấm phím.
+
+Mỗi lần chạy lệnh (mỗi điều kiện ánh sáng) sẽ tạo một file riêng. Đổi ánh sáng thì **thoát (`q`) rồi chạy lại** với `--lighting` mới.
+
+## 6. Kiểm tra và xoá lượt hỏng
+
+- Ghi xong mỗi lượt, terminal in ra dạng: `Lượt 3 HEAD_TILT: 140 mẫu, khớp luật 128 (91%)`.
+  - Khoảng **140–150 mẫu** là bình thường. Nếu dưới 80 mẫu thì nhiều khung hình không thấy đủ mặt và vai: chỉnh lại chỗ ngồi rồi quay lại.
+- Ghi hỏng (ngồi sai, có người đi qua, quên giữ tư thế...) thì bấm **`d`** ngay để xoá lượt vừa ghi, rồi quay lại.
+- Xem tổng số mẫu đã thu:
+  ```
+  venv\Scripts\python thu_6_tu_the.py --summary
+  ```
+
+## 7. Gửi dữ liệu
+
+File nằm trong `data/posture_landmarks_6/`, tên dạng `p02_den_tran_20261117_151111.csv`.
+**Gửi các file `.csv` này cho Duc** (Zalo hoặc Drive nhóm). Không cần gửi gì khác.
+
+## 8. Quyền riêng tư
+
+- Chỉ dùng mã `p01`, `p02`... Bảng ghép mã với tên chỉ Duc giữ, không đưa lên repo.
+- File chỉ chứa toạ độ điểm, không có ảnh hay video.
+- Đồng ý tham gia bằng tin nhắn trong nhóm để ghi vào báo cáo.
+
+## 9. Lỗi thường gặp
+
+| Lỗi | Cách xử lý |
+|---|---|
+| `can't open file ... thu_6_tu_the.py` | Chưa `git pull`, hoặc terminal không đứng ở thư mục gốc repo. |
+| `No module named mediapipe` / `cv2` | Đang dùng nhầm Python hệ thống. Chạy bằng `venv\Scripts\python`. |
+| `Không mở được webcam 0` | Đóng Zoom, Meet hoặc app khác đang dùng camera. Có webcam ngoài thì thử thêm `--camera 1`. |
+| Màn hình báo không thấy đủ mắt và vai | Lùi ghế ra sau, nâng hoặc hạ màn hình, bật thêm đèn. |

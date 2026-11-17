@@ -1,0 +1,174 @@
+"""Bộ phân loại 6 tư thế cho app: GOOD, FORWARD_HEAD, HEAD_TILT, SHOULDER_LEAN,
+LEAN_SIDE, LEAN_BACK.
+
+Cùng hàm với model_service: analyze(packet) -> PostureResult, close().
+PostureResult.label vẫn là GOOD / BAD / UNKNOWN để backend, thống kê và UI cũ
+chạy như trước; tư thế chi tiết nằm ở posture_type, lời nhắc ở message.
+
+Luồng:
+1. Hiệu chỉnh: vài giây đầu mỗi phiên, lấy độ rộng vai (trên khung hình) ở các
+   khung mà bộ dự phòng cho là GOOD, làm mốc rel_shoulder_width cho người đang ngồi.
+   Trong lúc hiệu chỉnh, kết quả lấy từ bộ dự phòng.
+2. Sau hiệu chỉnh: 5 feature hình học + rel_shoulder_width -> model 6 lớp
+   (models/posture6.joblib, train bằng train_6_tu_the.py) -> trung bình xác suất
+   trong 2 giây -> nhãn. Xác suất cao nhất dưới MIN_CONFIDENCE thì trả UNKNOWN.
+3. Không tải được model thì dùng hẳn bộ dự phòng (luật V0) cho cả phiên.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections import deque
+from pathlib import Path
+
+import joblib
+import numpy as np
+
+from AI_ML.feature_builder import (
+    GEOMETRIC_FEATURE_NAMES,
+    LEFT_EYE,
+    LEFT_SHOULDER,
+    RIGHT_EYE,
+    RIGHT_SHOULDER,
+    build_geometric_features,
+)
+from AI_ML.model_service import RuleBasedPostureClassifier
+from backend.contracts import PostureLabel, PostureResult
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_POSTURE6_MODEL_PATH = Path("models/posture6.joblib")
+POSTURE_TYPES = ("GOOD", "FORWARD_HEAD", "HEAD_TILT", "SHOULDER_LEAN", "LEAN_SIDE", "LEAN_BACK")
+
+# Lời nhắc cho từng tư thế xấu, UI và cảnh báo dùng chung
+POSTURE_MESSAGES = {
+    "FORWARD_HEAD": "Đầu đang đưa về phía màn hình. Hãy kéo cằm và đầu về sau, thẳng trên vai.",
+    "HEAD_TILT": "Đầu đang nghiêng sang một bên. Hãy giữ đầu thẳng, hai mắt ngang nhau.",
+    "SHOULDER_LEAN": "Hai vai đang lệch nhau. Hãy ngồi cân hai bên, thả lỏng vai.",
+    "LEAN_SIDE": "Người đang lệch sang một bên. Hãy ngồi vào giữa ghế, đối diện màn hình.",
+    "LEAN_BACK": "Người đang ngả ra sau, xa màn hình. Hãy ngồi thẳng lưng, tựa nhẹ ghế.",
+}
+CALIBRATION_MESSAGE = "Đang hiệu chỉnh, hãy ngồi thẳng vài giây."
+
+CALIBRATION_SAMPLES = 15        # khoảng 1-2 giây ở 15 fps
+WINDOW_SECONDS = 2.0
+MIN_SAMPLES = 3
+MIN_CONFIDENCE = 0.6
+
+_POINTS = {"left_eye": LEFT_EYE, "right_eye": RIGHT_EYE,
+           "left_shoulder": LEFT_SHOULDER, "right_shoulder": RIGHT_SHOULDER}
+_NECK = GEOMETRIC_FEATURE_NAMES.index("neck_lateral_deg")
+
+
+def _landmarks_to_array(pose):
+    arr = np.zeros((max(_POINTS.values()) + 1, 4), dtype=np.float32)
+    for name, idx in _POINTS.items():
+        point = getattr(pose, name)
+        if point is None:
+            return None
+        arr[idx] = (point.x, point.y, 0.0, point.visibility)
+    return arr
+
+
+def shoulder_width_ratio(arr, width, height):
+    """Độ rộng vai chia chiều rộng khung hình (giống train_6_tu_the.py)."""
+    dx = (arr[LEFT_SHOULDER, 0] - arr[RIGHT_SHOULDER, 0]) * width
+    dy = (arr[LEFT_SHOULDER, 1] - arr[RIGHT_SHOULDER, 1]) * height
+    return float(np.hypot(dx, dy) / width)
+
+
+class Posture6Classifier:
+    def __init__(self, model_path=DEFAULT_POSTURE6_MODEL_PATH, fallback=None):
+        self.model_path = Path(model_path)
+        self.fallback = fallback if fallback is not None else RuleBasedPostureClassifier()
+        self._model = None
+        self._load_failed = False
+        self._reset_session()
+
+    def _reset_session(self):
+        self._calib = []
+        self._baseline = None
+        self._history = deque()  # (timestamp, vector xác suất theo POSTURE_TYPES)
+
+    @property
+    def calibrated(self):
+        return self._baseline is not None
+
+    def _get_model(self):
+        if self._model is None and not self._load_failed:
+            try:
+                bundle = joblib.load(self.model_path)
+                pipeline = bundle["pipeline"]
+                classes = [str(c) for c in pipeline.classes_]
+                if len(bundle.get("feature_names", [])) != 6 or not set(classes) <= set(POSTURE_TYPES):
+                    raise ValueError(f"model không đúng định dạng 6 tư thế: {classes}")
+                self._model = pipeline
+                self._order = [classes.index(p) if p in classes else None for p in POSTURE_TYPES]
+            except Exception as error:  # file thiếu, khác phiên bản sklearn...
+                self._load_failed = True
+                logger.warning("Không tải được model 6 tư thế %s: %s. Dùng luật dự phòng.",
+                               self.model_path, error)
+        return self._model
+
+    def _probabilities(self, x):
+        raw = self._model.predict_proba(x.reshape(1, -1))[0]
+        return np.array([raw[i] if i is not None else 0.0 for i in self._order])
+
+    def analyze(self, packet):
+        model = self._get_model()
+        fallback = self.fallback.analyze(packet)
+        if model is None:
+            return fallback
+
+        def unknown(message=""):
+            return PostureResult(packet.frame_id, packet.timestamp, PostureLabel.UNKNOWN,
+                                 0.0, message=message)
+
+        pose = packet.landmarks
+        arr = None if pose is None else _landmarks_to_array(pose)
+        height, width = packet.frame.shape[:2]
+        features = None if arr is None else build_geometric_features(arr, (width, height))
+        if features is None:
+            return unknown()
+        sw = shoulder_width_ratio(arr, width, height)
+
+        if self._baseline is None:
+            if fallback.label == PostureLabel.GOOD:
+                self._calib.append(sw)
+            if len(self._calib) < CALIBRATION_SAMPLES:
+                return PostureResult(packet.frame_id, packet.timestamp, fallback.label,
+                                     fallback.confidence, neck_angle=float(features[_NECK]),
+                                     message=CALIBRATION_MESSAGE)
+            self._baseline = float(np.median(self._calib))
+            logger.info("Đã hiệu chỉnh: độ rộng vai mốc %.3f", self._baseline)
+
+        x = np.append(features, sw / self._baseline).astype(np.float64)
+        now = packet.timestamp
+        self._history.append((now, self._probabilities(x)))
+        while self._history and now - self._history[0][0] > WINDOW_SECONDS:
+            self._history.popleft()
+        if len(self._history) < MIN_SAMPLES:
+            return unknown()
+
+        mean = np.mean([p for _, p in self._history], axis=0)
+        best = int(np.argmax(mean))
+        confidence = float(np.clip(mean[best], 0.0, 1.0))
+        if confidence < MIN_CONFIDENCE:
+            return unknown()
+        posture = POSTURE_TYPES[best]
+        label = PostureLabel.GOOD if posture == "GOOD" else PostureLabel.BAD
+        return PostureResult(packet.frame_id, packet.timestamp, label, confidence,
+                             neck_angle=float(features[_NECK]),
+                             message=POSTURE_MESSAGES.get(posture, ""),
+                             posture_type=posture)
+
+    def recalibrate(self):
+        """Bắt đầu hiệu chỉnh lại (ví dụ khi đổi người hoặc dời camera)."""
+        self._reset_session()
+
+    def close(self):
+        self._model = None
+        self._load_failed = False
+        self._reset_session()
+        if hasattr(self.fallback, "close"):
+            self.fallback.close()

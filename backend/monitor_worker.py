@@ -117,9 +117,11 @@ class MonitorWorker(QThread):
 
                         #in tạm ra cảnh báo này để test chức năng trước
                         if self.alert_policy.update(result):
+                            hint = (result.message if result.posture_type
+                                    else "Hãy kiểm tra lại vị trí đầu và vai.")
                             mess = (
                                 "Tư thế cần điều chỉnh đã kéo dài "
-                                f"{self.alert_policy.time:g} giây. Hãy kiểm tra lại vị trí đầu và vai."
+                                f"{self.alert_policy.time:g} giây. {hint}"
                             )
                             self.alert_triggered.emit(mess)
 
