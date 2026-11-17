@@ -51,7 +51,7 @@ htmlcov/
 # Project data
 # ==============================
 # Bỏ qua dữ liệu thô (ảnh SPD-YOLO, DB, file tải từ Kaggle).
-# Riêng CSV landmarks tự thu bằng AI_ML/webcam_collector.py được chia sẻ trong
+# Riêng CSV landmarks tự thu bằng webcam được chia sẻ trong
 # repo để cả nhóm dùng chung: chỉ chứa toạ độ điểm mốc, không có hình ảnh.
 data/*
 !data/webcam_landmarks/
