@@ -1,18 +1,25 @@
 # Hướng dẫn thu dữ liệu 6 tư thế ngồi (Nhóm 9)
 
-Nhóm cần dữ liệu tư thế ngồi của **nhiều người** để train mô hình nhận diện tư thế. Mỗi bạn chỉ cần ngồi trước webcam laptop khoảng **20–25 phút**. Script chỉ lưu **toạ độ các điểm trên cơ thể** (mắt, vai...), **không lưu ảnh hay video**.
+Nhóm cần dữ liệu tư thế ngồi của **nhiều người** để train mô hình nhận diện tư thế. Mỗi bạn chỉ cần ngồi trước webcam laptop khoảng **20–25 phút**. Script chỉ lưu **toạ độ các điểm trên cơ thể** (mắt, vai...), **không lưu ảnh hay video**. Quay xong, mỗi bạn tự nộp dữ liệu lên GitHub bằng một lệnh (mục 7).
 
 ---
 
 ## 1. Chuẩn bị (làm một lần)
 
-1. Lấy code mới nhất của repo về máy (`git pull`). Kiểm tra trong thư mục gốc repo có file `thu_6_tu_the.py`.
+1. Clone repo (nếu chưa có) hoặc lấy code mới nhất về máy:
+   ```
+   git clone https://github.com/nmson8206/2627I_INT2041_2-Group-9.git
+   git switch main
+   git pull
+   ```
+   Kiểm tra trong thư mục gốc repo có file `thu_6_tu_the.py`.
+   Cần có quyền push vào repo: nếu chưa được mời làm thành viên (collaborator) thì nhắn Minh.
 2. Mở terminal ở **thư mục gốc repo**, rồi tạo môi trường và cài thư viện nếu máy chưa có:
    ```
    python -m venv venv
    venv\Scripts\pip install -r requirements.txt
    ```
-3. Nhận **mã người** từ Duc (`p02`, `p03`...). **Không dùng tên thật.**
+3. Nhận **mã người** từ Minh (`p02`, `p03`...). **Không dùng tên thật.**
 
 ## 2. Chỗ ngồi và camera
 
@@ -88,15 +95,28 @@ Mỗi lần chạy lệnh (mỗi điều kiện ánh sáng) sẽ tạo một fil
   venv\Scripts\python thu_6_tu_the.py --summary
   ```
 
-## 7. Gửi dữ liệu
+## 7. Nộp dữ liệu lên GitHub
 
 File nằm trong `data/posture_landmarks_6/`, tên dạng `p02_den_tran_20261117_151111.csv`.
-**Gửi các file `.csv` này cho Duc** (Zalo hoặc Drive nhóm). Không cần gửi gì khác.
+Quay xong (có thể sau mỗi buổi), chạy **một lệnh** để nộp:
+
+```
+venv\Scripts\python thu_6_tu_the.py --nop --person p02
+```
+
+Lệnh này tự động:
+- chỉ lấy các file `p02_*.csv` của bạn (không đụng vào code hay file khác),
+- commit và push lên nhánh **`data`** trên GitHub,
+- bỏ qua file đã nộp trước đó, nên chạy lại nhiều lần cũng không sao.
+
+Thấy dòng `[✓] Đã nộp ... file lên nhánh data` là xong. Không cần `git add` hay `git commit` gì thêm,
+và bạn **đang ở nhánh nào cũng được**. Minh sẽ gộp nhánh `data` vào `main` khi train lại mô hình.
 
 ## 8. Quyền riêng tư
 
-- Chỉ dùng mã `p01`, `p02`... Bảng ghép mã với tên chỉ Duc giữ, không đưa lên repo.
+- Chỉ dùng mã `p01`, `p02`... Bảng ghép mã với tên chỉ Minh giữ, không đưa lên repo.
 - File chỉ chứa toạ độ điểm, không có ảnh hay video.
+- File được lưu trên repo GitHub của nhóm (nhánh `data`), các thành viên có quyền vào repo đều xem được.
 - Đồng ý tham gia bằng tin nhắn trong nhóm để ghi vào báo cáo.
 
 ## 9. Lỗi thường gặp
@@ -107,3 +127,6 @@ File nằm trong `data/posture_landmarks_6/`, tên dạng `p02_den_tran_20261117
 | `No module named mediapipe` / `cv2` | Đang dùng nhầm Python hệ thống. Chạy bằng `venv\Scripts\python`. |
 | `Không mở được webcam 0` | Đóng Zoom, Meet hoặc app khác đang dùng camera. Có webcam ngoài thì thử thêm `--camera 1`. |
 | Màn hình báo không thấy đủ mắt và vai | Lùi ghế ra sau, nâng hoặc hạ màn hình, bật thêm đèn. |
+| `--nop`: `Permission denied` / `403` / đòi đăng nhập | Chưa có quyền push hoặc chưa đăng nhập GitHub trên máy. Đăng nhập (Git Credential Manager sẽ hiện cửa sổ) hoặc nhờ Minh mời làm collaborator. |
+| `--nop`: `Please tell me who you are` | Chạy một lần: `git config --global user.name "Ten"` và `git config --global user.email "email@..."`. |
+| `--nop`: `Không có file p02_*.csv` | Sai mã người, hoặc chưa quay lượt nào. Kiểm tra thư mục `data/posture_landmarks_6/`. |

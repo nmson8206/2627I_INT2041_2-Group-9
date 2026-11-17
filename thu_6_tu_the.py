@@ -4,6 +4,7 @@ SHOULDER_LEAN, LEAN_SIDE, LEAN_BACK). Script đứng riêng, không cần import
 Chạy (trong venv của dự án, ở thư mục gốc repo):
     python thu_6_tu_the.py --person p01 --lighting den_tran
     python thu_6_tu_the.py --summary
+    python thu_6_tu_the.py --nop --person p01      # đẩy CSV của p01 lên nhánh data
 
 Phím trong cửa sổ xem trước:
     1 GOOD  2 FORWARD_HEAD  3 HEAD_TILT  4 SHOULDER_LEAN  5 LEAN_SIDE  6 LEAN_BACK
@@ -286,6 +287,71 @@ def summary(folder):
     print("Theo ánh sáng:", dict(light))
 
 
+DATA_BRANCH = "data"
+
+
+def _git(*args, cwd=None, check=True):
+    import subprocess
+    res = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True,
+                         encoding="utf-8", errors="replace")
+    if check and res.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} lỗi:\n{res.stderr.strip() or res.stdout.strip()}")
+    return res
+
+
+def nop(person, folder, branch=DATA_BRANCH):
+    """Đẩy các CSV của một người lên nhánh `branch` trên GitHub.
+
+    Dùng một worktree tạm nên không đụng tới nhánh và file đang sửa của người chạy.
+    File đã có trên nhánh thì bỏ qua; tên file khác nhau nên không xung đột.
+    """
+    import shutil
+    import tempfile
+
+    files = sorted(Path(folder).glob(f"{person}_*.csv"))
+    if not files:
+        raise SystemExit(f"Không có file {person}_*.csv trong {folder}")
+    root = Path(_git("rev-parse", "--show-toplevel").stdout.strip())
+    rel_dir = Path(folder).resolve().relative_to(root)
+    print(f"[i] Tìm thấy {len(files)} file của {person}. Đang lấy nhánh {branch} từ GitHub...")
+    _git("fetch", "origin")
+    has_branch = _git("ls-remote", "--exit-code", "--heads", "origin", branch, check=False).returncode == 0
+    base = f"origin/{branch}" if has_branch else "origin/main"
+
+    tmp = Path(tempfile.mkdtemp(prefix="nop_du_lieu_"))
+    wt = tmp / "wt"
+    _git("worktree", "add", "--detach", str(wt), base)
+    try:
+        for attempt in range(3):
+            target = wt / rel_dir
+            target.mkdir(parents=True, exist_ok=True)
+            new = []
+            for f in files:
+                dst = target / f.name
+                if not dst.exists() or dst.read_bytes() != f.read_bytes():
+                    shutil.copy2(f, dst)
+                    new.append(str((rel_dir / f.name).as_posix()))
+            if not new:
+                print("[✓] Tất cả file đã có trên GitHub, không cần nộp thêm.")
+                return
+            _git("add", "-f", "--", *new, cwd=wt)
+            _git("commit", "-m", f"Thêm dữ liệu {person} ({len(new)} file)", cwd=wt)
+            push = _git("push", "origin", f"HEAD:refs/heads/{branch}", cwd=wt, check=False)
+            if push.returncode == 0:
+                print(f"[✓] Đã nộp {len(new)} file lên nhánh {branch}:")
+                for n in new:
+                    print("    ", n)
+                return
+            # Có người vừa push trước: lấy bản mới rồi thử lại
+            print("[i] Nhánh vừa có người cập nhật, đang thử lại...")
+            _git("fetch", "origin", branch, cwd=wt)
+            _git("reset", "--hard", f"origin/{branch}", cwd=wt)
+        raise SystemExit(f"Push thất bại:\n{push.stderr.strip()}")
+    finally:
+        _git("worktree", "remove", "--force", str(wt), check=False)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--person", help="mã người, ví dụ p01 (không dùng tên thật)")
@@ -294,8 +360,14 @@ if __name__ == "__main__":
     ap.add_argument("--camera", type=int, default=0)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT_DIR)
     ap.add_argument("--summary", action="store_true", help="đếm số mẫu trong --out rồi thoát")
+    ap.add_argument("--nop", action="store_true",
+                    help="đẩy các CSV của --person lên nhánh data trên GitHub rồi thoát")
     a = ap.parse_args()
-    if a.summary:
+    if a.nop:
+        if not a.person:
+            ap.error("--nop cần --person")
+        nop(a.person, a.out)
+    elif a.summary:
         summary(a.out)
     elif not a.person:
         ap.error("cần --person")
