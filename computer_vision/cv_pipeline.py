@@ -60,6 +60,8 @@ class CVPipeline:
             timestamp=timestamp,
             frame=processed_frame,
             landmarks=landmarks,
+
+            raw_landmarks=getattr(self._extractor, "raw_landmarks", None)
         )
 
         self._frame_id += 1
