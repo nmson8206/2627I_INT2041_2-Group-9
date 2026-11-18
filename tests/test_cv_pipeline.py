@@ -60,6 +60,14 @@ class CVPipelineTests(unittest.TestCase):
         )
         np.testing.assert_array_equal(packet.frame, self.frame)
 
+    def test_extractor_receives_downscaled_frame_but_packet_keeps_full_size(self):
+        frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+
+        packet = self.pipeline.process(frame)
+
+        self.assertEqual(packet.frame.shape, (720, 1280, 3))
+        self.assertEqual(self.extractor.received_frame.shape, (360, 640, 3))
+
     def test_packet_does_not_share_memory_with_input(self):
         packet = self.pipeline.process(self.frame)
         packet.frame[0, 0] = [0, 0, 0]
