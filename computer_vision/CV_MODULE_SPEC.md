@@ -23,7 +23,7 @@ Backend Controller
     |      |
     |      |-- FramePreprocessor.preprocess(frame)
     |      |
-    |      |-- FramePreprocessor.to_rgb(frame)
+    |      |-- FramePreprocessor.prepare_for_pose(frame)
     |      |
     |      |-- PoseLandmarkExtractor.extract(rgb_frame)
     |      |
@@ -92,13 +92,16 @@ backend gọi camera.release() khi dừng
 
 ```text
 preprocess(frame) → processed_frame
-to_rgb(frame) → rgb_frame
+prepare_for_pose(frame, max_side=None) → rgb_frame
 ```
 
 ### Kết quả yêu cầu
 
 - `preprocess(frame)` nhận ảnh BGR từ OpenCV và trả về ảnh BGR đã được tiền xử lý.
-- `to_rgb(frame)` nhận ảnh BGR và trả về ảnh RGB để sử dụng với MediaPipe.
+- `prepare_for_pose(frame, max_side=None)` nhận ảnh BGR, thu nhỏ giữ nguyên tỉ lệ để
+  cạnh dài không vượt quá `max_side` (mặc định 640; `0` hoặc `None` để tắt thu nhỏ)
+  rồi trả ảnh RGB để sử dụng với MediaPipe. Chỉ dùng cho nhánh inference;
+  `FramePacket.frame` vẫn là ảnh gốc đủ kích thước theo bảng ở mục 4.
 - Ảnh đầu vào và đầu ra phải là `numpy.ndarray`, có kiểu dữ liệu `uint8` và 3 kênh màu.
 - Mặc định không lật ảnh ngang. Chỉ thực hiện lật ảnh khi có yêu cầu thống nhất từ nhóm.
 - Chỉ resize ảnh khi cần thiết và phải thống nhất kích thước đầu ra.

@@ -1,5 +1,4 @@
 """Trích xuất các điểm mắt, tai và vai từ ảnh RGB bằng MediaPipe Pose."""
-
 from math import isfinite
 
 import mediapipe as mp
@@ -8,12 +7,14 @@ import numpy as np
 from backend.contracts import Landmark,PoseLandmarks
 from computer_vision.frame_preprocessor import FramePreprocessor
 
+_EMPTY_LANDMARK = Landmark(x=0.0, y=0.0, visibility=0.0, z=0.0)
+
+
 class PoseLandmarkExtractor:
     """Lấy điểm mốc cơ thể; không mở camera hoặc phân loại tư thế.
 
     Gọi close() khi không còn sử dụng để giải phóng tài nguyên MediaPipe.
     """
-
     def __init__(self):
         """Khởi tạo bộ kiểm tra ảnh và MediaPipe Pose cho chuỗi frame video."""
         self._frame_preprocessor = FramePreprocessor()
@@ -24,6 +25,25 @@ class PoseLandmarkExtractor:
             min_detection_confidence=0.5,
             min_tracking_confidence=0.5
         )
+        self.raw_landmarks : tuple[Landmark, ...] | None = None
+
+
+    def _to_raw_landmark(self, point) -> Landmark:
+        x = float(point.x)
+        y = float(point.y)
+        z = float(getattr(point, "z", 0.0))
+        visibility = float(point.visibility)
+
+        if not all(isfinite(value) for value in (x, y, z, visibility)):
+            return _EMPTY_LANDMARK
+        if not (0.0 <= x <= 1.0 and 0.0 <= y <= 1.0):
+            return _EMPTY_LANDMARK
+
+        return Landmark(
+            x=x, y=y, visibility=min(max(visibility, 0.0), 1.0), z=z
+        )
+
+
 
     def _to_landmark(self, point) -> Landmark | None :
         """Chuyển điểm MediaPipe thành Landmark hoặc None nếu không hợp lệ.
@@ -62,7 +82,7 @@ class PoseLandmarkExtractor:
 
         Lỗi thực thi của MediaPipe được chuyển tới bên gọi, không bị che giấu.
         """
-
+        self.raw_landmarks = None
         self._frame_preprocessor.validate_frame(frame)
 
         result = self._pose.process(frame)
@@ -72,6 +92,10 @@ class PoseLandmarkExtractor:
 
         points = result.pose_landmarks.landmark
         indices = self._pose_module.PoseLandmark
+
+        self.raw_landmarks = tuple(
+            self._to_raw_landmark(point) for point in points
+        )
 
         return PoseLandmarks(
             left_eye=self._to_landmark(points[indices.LEFT_EYE.value]),
