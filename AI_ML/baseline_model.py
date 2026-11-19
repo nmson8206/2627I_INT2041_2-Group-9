@@ -2,7 +2,7 @@
 
 Có hai mô hình, cùng dùng predict / save_model / load_model:
 - "geometric": feature hình học từ mắt và vai (feature_builder.build_geometric_features),
-  train trên dữ liệu tự thu bằng webcam (AI_ML/webcam_collector.py). Đây là mô
+  train trên CSV landmarks tự thu bằng webcam (data/webcam_landmarks). Đây là mô
   hình dùng cho app, vì webcam laptop thường chỉ thấy từ vai trở lên.
 - "hog": HOG + SVM trên ảnh khung xương SPD-YOLO, nhãn lấy từ dataset_loader
   (lớp 0 normal_sitting là GOOD, lớp 1-8 là BAD).
@@ -239,7 +239,7 @@ class WebcamDataset:
 
 
 def load_webcam_dataset(csv_paths: Sequence[str | Path]) -> WebcamDataset:
-    """Đọc các file CSV của webcam_collector và tính lại feature hình học."""
+    """Đọc các file CSV landmarks (data/webcam_landmarks) và tính lại feature hình học."""
     import pandas as pd
 
     lm_cols = [f"lm{i}_{c}" for i in range(33) for c in ("x", "y", "z", "v")]

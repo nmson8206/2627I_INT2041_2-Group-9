@@ -13,6 +13,15 @@ from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout, QWidget
 
 from backend.contracts import PostureLabel, PostureResult
 
+# Tiêu đề khi mô hình 6 tư thế báo tư thế xấu cụ thể
+POSTURE_TITLES = {
+    "FORWARD_HEAD": "Đầu đưa ra trước",
+    "HEAD_TILT": "Đầu nghiêng",
+    "SHOULDER_LEAN": "Vai lệch",
+    "LEAN_SIDE": "Người lệch sang bên",
+    "LEAN_BACK": "Ngả người ra sau",
+}
+
 
 class StatusCardWidget(QFrame):
     """Thẻ bảng điều khiển bên phải hiển thị trạng thái đánh giá tư thế từ AI."""
@@ -112,6 +121,10 @@ class StatusCardWidget(QFrame):
             ),
         }
         state, title, detail = presentation.get(result.label, presentation[PostureLabel.UNKNOWN])
+        if result.label == PostureLabel.BAD and result.posture_type in POSTURE_TITLES:
+            title = POSTURE_TITLES[result.posture_type]
+        if result.message:
+            detail = result.message
         metadata = ""
         if result.label in (PostureLabel.GOOD, PostureLabel.BAD):
             if math.isfinite(result.confidence) and 0 <= result.confidence <= 1:

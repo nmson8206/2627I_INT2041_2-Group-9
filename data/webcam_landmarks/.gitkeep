@@ -1,3 +1,4 @@
 # Giữ thư mục này trong repo khi chưa có file CSV nào.
-# Mỗi file CSV = dữ liệu của một người, tạo bằng:
-#   python -m AI_ML.webcam_collector --person <ten>
+# Thư mục này chứa dữ liệu cũ chỉ có nhãn GOOD/BAD (mỗi file CSV = một người).
+# Dữ liệu mới (6 tư thế) thu bằng: python -m AI_ML.webcam_collector --person pXX
+# và nằm trong data/posture_landmarks_6/.

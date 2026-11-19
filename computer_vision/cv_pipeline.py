@@ -14,8 +14,9 @@ class CVPipeline:
         """Nhận các thành phần xử lý hoặc tự tạo khi tham số là None.
 
         Args:
-            preprocessor: Đối tượng có pre_process() và to_rgb(). Mặc định
-                tạo FramePreprocessor để kiểm tra và chuyển màu ảnh.
+            preprocessor: Đối tượng có pre_process() và prepare_for_pose().
+                Mặc định tạo FramePreprocessor để kiểm tra ảnh, giữ bản sao cho
+                FramePacket và thu nhỏ ảnh trước khi chuyển sang RGB.
             extractor: Đối tượng có extract() và close(). Mặc định tạo
                 PoseLandmarkExtractor; có thể truyền đối tượng giả khi test.
         """
@@ -51,7 +52,7 @@ class CVPipeline:
 
         processed_frame = self._preprocessor.pre_process(frame)
 
-        rgb_frame = self._preprocessor.to_rgb(processed_frame)
+        rgb_frame = self._preprocessor.prepare_for_pose(processed_frame)
 
         landmarks = self._extractor.extract(rgb_frame)
 
@@ -60,6 +61,8 @@ class CVPipeline:
             timestamp=timestamp,
             frame=processed_frame,
             landmarks=landmarks,
+
+            raw_landmarks=getattr(self._extractor, "raw_landmarks", None)
         )
 
         self._frame_id += 1

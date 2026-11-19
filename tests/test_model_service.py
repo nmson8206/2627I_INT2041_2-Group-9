@@ -140,7 +140,7 @@ class ModelServiceTests(unittest.TestCase):
         self.assertEqual(self.load_model.call_count, 2)
 
     def test_features_match_training_format(self):
-        # Feature lúc chạy phải giống hệt lúc train (mảng 33 điểm từ webcam_collector).
+        # Feature lúc chạy phải giống hệt lúc train (mảng 33 điểm như trong CSV landmarks).
         pose = make_pose()
         full = np.zeros((33, 4), dtype=np.float32)
         for name, idx in {"left_eye": 2, "right_eye": 5, "left_shoulder": 11, "right_shoulder": 12}.items():
