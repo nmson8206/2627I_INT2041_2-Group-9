@@ -12,10 +12,12 @@ from backend.monitor_worker import MonitorWorker
 from backend.session_tracker import SessionTracker
 from backend.session_repository import SessionRepository
 from backend.settings import SettingsRepository
+from backend.contracts import AppSettings
 
 
 class AppController(QObject):                                                                                                                                       
-
+    DEFAULT_ALERT_TIME = 3.0
+    DEFAULT_COOLDOWN = 10.0
     posture_updated = Signal(object)
     warning_triggered = Signal(str)
 
@@ -27,28 +29,35 @@ class AppController(QObject):
         self.ai_engine = ai_engine
         self.posture_updated.connect(self.window.show_result)
         self.warning_triggered.connect(self.window.show_warning)
-
         self.worker = None
         self.state = "IDLE"
         self.stopping = False
         self.pending_action = None
-
         self.settings_repo = SettingsRepository()
-        try:
-            self.settings = self.settings_repo.load()
-        except (OSError, ValueError, TypeError):
-            from backend.contracts import AppSettings
-            self.settings = AppSettings()
-            self.window.page_settings.save_message.setText("Không đọc được cài đặt đã lưu. Đang dùng giá trị mặc định.")
 
+        # Lấy cấu hình mặc định từ AppController
+        defaults = self.default_settings()
+        self._settings_load_failed = False
+        try:
+            # Ưu tiên JSON, thiếu thì dùng mặc định
+            self.settings = self.settings_repo.load(defaults)
+
+        except (OSError, ValueError, TypeError):
+            self._settings_load_failed = True
+            self.settings = defaults
+            self.window.page_settings.save_message.setText(
+                "Không đọc được cài đặt đã lưu. Đang dùng giá trị mặc định."
+            )
         self.session_repo = SessionRepository()
         self.session_tracker = SessionTracker()
 
+        #khởi tạo các giá trị trạng thái
         self.window.start_requested.connect(self.start_monitoring)
         self.window.stop_requested.connect(self.stop_monitoring)
         self.window.pause_requested.connect(self.pause_preview)
         self.window.resume_requested.connect(self.resume_preview)
         self.window.camera_changed.connect(self.change_camera)
+
         self.window.page_settings.set_reminders(self.settings.warning_after_seconds, self.settings.warning_cooldown_seconds)
         self.window.page_settings.reminders_changed.connect(self.save_reminders)
         selector = self.window.camera_selector
@@ -100,6 +109,8 @@ class AppController(QObject):
         if camera_index is None:
             return
         updated = replace(self.settings, camera_index=camera_index)
+        if updated == self.settings and not self._settings_load_failed:
+            return
         try:
             self.settings_repo.save(updated)
         except OSError:
@@ -110,28 +121,52 @@ class AppController(QObject):
             self.window.show_error("Không lưu được lựa chọn camera. Kiểm tra quyền ghi thư mục data.")
         else:
             self.settings = updated
+            self._settings_load_failed = False
 
     @Slot(int, int)
     def save_reminders(self, delay, cooldown):
-        updated = replace(self.settings, warning_after_seconds=delay, warning_cooldown_seconds=cooldown)
+        updated = replace(
+            self.settings,
+            warning_after_seconds=delay,
+            warning_cooldown_seconds=cooldown
+        )
+
+        # Không ghi lại nếu cấu hình không đổi
+        if updated == self.settings and not self._settings_load_failed:
+            self.window.page_settings.save_message.clear()
+            return
+
         try:
             self.settings_repo.save(updated)
+
         except OSError:
-            self.window.page_settings.set_reminders(self.settings.warning_after_seconds, self.settings.warning_cooldown_seconds)
-            self.window.page_settings.save_message.setText("Không lưu được cài đặt. Giá trị đang áp dụng được giữ nguyên.")
+            self.window.page_settings.set_reminders(
+                self.settings.warning_after_seconds,
+                self.settings.warning_cooldown_seconds
+            )
+            self.window.page_settings.save_message.setText(
+                "Không lưu được cài đặt. Giá trị đang áp dụng được giữ nguyên."
+            )
+
         else:
             self.settings = updated
+            self._settings_load_failed = False
+
+            # Chỉ gửi cấu hình mới sau khi lưu thành công
+            if self.worker is not None:
+                self.worker.update_alert_settings(
+                    w_time=updated.warning_after_seconds,
+                    cooldown_s=updated.warning_cooldown_seconds
+                )
+
             self.window.page_settings.save_message.clear()
 
     def _create_worker(self):
         worker = MonitorWorker(
-            camera_index=self.settings.camera_index,
-            target_fps=self.settings.target_fps,
+            settings=self.settings,
             parent=self,
             cv_pipeline=self.cv_pipeline,
-            ai_engine=self.ai_engine,
-            w_time=self.settings.warning_after_seconds,
-            cooldown_s=self.settings.warning_cooldown_seconds
+            ai_engine=self.ai_engine
         )
 
         worker.camera_opened.connect(self.on_camera_opened)
@@ -315,4 +350,10 @@ class AppController(QObject):
             worker.deleteLater()
             self._finish_session()
         return True
-    
+
+    @classmethod
+    def default_settings(cls):
+        return AppSettings(
+            warning_after_seconds=cls.DEFAULT_ALERT_TIME,
+            warning_cooldown_seconds=cls.DEFAULT_COOLDOWN
+        ) 
