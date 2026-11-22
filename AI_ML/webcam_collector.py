@@ -1,5 +1,5 @@
-"""Thu dữ liệu 6 tư thế mới bằng webcam (GOOD, FORWARD_HEAD, HEAD_TILT,
-SHOULDER_LEAN, LEAN_SIDE, LEAN_BACK). Script đứng riêng, không cần import AI_ML.
+"""Thu dữ liệu tư thế ngồi bằng webcam: GOOD và 6 tư thế xấu (FORWARD_HEAD,
+HEAD_TILT, SHOULDER_LEAN, LEAN_SIDE, LEAN_BACK, SLOUCH).
 
 Chạy (trong venv của dự án, ở thư mục gốc repo):
     python -m AI_ML.webcam_collector --person p01 --lighting den_tran
@@ -7,7 +7,7 @@ Chạy (trong venv của dự án, ở thư mục gốc repo):
     python -m AI_ML.webcam_collector --nop --person p01      # đẩy CSV của p01 lên nhánh data
 
 Phím trong cửa sổ xem trước:
-    1 GOOD  2 FORWARD_HEAD  3 HEAD_TILT  4 SHOULDER_LEAN  5 LEAN_SIDE  6 LEAN_BACK
+    1 GOOD  2 FORWARD_HEAD  3 HEAD_TILT  4 SHOULDER_LEAN  5 LEAN_SIDE  6 LEAN_BACK  7 SLOUCH
     d  xoá lượt vừa ghi      q / Esc  thoát
 
 Mỗi lượt: đếm ngược 3 giây rồi ghi --duration giây, 5 mẫu mỗi giây.
@@ -55,6 +55,7 @@ POSTURE_KEYS = {
     ord("4"): "SHOULDER_LEAN",  # một vai cao một vai thấp (tì một bên tay ghế)
     ord("5"): "LEAN_SIDE",      # dịch cả người sang một bên, đầu vẫn tương đối thẳng
     ord("6"): "LEAN_BACK",      # ngả ra sau: mắt cao hơn, mặt nhỏ lại
+    ord("7"): "SLOUCH",         # gù / khom lưng: vai đổ về trước, cả người tụt xuống
 }
 POSTURES = tuple(POSTURE_KEYS.values())
 HINTS = {
@@ -64,6 +65,7 @@ HINTS = {
     "SHOULDER_LEAN": "Ha mot vai xuong, dau di theo than",
     "LEAN_SIDE": "Dich ca nguoi sang mot ben, dau giu thang",
     "LEAN_BACK": "Nga lung ra sau ghe, xa camera hon",
+    "SLOUCH": "Gu lung, vai do ve truoc, nguoi tut xuong ghe",
 }
 HEADER = (["session_id", "label", "timestamp", "frame_w", "frame_h"]
           + [f"lm{i}_{c}" for i in range(N_LANDMARKS) for c in ("x", "y", "z", "v")]
@@ -71,7 +73,7 @@ HEADER = (["session_id", "label", "timestamp", "frame_w", "frame_h"]
 
 # Ngưỡng giống hci-dataset/relabel6.py
 TH = dict(eye_tilt=12.0, sh_tilt=6.0, neck=25.0, fwd_drop=0.20, fwd_face=1.05,
-          back_rise=0.10, back_face=0.92)
+          back_rise=0.10, back_face=0.92, slouch_drop=0.15)
 
 
 def _angle(dx, dy):
@@ -98,8 +100,25 @@ def geometric_features(arr, w, h):
             (msh[1] - meye[1]) / sw, float(np.linalg.norm(le - re_)) / sw]
 
 
-def rule_label(f, base):
-    """Nhãn theo luật; base = (eye_height, face_scale) trung vị lúc GOOD, None nếu chưa có."""
+def shoulder_drop(arr, w, h, base_sh):
+    """Vai tụt xuống bao nhiêu so với lúc GOOD, tính theo độ rộng vai lúc GOOD.
+
+    base_sh = (y giữa vai, độ rộng vai) theo pixel lúc GOOD. Giống rel_shoulder_drop
+    trong AI_ML/posture_features.py."""
+    if base_sh is None:
+        return 0.0
+    y0, sw0 = base_sh
+    return float(((arr[11, 1] + arr[12, 1]) / 2 * h - y0) / sw0)
+
+
+def shoulder_pos(arr, w, h):
+    return ((arr[11, 1] + arr[12, 1]) / 2 * h,
+            float(np.hypot((arr[11, 0] - arr[12, 0]) * w, (arr[11, 1] - arr[12, 1]) * h)))
+
+
+def rule_label(f, base, drop=0.0):
+    """Nhãn theo luật; base = (eye_height, face_scale) trung vị lúc GOOD, None nếu chưa có.
+    drop: vai tụt so với lúc GOOD (shoulder_drop)."""
     sh, eye, neck, eh, fs = f
     if eye >= TH["eye_tilt"] and eye >= 1.5 * sh:
         return "HEAD_TILT"
@@ -111,6 +130,7 @@ def rule_label(f, base):
         s["FORWARD_HEAD"] = max((beh - eh) / (TH["fwd_drop"] * beh),
                                 (fs / bfs - 1) / (TH["fwd_face"] - 1) if eh < beh else 0.0)
         s["LEAN_BACK"] = (eh - beh) / (TH["back_rise"] * beh) if fs < TH["back_face"] * bfs else 0.0
+        s["SLOUCH"] = drop / TH["slouch_drop"]
     k = max(s, key=s.get)
     if s[k] >= 1:
         return k
@@ -188,7 +208,8 @@ def collect(person, lighting, duration, camera, out_dir):
     pose = Pose()
     rows, sessions = [], []          # sessions: (id, posture, số mẫu, số mẫu khớp luật)
     good_feats = []                  # feature các lượt GOOD, làm mốc cho người này
-    base = None
+    good_sh = []                     # (y giữa vai, độ rộng vai) lúc GOOD
+    base = base_sh = None
     state, posture, sid = "idle", None, -1
     phase_end = last_saved = 0.0
     n_ses = n_match = 0
@@ -201,7 +222,8 @@ def collect(person, lighting, duration, camera, out_dir):
         now = time.time()
         arr = pose.detect(frame)
         feats = geometric_features(arr, w, h) if arr is not None else None
-        live = rule_label(feats, base) if feats is not None else None
+        drop = shoulder_drop(arr, w, h, base_sh) if feats is not None else 0.0
+        live = rule_label(feats, base, drop) if feats is not None else None
 
         if state == "countdown" and now >= phase_end:
             state, phase_end, n_ses, n_match = "recording", now + duration, 0, 0
@@ -215,12 +237,14 @@ def collect(person, lighting, duration, camera, out_dir):
             last_saved = now
             if posture == "GOOD":
                 good_feats.append(feats)
+                good_sh.append(shoulder_pos(arr, w, h))
         if state == "recording" and now >= phase_end:
             sessions.append((sid, posture, n_ses, n_match))
             _write(out_path, rows)
             if good_feats:
                 g = np.array(good_feats)
                 base = (float(np.median(g[:, 3])), float(np.median(g[:, 4])))
+                base_sh = tuple(float(v) for v in np.median(np.array(good_sh), axis=0))
             pct = f"{100 * n_match / n_ses:.0f}%" if n_ses else "-"
             print(f"[✓] Lượt {sid} {posture}: {n_ses} mẫu, khớp luật {n_match} ({pct})")
             state = "idle"
@@ -230,7 +254,8 @@ def collect(person, lighting, duration, camera, out_dir):
             _draw(view, arr)
         view = cv2.flip(view, 1)  # hiện kiểu gương, dữ liệu lưu không lật
         if state == "idle":
-            _text(view, "1 GOOD 2 FORWARD_HEAD 3 HEAD_TILT 4 SHOULDER_LEAN 5 LEAN_SIDE 6 LEAN_BACK", 28, scale=0.55)
+            _text(view, "1 GOOD 2 FORWARD_HEAD 3 HEAD_TILT 4 SHOULDER_LEAN 5 LEAN_SIDE 6 LEAN_BACK 7 SLOUCH",
+                  28, scale=0.5)
             _text(view, "d xoa luot vua ghi | q thoat" + ("" if base else " | Nen quay GOOD truoc"), 56, scale=0.55)
         else:
             color = (0, 200, 255) if state == "countdown" else (0, 0, 255)
@@ -243,10 +268,10 @@ def collect(person, lighting, duration, camera, out_dir):
             sh, eye, neck, eh, fs = feats
             ok_col = (0, 255, 0) if state != "idle" and live == posture else (255, 255, 255)
             _text(view, f"Luat: {live}", 92, ok_col, 0.7)
-            _text(view, f"vai {sh:4.1f}  mat {eye:4.1f}  co {neck:4.1f}  cao_mat {eh:.2f}  co_mat {fs:.2f}",
-                  120, scale=0.5)
+            _text(view, f"vai {sh:4.1f}  mat {eye:4.1f}  co {neck:4.1f}  cao_mat {eh:.2f}  "
+                        f"co_mat {fs:.2f}  vai_tut {drop:+.2f}", 120, scale=0.5)
         _text(view, f"{person} | {lighting} | {len(rows)} mau", view.shape[0] - 12, scale=0.55)
-        cv2.imshow("Thu du lieu 6 tu the", view)
+        cv2.imshow("Thu du lieu tu the", view)
 
         key = cv2.waitKey(1) & 0xFF
         if key in (ord("q"), 27):

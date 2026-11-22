@@ -1,4 +1,4 @@
-# Hướng dẫn thu dữ liệu 6 tư thế ngồi (Nhóm 9)
+# Hướng dẫn thu dữ liệu tư thế ngồi (Nhóm 9)
 
 Nhóm cần dữ liệu tư thế ngồi của **nhiều người** để train mô hình nhận diện tư thế. Mỗi bạn chỉ cần ngồi trước webcam laptop khoảng **20–25 phút**. Script chỉ lưu **toạ độ các điểm trên cơ thể** (mắt, vai...), **không lưu ảnh hay video**. Quay xong, mỗi bạn tự nộp dữ liệu lên GitHub bằng một lệnh (mục 7).
 
@@ -50,6 +50,7 @@ venv\Scripts\python -m AI_ML.webcam_collector --person p02 --lighting den_tran
 | `4` | SHOULDER_LEAN | | |
 | `5` | LEAN_SIDE | | |
 | `6` | LEAN_BACK | | |
+| `7` | SLOUCH | | |
 
 Bấm phím của một tư thế thì có **3 giây chuẩn bị** (chữ vàng "CHUAN BI"), sau đó script **ghi 30 giây** (chữ đỏ "DANG GHI"). Giữ tư thế đó cho tới khi chữ đỏ biến mất.
 
@@ -65,12 +66,41 @@ Bấm phím của một tư thế thì có **3 giây chuẩn bị** (chữ vàng
 | 4 | **SHOULDER_LEAN** | Hạ một vai xuống như đang tì tay lên một bên tay ghế. Một vai cao, một vai thấp, đầu nghiêng theo người. | Mỗi lượt đổi bên. |
 | 5 | **LEAN_SIDE** | Dịch cả người sang một bên của ghế, có thể chống khuỷu tay lên bàn. **Đầu giữ tương đối thẳng.** Cổ lệch khỏi giữa màn hình. | Mỗi lượt đổi bên. |
 | 6 | **LEAN_BACK** | Ngả lưng ra sau ghế, xa màn hình hơn. Mặt nhỏ lại và cao hơn trong khung hình. | Vai vẫn phải nằm trong khung hình. |
+| 7 | **SLOUCH** | Gù / khom lưng: vai đổ về trước, lưng cong, cả người tụt xuống ghế. Vai và đầu thấp xuống trong khung hình. | **Không** đưa riêng đầu ra trước (đó là FORWARD_HEAD); cả thân phải hạ xuống. |
 
 **Trong 30 giây ghi**, hãy cử động nhẹ cho tự nhiên (gõ phím, nhìn quanh màn hình) nhưng **không ra khỏi tư thế**. Lượt sau thay đổi mức độ, có lượt nhẹ, có lượt rõ.
 
 ### Dòng "Luat:" trên màn hình
 
-Trong lúc ghi, dòng **"Luat: ..."** cho biết script đang nhận ra tư thế gì. Dòng này chuyển **xanh lá** khi khớp với tư thế bạn đang ghi. Đây chỉ là gợi ý: luật có thể nhầm giữa SHOULDER_LEAN, LEAN_SIDE và LEAN_BACK. **Cứ ngồi đúng như mô tả ở bảng trên.** Nhãn được lấy theo phím bạn bấm.
+Trong lúc ghi, dòng **"Luat: ..."** cho biết script đang nhận ra tư thế gì. Dòng này chuyển **xanh lá** khi khớp với tư thế bạn đang ghi. Đây chỉ là gợi ý: luật có thể nhầm giữa SHOULDER_LEAN, LEAN_SIDE, LEAN_BACK và SLOUCH. **Cứ ngồi đúng như mô tả ở bảng trên.** Nhãn được lấy theo phím bạn bấm.
+
+### Quay SLOUCH (gù lưng) cho đúng
+
+SLOUCH là tư thế mới thêm, **bạn nào đã quay 6 tư thế rồi chỉ cần quay bổ sung phần này** (khoảng 3 phút). Mô hình cần SLOUCH của **nhiều người** mới nhận ra được ở người lạ.
+
+**Quay bổ sung, mỗi điều kiện ánh sáng:**
+
+1. Chạy script như mục 3 (cùng `--person` như lần trước).
+2. Bấm `1`, quay **1 lượt GOOD** trước. Bắt buộc: script đo độ tụt vai so với lượt GOOD của chính lần chạy này.
+3. Bấm `7`, quay **3 lượt SLOUCH** với mức độ khác nhau:
+
+| Lượt | Cách ngồi | `vai_tut` cần đạt |
+|---|---|---|
+| 1 | Gù vừa: lưng cong, vai đổ về trước | khoảng +0.15 |
+| 2 | Gù nặng: trượt mông ra mép ghế, cả người tụt sâu xuống | từ +0.25 trở lên |
+| 3 | Gù và tì khuỷu tay lên bàn, như đang lướt điện thoại | từ +0.15 trở lên |
+
+4. Bấm `q` để thoát, rồi nộp như mục 7.
+
+**Cách gù:** trượt mông về trước trên ghế, lưng cong thành chữ C, vai đổ về trước và hạ xuống, ngực lõm vào. Đầu đi theo thân, mắt vẫn nhìn màn hình.
+
+**Kiểm tra trong lúc ghi:**
+
+- Dòng số thứ hai trên màn hình có **`vai_tut`**: vai đang thấp hơn lúc GOOD bao nhiêu. Phải **từ +0.15 trở lên**. Thấp hơn là chưa tụt đủ: bấm `d` xoá lượt đó và quay lại.
+- Dòng "Luat:" hiện **SLOUCH** là tốt. Hiện **FORWARD_HEAD** nghĩa là bạn chỉ đang chồm đầu ra trước: hạ cả vai và thân xuống.
+- Trước khi quay, chỉnh camera sao cho đầu nằm ở khoảng 1/3 trên khung hình, để lúc tụt xuống vai vẫn còn trong hình.
+
+**Phân biệt với FORWARD_HEAD:** FORWARD_HEAD lưng vẫn thẳng, chỉ cổ và đầu chồm về màn hình. SLOUCH cả lưng cong, vai và thân tụt thấp xuống ghế.
 
 ## 5. Cần quay bao nhiêu
 
@@ -79,9 +109,9 @@ Cho **mỗi điều kiện ánh sáng** (ít nhất 2 trong 3 điều kiện):
 | Tư thế | Số lượt × 30 giây |
 |---|---|
 | GOOD | 3 lượt |
-| FORWARD_HEAD, HEAD_TILT, SHOULDER_LEAN, LEAN_SIDE, LEAN_BACK | 2–3 lượt mỗi tư thế (đổi bên, đổi mức độ) |
+| FORWARD_HEAD, HEAD_TILT, SHOULDER_LEAN, LEAN_SIDE, LEAN_BACK, SLOUCH | 2–3 lượt mỗi tư thế (đổi bên, đổi mức độ) |
 
-Thứ tự gợi ý mỗi buổi: `1` → `2` → `3` → `4` → `5` → `6`, rồi quay lại vòng hai bắt đầu từ `1`. Giữa các lượt có thể nghỉ thoải mái, vì script chỉ ghi khi bạn bấm phím.
+Thứ tự gợi ý mỗi buổi: `1` → `2` → `3` → `4` → `5` → `6` → `7`, rồi quay lại vòng hai bắt đầu từ `1`. Giữa các lượt có thể nghỉ thoải mái, vì script chỉ ghi khi bạn bấm phím.
 
 Mỗi lần chạy lệnh (mỗi điều kiện ánh sáng) sẽ tạo một file riêng. Đổi ánh sáng thì **thoát (`q`) rồi chạy lại** với `--lighting` mới.
 

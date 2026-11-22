@@ -5,6 +5,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 
+from AI_ML.posture_features import FEATURE_NAMES
 from AI_ML.posture6_service import (
     CALIBRATION_MESSAGE,
     CALIBRATION_SAMPLES,
@@ -17,7 +18,8 @@ from backend.contracts import FramePacket, Landmark, PoseLandmarks, PostureLabel
 class FakePipeline:
     """Luôn trả xác suất cao cho một tư thế; ghi lại feature nhận được."""
 
-    classes_ = np.array(["FORWARD_HEAD", "GOOD", "HEAD_TILT", "LEAN_BACK", "LEAN_SIDE", "SHOULDER_LEAN"])
+    classes_ = np.array(["FORWARD_HEAD", "GOOD", "HEAD_TILT", "LEAN_BACK", "LEAN_SIDE",
+                         "SHOULDER_LEAN", "SLOUCH"])
 
     def __init__(self, posture="HEAD_TILT", prob=0.9):
         self.posture, self.prob, self.seen = posture, prob, []
@@ -40,11 +42,14 @@ class FakeFallback:
         self.closed = True
 
 
-def make_pose(shoulder_half_width=0.20):
+def make_pose(shoulder_half_width=0.20, shoulder_y=0.60, ears=True):
+    ear = (dict(left_ear=Landmark(0.58, 0.30, 0.99), right_ear=Landmark(0.42, 0.30, 0.99))
+           if ears else {})
     return PoseLandmarks(
         left_eye=Landmark(0.54, 0.26, 0.99), right_eye=Landmark(0.46, 0.26, 0.99),
-        left_shoulder=Landmark(0.5 + shoulder_half_width, 0.60, 0.99),
-        right_shoulder=Landmark(0.5 - shoulder_half_width, 0.60, 0.99),
+        left_shoulder=Landmark(0.5 + shoulder_half_width, shoulder_y, 0.99),
+        right_shoulder=Landmark(0.5 - shoulder_half_width, shoulder_y, 0.99),
+        **ear,
     )
 
 
@@ -57,7 +62,7 @@ class Posture6ClassifierTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         path = Path(tmp.name) / "posture6.joblib"
-        joblib.dump({"pipeline": pipeline, "feature_names": ["f"] * 6}, path)
+        joblib.dump({"pipeline": pipeline, "feature_names": list(FEATURE_NAMES)}, path)
         return Posture6Classifier(path, fallback=fallback or FakeFallback())
 
     def run_frames(self, service, n, start=0, pose=None):
@@ -103,6 +108,32 @@ class Posture6ClassifierTests(unittest.TestCase):
         self.run_frames(service, 1, start=100, pose=make_pose(0.14))
         # model đã nạp lại từ file nên đọc từ service
         self.assertAlmostEqual(service._model.seen[-1][5], 0.14 / 0.20, places=3)
+
+    def test_shoulder_drop_feature_for_slouch(self):
+        service = self.make(FakePipeline("SLOUCH"))
+        self.run_frames(service, CALIBRATION_SAMPLES, pose=make_pose(shoulder_y=0.60))
+        results = self.run_frames(service, 5, start=100, pose=make_pose(shoulder_y=0.68))
+        x = service._model.seen[-1]
+        # vai tụt 0.08 * 480 px, độ rộng vai mốc 0.40 * 640 px
+        self.assertAlmostEqual(x[FEATURE_NAMES.index("rel_shoulder_drop")], 0.08 * 480 / (0.40 * 640), places=3)
+        self.assertEqual(results[-1].posture_type, "SLOUCH")
+        self.assertIn("gù", results[-1].message)
+
+    def test_missing_ears_still_works(self):
+        service = self.make(FakePipeline("GOOD"))
+        last = self.run_frames(service, CALIBRATION_SAMPLES + 5, pose=make_pose(ears=False))[-1]
+        self.assertEqual(last.label, PostureLabel.GOOD)
+        self.assertTrue(np.all(np.isfinite(service._model.seen[-1])))
+
+    def test_old_six_feature_model_falls_back(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "old.joblib"
+        joblib.dump({"pipeline": FakePipeline("GOOD"), "feature_names": ["f"] * 6}, path)
+        service = Posture6Classifier(path, fallback=FakeFallback(PostureLabel.BAD))
+        result = service.analyze(packet(0))
+        self.assertEqual(result.label, PostureLabel.BAD)
+        self.assertIsNone(result.posture_type)
 
     def test_missing_landmarks_is_unknown(self):
         service = self.make(FakePipeline())

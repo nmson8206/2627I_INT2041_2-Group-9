@@ -1,11 +1,12 @@
-"""Train mô hình 6 tư thế từ dữ liệu của AI_ML/webcam_collector.py.
+"""Train mô hình tư thế (GOOD + 6 tư thế xấu) từ dữ liệu của AI_ML/webcam_collector.py.
 
 Chạy ở thư mục gốc repo (chỗ có thư mục AI_ML/):
     python train_6_tu_the.py        # đọc data/posture_landmarks_6/*.csv
 
-Feature: 5 feature hình học của app + rel_shoulder_width (độ rộng vai trên khung
-hình chia cho mốc lúc ngồi GOOD của chính người đó). Feature thứ 6 cần mốc GOOD,
-nên lúc chạy app phải có bước hiệu chỉnh: người dùng ngồi thẳng vài giây.
+Feature: AI_ML/posture_features.FEATURE_NAMES (8 feature): 5 feature hình học
+của app + độ rộng vai, độ tụt vai so với mốc lúc ngồi GOOD của chính người đó
++ khoảng cách tai - vai. Vì cần mốc GOOD, lúc chạy app có bước hiệu chỉnh:
+người dùng ngồi thẳng vài giây. Tư thế nào chưa có dữ liệu thì mô hình bỏ qua.
 
 Đánh giá:
 - Theo khối thời gian: mỗi lượt chia 5 khối liên tiếp, để riêng từng khối.
@@ -32,7 +33,8 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from AI_ML.webcam_collector import POSTURES, geometric_features  # noqa: E402
+from AI_ML.posture_features import FEATURE_NAMES, feature_vector, make_baseline, raw_features  # noqa: E402
+from AI_ML.webcam_collector import POSTURES  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -41,35 +43,28 @@ if hasattr(sys.stdout, "reconfigure"):
         pass
 
 LM_COLS = [f"lm{i}_{c}" for i in range(33) for c in "xyzv"]
-FEATURE_NAMES = ["shoulder_tilt_deg", "eye_tilt_deg", "neck_lateral_deg",
-                 "eye_height", "face_scale", "rel_shoulder_width"]
-
-
-def shoulder_width_ratio(arr, w, h):
-    return float(np.hypot((arr[11, 0] - arr[12, 0]) * w, (arr[11, 1] - arr[12, 1]) * h) / w)
-
-
 def build_features(df: pd.DataFrame, label_col: str, person_col: str):
-    """Trả về X (n, 6), y, nhóm người, chỉ số dòng hợp lệ."""
-    feats, sws, keep = [], [], []
+    """Trả về X (n, len(FEATURE_NAMES)), y, các dòng hợp lệ.
+
+    Mốc của mỗi người lấy từ các khung GOOD của người đó (như bước hiệu chỉnh trong app).
+    """
+    raws, keep = [], []
     for i, r in enumerate(df.itertuples(index=False)):
         r = r._asdict()
         arr = np.array([r[c] for c in LM_COLS], dtype=np.float32).reshape(33, 4)
-        w, h = int(r["frame_w"]), int(r["frame_h"])
-        f = geometric_features(arr, w, h)
-        if f is None:
+        raw = raw_features(arr, int(r["frame_w"]), int(r["frame_h"]))
+        if raw is None:
             continue
-        feats.append(f)
-        sws.append(shoulder_width_ratio(arr, w, h))
+        raws.append(raw)
         keep.append(i)
     sub = df.iloc[keep].reset_index(drop=True)
-    F, sws = np.array(feats), np.array(sws)
-    rel = np.empty(len(sub))
-    for person, idx in sub.groupby(person_col).indices.items():
-        good = idx[sub[label_col].values[idx] == "GOOD"]
-        base = np.median(sws[good]) if len(good) else np.median(sws[idx])
-        rel[idx] = sws[idx] / base
-    return np.c_[F, rel], sub[label_col].values, sub
+    X = np.empty((len(sub), len(FEATURE_NAMES)))
+    for _, idx in sub.groupby(person_col).indices.items():
+        good = [raws[i] for i in idx if sub[label_col].values[i] == "GOOD"]
+        base = make_baseline(good or [raws[i] for i in idx])
+        for i in idx:
+            X[i] = feature_vector(raws[i], base)
+    return X, sub[label_col].values, sub
 
 
 def candidates():
@@ -105,7 +100,10 @@ def main():
     X, y, sub = build_features(df, "posture", "person")
     labels = list(POSTURES)
     print(f"Đã nạp {len(y)} mẫu, {sub['person'].nunique()} người, {sub['lượt'].nunique()} lượt")
-    print(sub.groupby("posture").agg(mẫu=("lượt", "size"), lượt=("lượt", "nunique")).reindex(labels).to_string())
+    print(sub.groupby("posture").agg(mẫu=("lượt", "size"), lượt=("lượt", "nunique")).reindex(labels).fillna(0).astype(int).to_string())
+    missing = [p for p in labels if p not in set(y)]
+    if missing:
+        print(f"[!] Chưa có dữ liệu cho {', '.join(missing)}: mô hình sẽ không nhận ra các tư thế này")
 
     # Nhóm đánh giá: theo người nếu >= 2 người, theo lượt nếu mỗi tư thế >= 2 lượt, không thì theo khối thời gian
     if sub["person"].nunique() >= 2:
@@ -131,7 +129,7 @@ def main():
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump({
-        "pipeline": model, "labels": labels, "feature_names": FEATURE_NAMES,
+        "pipeline": model, "labels": labels, "feature_names": list(FEATURE_NAMES),
         "model": best, "cv": how, "cv_f1_macro": {k: round(v, 4) for k, v in scores.items()},
         "n_samples": int(len(y)), "persons": sorted(sub["person"].unique().tolist()),
         "trained_at": time.strftime("%Y-%m-%d %H:%M:%S"),
