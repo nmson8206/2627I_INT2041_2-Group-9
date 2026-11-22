@@ -4,7 +4,7 @@ import time
 #hàm ALertPolicy để kiểm soát thời gian để đưa ra cảnh báo
 #và kiểm soát thời gian giữa các lần cảnh báo
 class AlertPolicy:
-    def __init__(self, time = 5.0, cooldown = 30.0):
+    def __init__(self, time:float, cooldown:float):
         #khi người dùng sai tư thế 1 khoảng time thì đưa ra cảnh báo
         # mỗi cảnh báo cách nhau 1 khoảng spacetime
         self.time = time

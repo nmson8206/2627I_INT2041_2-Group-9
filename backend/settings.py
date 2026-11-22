@@ -4,7 +4,7 @@ import os
 import tempfile
 
 from pathlib import Path
-from dataclasses import asdict
+from dataclasses import asdict, fields
 
 from backend.contracts import AppSettings
 
@@ -19,19 +19,44 @@ class SettingsRepository:
         # Lưu đường dẫn file cấu hình
         self.file_path = path
 
-    def load(self) -> AppSettings:
-        #Nếu chưa có file thì dùng cài đặt mặc định
+    def load(self, defaults: AppSettings) -> AppSettings:
+        # 1. Không có file JSON -> dùng mặc định
         if not self.file_path.exists():
-            return AppSettings()
+            return defaults
 
-        #đọc file json
-        with self.file_path.open("r", encoding="utf-8") as file:
-            data = json.load(file)
+        # 2. Đọc nội dung JSON
+        content = self.file_path.read_text(encoding="utf-8").strip()
+
+        # 3. File rỗng -> dùng mặc định
+        if not content:
+            return defaults
+
+        data = json.loads(content)
 
         if not isinstance(data, dict):
             raise ValueError("Invalid settings file")
 
-        return AppSettings(**data)
+        # 4. Lấy danh sách các trường AppSettings hỗ trợ
+        allowed_keys = {
+            field.name for field in fields(AppSettings)
+        }
+
+        # 5. Loại bỏ những trường JSON không còn được hỗ trợ
+        valid_data = {
+            key: value
+            for key, value in data.items()
+            if key in allowed_keys
+        }
+
+        # 6. Giá trị JSON hợp lệ ghi đè cấu hình mặc định
+        merged = {
+            **asdict(defaults),
+            **valid_data
+        }
+
+        # 7. AppSettings kiểm tra giá trị và kiểu dữ liệu
+        return AppSettings(**merged)
+
 
     def save(self, settings: AppSettings) -> None:
         if not isinstance(settings, AppSettings):
