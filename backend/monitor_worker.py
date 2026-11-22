@@ -3,50 +3,111 @@
 #monitor kiểu kiểu như game manager trong arkanoid năm 2
 import time
 
-from computer_vision.camera_manager import CameraManager
 from backend.alert_policy import AlertPolicy
+from backend.contracts import AppSettings
 
 
 from computer_vision.camera_manager import CameraManager
-from threading import Event
+from threading import Event, Lock
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtGui import QImage
+from queue import SimpleQueue, Empty
+from math import isfinite
 
 class MonitorWorker(QThread):
     #cho Camera
     camera_opened = Signal()
     frame_ready = Signal(QImage)
     error_occurred = Signal(str)
-
-
     #cho điều phối kết quả
     posture_ready = Signal(object) 
-
-
     alert_triggered = Signal(str)
+    def __init__(
+        self,
+        *,
+        settings: AppSettings,
+        parent=None,
+        cv_pipeline=None,
+        ai_engine=None,
+        ) -> None:
 
-    def __init__(self,
-                 camera_index: int = 0,
-                 target_fps: float = 30,
-                 parent=None,
-                 cv_pipeline = None,
-                 ai_engine = None,
-                 
-                 #set tạm 2 giá trị này để test chức năng cho dễ
-                 w_time:float = 2.0,
-                 cooldown_s: float = 5.0) -> None:
         super().__init__(parent)
 
+        camera_index = settings.camera_index
+        target_fps = settings.target_fps
+        w_time = settings.warning_after_seconds
+        cooldown_s = settings.warning_cooldown_seconds
+        # Kiểm tra cấu hình
         if target_fps <= 0:
-            raise ValueError("target_fps must be a positive integer")
+            raise ValueError("target_fps must be positive")
 
-        #khởi tạo các giá trị
+        if w_time < 0 or cooldown_s < 0:
+            raise ValueError("Alert settings must be non-negative")
+
+        # Cấu hình camera
         self.camera_index = camera_index
-        self.frame_interval = 1.0/target_fps
+        self.frame_interval = 1.0 / target_fps
+
+        # Điều khiển vòng đời Worker
         self.stop_event = Event()
+
+        # Các thành phần xử lý CV và AI
         self.cv_pipeline = cv_pipeline
         self.ai_engine = ai_engine
-        self.alert_policy = AlertPolicy(time = w_time, cooldown = cooldown_s)
+
+        # Chính sách cảnh báo
+        self.alert_policy = AlertPolicy(
+            time=w_time,
+            cooldown=cooldown_s
+        )
+
+        # Khóa bảo vệ cấu hình chờ cập nhật
+        self._alert_settings_lock = Lock()
+
+        # Chỉ lưu một bộ cấu hình mới nhất
+        self._pending_alert_settings = None
+
+    def update_alert_settings(
+        self,
+        w_time: float,
+        cooldown_s: float
+    ) -> None:
+
+        # Kiểm tra dữ liệu trước khi cập nhật
+        for name, value in (
+            ("w_time", w_time),
+            ("cooldown_s", cooldown_s)
+        ):
+            if (
+                type(value) not in (int, float)
+                or not isfinite(value)
+                or value < 0
+            ):
+                raise ValueError(
+                    f"{name} must be a finite non-negative number"
+                )
+        # Controller chỉ ghi cấu hình mới nhất
+        with self._alert_settings_lock:
+            self._pending_alert_settings = (
+                float(w_time),
+                float(cooldown_s)
+            )
+
+    def _apply_pending_alert_settings(self) -> None:
+        # Lấy cấu hình mới nhất một cách an toàn
+        with self._alert_settings_lock:
+            latest = self._pending_alert_settings
+            self._pending_alert_settings = None
+
+        if latest is None:
+            return
+
+        w_time, cooldown_s = latest
+
+        # Chỉ Worker được thay đổi AlertPolicy
+        self.alert_policy.time = w_time
+        self.alert_policy.cooldown = cooldown_s
+
     #nếu app_controller báo dừng thì dừng
     def stop(self) -> None:
         self.stop_event.set()
@@ -74,6 +135,7 @@ class MonitorWorker(QThread):
 
             #vòng lặp nếu k bấm dừng thì:
             while not self.stop_event.is_set():
+                self._apply_pending_alert_settings()
                 frame_started = time.monotonic()
                 success, frame = camera.read()
                 if self.stop_event.is_set():

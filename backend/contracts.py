@@ -81,25 +81,53 @@ class SessionStatistics:
 #lưu cấu trúc hoạt động của ứng dụng, nó lưu cách mà ứng dụng hoạt động
 @dataclass
 class AppSettings:
+    warning_after_seconds: float
+    warning_cooldown_seconds: float
     camera_index: int = 0
-    warning_after_seconds: float = 5.0
     target_fps: int = 15
     model_path: str = "models/posture_model.joblib"
     enable_system_tray: bool = False
-    warning_cooldown_seconds: float = 30.0
 
     def __post_init__(self):
-        if self.camera_index < 0:
-            raise ValueError("camera_index must be >= 0")
+        # 1. Camera phải là số nguyên không âm
+        if type(self.camera_index) is not int or self.camera_index < 0:
+            raise ValueError(
+                "camera_index must be a non-negative integer"
+            )
 
-        if not isfinite(self.warning_after_seconds) or self.warning_after_seconds < 0:
-            raise ValueError("warning_after_seconds must be >= 0")
+        # 2. FPS phải là số nguyên dương
+        if type(self.target_fps) is not int or self.target_fps <= 0:
+            raise ValueError(
+                "target_fps must be a positive integer"
+            )
 
-        if not isfinite(self.warning_cooldown_seconds) or self.warning_cooldown_seconds < 0:
-            raise ValueError("warning_cooldown_seconds must be >= 0")
+        # 3. Kiểm tra hai thông số cảnh báo
+        for name in (
+            "warning_after_seconds",
+            "warning_cooldown_seconds"
+        ):
+            value = getattr(self, name)
 
-        if self.target_fps <= 0:
-            raise ValueError("target_fps must be > 0")
+            if (
+                type(value) not in (int, float)
+                or not isfinite(value)
+                or value < 0
+            ):
+                raise ValueError(
+                    f"{name} must be a finite non-negative number"
+                )
 
-        if not self.model_path:
-            raise ValueError("model_path cannot be empty")
+        # 4. Đường dẫn model phải là chuỗi không rỗng
+        if (
+            not isinstance(self.model_path, str)
+            or not self.model_path.strip()
+        ):
+            raise ValueError(
+                "model_path must be a non-empty string"
+            )
+
+        # 5. System tray phải nhận đúng kiểu boolean
+        if type(self.enable_system_tray) is not bool:
+            raise ValueError(
+                "enable_system_tray must be a boolean"
+            )
