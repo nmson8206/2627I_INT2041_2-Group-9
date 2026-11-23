@@ -1,0 +1,69 @@
+import unittest
+import tempfile
+from pathlib import Path
+from dataclasses import replace
+
+from backend.settings import SettingsRepository
+from backend.app_controller import AppController
+
+
+class SettingsRepositoryTests(unittest.TestCase):
+
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp_dir.cleanup)
+
+        self.path = Path(self.temp_dir.name) / "settings.json"
+
+        self.repo = SettingsRepository(self.path)
+        self.defaults = AppController.default_settings()
+
+    def test_missing_json(self):
+        settings = self.repo.load(self.defaults)
+
+        self.assertEqual(settings, self.defaults)
+
+    def test_empty_json(self):
+        self.path.write_text("{}", encoding="utf-8")
+
+        settings = self.repo.load(self.defaults)
+
+        self.assertEqual(settings, self.defaults)
+
+    def test_empty_file(self):
+        self.path.write_text("", encoding="utf-8")
+
+        settings = self.repo.load(self.defaults)
+
+        self.assertEqual(settings, self.defaults)
+
+    def test_json_overrides_defaults(self):
+        self.path.write_text(
+            '{"warning_after_seconds": 7}',
+            encoding="utf-8"
+        )
+
+        settings = self.repo.load(self.defaults)
+
+        self.assertEqual(settings.warning_after_seconds, 7)
+        self.assertEqual(
+            settings.warning_cooldown_seconds,
+            self.defaults.warning_cooldown_seconds
+        )
+
+    def test_save_and_reload(self):
+        updated = replace(
+            self.defaults,
+            warning_after_seconds=8,
+            warning_cooldown_seconds=20
+        )
+
+        self.repo.save(updated)
+
+        loaded = self.repo.load(self.defaults)
+
+        self.assertEqual(loaded, updated)
+
+
+if __name__ == "__main__":
+    unittest.main()

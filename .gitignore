@@ -78,3 +78,7 @@ desktop.ini
 # ==============================
 graphify-out/
 .graphify*
+
+.venv-yolo/
+.venv/
+

@@ -12,8 +12,8 @@ class AlertPolicy:
 
         self.start_time = None
         self.last_time = None
-    def evaluate(self, bad: bool) -> bool:
-        current_time = time.monotonic()
+    def evaluate(self, bad: bool, now :float | None = None) -> bool:
+        current_time = time.monotonic() if now is None else now
         #Nếu ko sai thì thôi dừng, reset bộ đếm
         if not bad:
             self.start_time = None
@@ -42,7 +42,7 @@ class AlertPolicy:
         bad = result.label == PostureLabel.BAD
 
         # Sử dụng logic cảnh báo đã có
-        return self.evaluate(bad)
+        return self.evaluate(bad, now = now)
     
     #Hàm để reset lại toàn bộ trạng thái
     def reset(self):

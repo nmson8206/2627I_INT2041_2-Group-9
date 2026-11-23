@@ -94,7 +94,6 @@ class AppController(QObject):
         self.statistics_timer = QTimer(self)
         self.statistics_timer.setInterval(1000)
         self.statistics_timer.timeout.connect(self.publish_statistics)
-        self.statistics_timer.start()
 
     def publish_statistics(self):
         if self.session_tracker.active:
@@ -197,6 +196,7 @@ class AppController(QObject):
 
         self.session_tracker.start()
         self.publish_statistics()
+        self.statistics_timer.start()
 
         self.state = "STARTING"
         self._create_worker()
@@ -226,7 +226,7 @@ class AppController(QObject):
         self.state = "STOPPING"
         self.stopping = True
         self.pending_action = "PAUSE"
-
+        self.session_tracker.pause()
         self.worker.stop()
 
     @Slot()
@@ -239,6 +239,7 @@ class AppController(QObject):
 
         # Can co resume() trong SessionTracker
         self.session_tracker.resume()
+        self.statistics_timer.start()
 
         self.state = "STARTING"
         self._create_worker()
@@ -255,7 +256,7 @@ class AppController(QObject):
         self.state = "STOPPING"
         self.stopping = True
         self.pending_action = "STOP"
-
+        self.session_tracker.pause()
         if self.worker is not None:
             self.worker.stop()
         else:
@@ -268,7 +269,7 @@ class AppController(QObject):
         self.stopping = True
         self.state = "STOPPING"
         self.pending_action = "STOP"
-
+        self.session_tracker.pause()
         if self.worker is not None:
             self.worker.stop()
         else:
@@ -287,6 +288,7 @@ class AppController(QObject):
             old_worker.deleteLater()
 
         if self.pending_action == "PAUSE":
+            self.statistics_timer.stop()
             # Can co pause() trong SessionTracker
             self.session_tracker.pause()
 
@@ -305,6 +307,7 @@ class AppController(QObject):
         self._finish_session()
 
     def _finish_session(self):
+        self.statistics_timer.stop()
         statistics = self.session_tracker.finish()
 
         if statistics is not None:

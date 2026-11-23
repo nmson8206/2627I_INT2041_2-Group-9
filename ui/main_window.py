@@ -398,8 +398,19 @@ class MainWindow(QMainWindow):
             self._change_appearance("light", "standard")
             self.page_settings.set_confirm_exit(True)
             self._change_confirm_exit(True)
-            self.page_settings.set_reminders(5, 30)
-            self.controller.save_reminders(5, 30)
+            # Lấy cấu hình mặc định từ AppController
+            defaults = self.controller.default_settings()
+
+            # Lưu giá trị mặc định vào JSON
+            self.controller.save_reminders(
+                defaults.warning_after_seconds,
+                defaults.warning_cooldown_seconds
+            )
+            # Cập nhật giao diện theo giá trị thực tế đã lưu
+            self.page_settings.set_reminders(
+                self.controller.settings.warning_after_seconds,
+                self.controller.settings.warning_cooldown_seconds
+            )
 
     def _system_theme_changed(self, _scheme) -> None:
         if self._theme == "system":
