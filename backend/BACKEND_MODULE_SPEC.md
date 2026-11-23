@@ -106,21 +106,6 @@ toggle_pause() → None
 
 Nhận `start_requested`, `stop_requested`, `pause_requested`, `settings_changed`. Khi stop phải dừng worker, lưu session và báo UI chuyển về trạng thái dừng.
 
-## `backend/dependency_container.py`
-
-Tạo mỗi runtime object đúng một lần:
-
-```text
-CameraManager, CVPipeline, ModelService, AlertPolicy,
-SessionTracker, SessionRepository, MonitorWorker
-```
-
-```text
-build_dependencies(settings: AppSettings) → ApplicationDependencies
-```
-
-Mục đích là tránh tạo trùng camera, model hoặc repository.
-
 ## `main.py` ở thư mục gốc
 
 Điểm khởi chạy duy nhất:
@@ -129,7 +114,6 @@ Mục đích là tránh tạo trùng camera, model hoặc repository.
 QApplication
 → AppSettings
 → MainWindow
-→ dependency container
 → AppController
 → nối signal
 → event loop
