@@ -1,6 +1,8 @@
 #  .\.venv\Scripts\python.exe main.py
 import sys
 
+from pathlib import Path
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QApplication,
     QMenu,
@@ -11,26 +13,31 @@ from PySide6.QtWidgets import (
 from ui.main_window import MainWindow
 from computer_vision.cv_pipeline import CVPipeline
 from AI_ML.posture6_service import Posture6Classifier
+from backend.paths import resource_path
 
 
 def main():
     app = QApplication(sys.argv)
 
+    icon_path = resource_path("assets/app.ico")
+    app_icon = QIcon(str(icon_path))
+    app.setApplicationName("PostureAI")
+    app.setWindowIcon(app_icon)
+
     cv_pipeline = None   #chưa khởi tạo tìa nguyên nào , dùng None để kiểm tra khi giải phóng TN
     ai_engine = None
     try:
         cv_pipeline = CVPipeline()
-        ai_engine = Posture6Classifier()
+        ai_engine = Posture6Classifier(
+            model_path=resource_path("models/posture6.joblib")
+        )
         window = MainWindow (cv_pipeline, ai_engine)
 
         if QSystemTrayIcon.isSystemTrayAvailable():
             app.setQuitOnLastWindowClosed(True)
             window._tray_enabled = True
 
-            tray = QSystemTrayIcon(
-                app.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon),
-                window
-            )
+            tray = QSystemTrayIcon(app_icon, window)
 
             tray.setToolTip("PostureAI - Theo dõi tư thế")
 

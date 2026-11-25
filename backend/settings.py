@@ -7,12 +7,17 @@ from pathlib import Path
 from dataclasses import asdict, fields
 
 from backend.contracts import AppSettings
+from backend.paths import user_data_dir
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 class SettingsRepository:
-    def __init__(self, file_path = "data/settings.json"):
-        path = Path(file_path)
+    def __init__(self, file_path=None):
+        path = (
+            user_data_dir() / "settings.json"
+            if file_path is None
+            else Path(file_path)
+        )
         # Nếu là đường dẫn tương đối, chuyển thành đường dẫn từ gốc project
         if not path.is_absolute():
             path = PROJECT_ROOT / path

@@ -4,10 +4,15 @@ from pathlib import Path
 from datetime import datetime, timezone
 from contextlib import contextmanager
 
+from backend.paths import user_data_dir
 
 class SessionRepository:
-    def __init__(self, db_path="data/sessions.db"):
-        self.db_path = Path(db_path)
+    def __init__(self, db_path=None):
+        self.db_path = (
+            user_data_dir() / "sessions.db"
+            if db_path is None
+            else Path(db_path)
+        )
 
         # Tạo thư mục chứa database nếu chưa tồn tại
         self.db_path.parent.mkdir(
@@ -16,7 +21,7 @@ class SessionRepository:
         )
 
         self._create_table()
-        
+
     @contextmanager
     def _connect(self):
         conn = sqlite3.connect(self.db_path)

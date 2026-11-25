@@ -83,3 +83,10 @@ graphify-out/
 .venv-yolo/
 .venv/
 
+# Build artifacts
+/build/
+/dist/
+
+# Virtual environments
+.venv/
+.venv-yolo/

@@ -150,3 +150,36 @@ Mở terminal tại thư mục gốc của dự án và chạy:
 ```bash
 .\.venv\Scripts\python.exe main.py
 
+## Build ứng dụng (.exe)
+
+> Yêu cầu: Windows 10/11 và Python 3.11.
+> Mở PowerShell tại thư mục gốc của dự án.
+
+**Copy toàn bộ lệnh dưới đây để cài đặt và build:**
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+**Nếu đã cài đặt môi trường, chỉ cần chạy:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+**Mở ứng dụng sau khi build:**
+
+```powershell
+.\dist\PostureAI\PostureAI.exe
+```
+
+### Chia sẻ ứng dụng
+
+Nén toàn bộ thư mục `dist/PostureAI/` thành ZIP và gửi
+cho người dùng. Giải nén và mở `PostureAI.exe`.
+
+Không cần cài Python trên máy người dùng.
+Không xóa thư mục `_internal`.
+
