@@ -86,7 +86,7 @@ SLOUCH là tư thế mới thêm, **bạn nào đã quay 6 tư thế rồi chỉ
 
 | Lượt | Cách ngồi | `vai_tut` cần đạt |
 |---|---|---|
-| 1 | Gù vừa: lưng cong, vai đổ về trước | khoảng +0.15 |
+| 1 | Gù vừa: lưng cong, vai đổ về trước | từ +0.15 trở lên |
 | 2 | Gù nặng: trượt mông ra mép ghế, cả người tụt sâu xuống | từ +0.25 trở lên |
 | 3 | Gù và tì khuỷu tay lên bàn, như đang lướt điện thoại | từ +0.15 trở lên |
 
