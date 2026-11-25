@@ -1,5 +1,10 @@
-"""Bộ phân loại tư thế cho app: GOOD và 6 tư thế xấu FORWARD_HEAD, HEAD_TILT,
-SHOULDER_LEAN, LEAN_SIDE, LEAN_BACK, SLOUCH.
+"""Bộ phân loại tư thế cho app: GOOD và 4 tư thế xấu
+- FORWARD_HEAD: cúi / gù người về trước (gồm cả SLOUCH),
+- HEAD_TILT: nghiêng đầu,
+- LEAN_SIDE: lệch người (gồm cả SHOULDER_LEAN),
+- LEAN_BACK: ngả ra sau.
+SHOULDER_LEAN và SLOUCH vẫn có trong POSTURE_TYPES để đọc được model cũ chưa gộp nhãn
+(train_posture_model.MERGED_POSTURES).
 
 Cùng hàm với model_service: analyze(packet) -> PostureResult, close().
 PostureResult.label vẫn là GOOD / BAD / UNKNOWN để backend, thống kê và UI cũ
@@ -10,7 +15,7 @@ Luồng:
    tai - vai ở các khung mà bộ dự phòng cho là GOOD, làm mốc cho người đang ngồi
    (AI_ML/posture_features.make_baseline). Trong lúc hiệu chỉnh, kết quả lấy từ bộ dự phòng.
 2. Sau hiệu chỉnh: 11 feature (posture_features.FEATURE_NAMES) -> model
-   (models/posture6.joblib, train bằng train_6_tu_the.py) -> trung bình xác suất
+   (models/posture6.joblib, train bằng train_posture_model.py) -> trung bình xác suất
    trong 2 giây -> GOOD nếu P(GOOD) cao hơn, BAD nếu tổng xác suất các tư thế xấu cao hơn
    (tư thế chi tiết là tư thế xấu có xác suất cao nhất). Bên thắng dưới MIN_CONFIDENCE thì UNKNOWN.
 3. Không tải được model thì dùng hẳn bộ dự phòng (luật V0) cho cả phiên.
@@ -132,7 +137,7 @@ class Posture6Classifier:
                 pipeline = bundle["pipeline"]
                 classes = [str(c) for c in pipeline.classes_]
                 if list(bundle.get("feature_names", [])) != list(FEATURE_NAMES):
-                    raise ValueError("model train với bộ feature cũ, hãy chạy lại train_6_tu_the.py")
+                    raise ValueError("model train với bộ feature cũ, hãy chạy lại train_posture_model.py")
                 if not set(classes) <= set(POSTURE_TYPES):
                     raise ValueError(f"model có nhãn lạ: {classes}")
                 self._model = pipeline

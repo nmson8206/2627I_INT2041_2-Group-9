@@ -1,6 +1,9 @@
 """Thu dữ liệu tư thế ngồi bằng webcam: GOOD và 6 tư thế xấu (FORWARD_HEAD,
 HEAD_TILT, SHOULDER_LEAN, LEAN_SIDE, LEAN_BACK, SLOUCH).
 
+Thu riêng 6 tư thế để dữ liệu đa dạng; khi train (train_posture_model.MERGED_POSTURES)
+SHOULDER_LEAN được gộp vào LEAN_SIDE và SLOUCH vào FORWARD_HEAD, nên app chỉ báo 4 tư thế xấu.
+
 Chạy (trong venv của dự án, ở thư mục gốc repo):
     python -m AI_ML.webcam_collector --person p01 --lighting den_tran
     python -m AI_ML.webcam_collector --summary

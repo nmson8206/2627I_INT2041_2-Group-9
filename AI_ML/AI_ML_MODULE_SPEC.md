@@ -6,7 +6,7 @@ AI/ML nhận `FramePacket` từ Computer Vision, tạo feature, dự đoán tư 
 
 ```text
 Offline (baseline SPD-YOLO): dataset_loader → feature_builder → baseline_model → evaluator
-Offline (mô hình tư thế):    webcam_collector → posture_features → train_6_tu_the.py → models/posture6.joblib + reports/posture6_cv.*
+Offline (mô hình tư thế):    webcam_collector → posture_features → train_posture_model.py → models/posture6.joblib + reports/posture6_cv.*
 Runtime (app, main.py):     FramePacket → posture6_service (posture_features → model → làm mượt 2 giây) → PostureResult
 Runtime dự phòng:           FramePacket → model_service (luật V0 hoặc models/geometric_posture.joblib) → PostureResult
 ```
@@ -134,9 +134,10 @@ Chạy riêng khi đánh giá, không gọi trong vòng lặp theo dõi thời g
 ### `AI_ML/webcam_collector.py`
 
 Thu dữ liệu bằng webcam laptop: GOOD và 6 tư thế xấu `FORWARD_HEAD`, `HEAD_TILT`, `SHOULDER_LEAN`,
-`LEAN_SIDE`, `LEAN_BACK`, `SLOUCH`. Chỉ lưu toạ độ 33 điểm MediaPipe, không lưu ảnh.
+`LEAN_SIDE`, `LEAN_BACK`, `SLOUCH` (thu riêng cho đa dạng; khi train gộp còn 4 tư thế xấu, xem
+`train_posture_model.py`). Chỉ lưu toạ độ 33 điểm MediaPipe, không lưu ảnh.
 File ra `data/posture_landmarks_6/<mã người>_<ánh sáng>_<thời gian>.csv`, nộp lên nhánh `data`
-bằng `--nop`. Cách thu xem `HUONG_DAN_THU_DU_LIEU.md`.
+bằng `--nop`. Cách thu xem `DATA_COLLECTION_GUIDE.md`.
 
 ### `AI_ML/posture_features.py`
 
@@ -160,7 +161,7 @@ Feature 6–9 cần mốc lúc ngồi GOOD của chính người dùng (`make_ba
 (visibility < 0.5) thì không có feature. Thiếu tai, mũi hoặc miệng thì feature 8, 10, 11 lấy theo mốc.
 Mũi và miệng không có trong `PoseLandmarks` nên lấy từ `FramePacket.raw_landmarks` (33 điểm).
 
-### `train_6_tu_the.py`
+### `train_posture_model.py`
 
 Train từ `data/posture_landmarks_6/*.csv`. Trước khi train gộp nhãn (`MERGED_POSTURES`):
 `SHOULDER_LEAN` vào `LEAN_SIDE` ("lệch người", vì mỗi người làm hai tư thế này một kiểu) và
@@ -177,10 +178,12 @@ Precision/Recall/F1 từng tư thế, GOOD/BAD và ma trận nhầm lẫn vào `
   trong lúc đó trả kết quả của luật V0 kèm lời nhắc ngồi thẳng.
 - Sau đó: 11 feature → model → trung bình xác suất trong 2 giây. GOOD nếu P(GOOD) cao hơn tổng xác suất các tư thế xấu, ngược lại BAD với tư thế chi tiết là tư thế xấu có xác suất cao nhất. Bên thắng dưới 0.6 thì `UNKNOWN`.
 - `label` vẫn chỉ là `GOOD` / `BAD` / `UNKNOWN`. Tư thế chi tiết nằm ở `posture_type`, lời nhắc ở `message`.
+  `posture_type` của model hiện tại: `GOOD`, `FORWARD_HEAD` (cúi / gù người về trước), `HEAD_TILT`,
+  `LEAN_SIDE` (lệch người), `LEAN_BACK`.
 - Không tải được model thì dùng luật V0 cho cả phiên, app không crash.
 
-`models/*.joblib` không đưa lên git: ai chạy app phải tự train bằng `python train_6_tu_the.py`
-hoặc nhận file model từ người phụ trách AI.
+`models/posture6.joblib` được đưa lên git (các model khác trong `models/` bị `.gitignore`), nên pull về là
+app có model. Train lại bằng `python train_posture_model.py` thì commit luôn file model mới.
 
 ### `AI_ML/landmark_stability.py`
 

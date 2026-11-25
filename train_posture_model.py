@@ -1,7 +1,7 @@
-"""Train mô hình tư thế (GOOD + 6 tư thế xấu) từ dữ liệu của AI_ML/webcam_collector.py.
+"""Train mô hình tư thế (GOOD + 4 tư thế xấu sau khi gộp nhãn) từ dữ liệu của AI_ML/webcam_collector.py.
 
 Chạy ở thư mục gốc repo (chỗ có thư mục AI_ML/):
-    python train_6_tu_the.py        # đọc data/posture_landmarks_6/*.csv
+    python train_posture_model.py        # đọc data/posture_landmarks_6/*.csv
 
 Feature: AI_ML/posture_features.FEATURE_NAMES (11 feature): 5 feature hình học
 của app + độ rộng vai, độ tụt vai, độ dịch ngang của vai so với mốc lúc ngồi GOOD

@@ -78,9 +78,9 @@ Trong lúc ghi, dòng **"Luat: ..."** cho biết script đang nhận ra tư th�
 
 ### Quay SLOUCH (gù lưng) cho đúng
 
-SLOUCH là tư thế mới thêm, **bạn nào đã quay 6 tư thế rồi chỉ cần quay bổ sung phần này** (khoảng 3 phút). Mô hình cần SLOUCH của **nhiều người** mới nhận ra được ở người lạ.
+Trong app, SLOUCH được gộp với FORWARD_HEAD thành "Cúi / gù người về trước", vì webcam trước mặt chỉ thấy từ vai trở lên nên hai tư thế này gần như giống nhau. Bạn nào đã quay đủ 6 tư thế **không cần quay bổ sung SLOUCH**. Khi quay buổi mới thì vẫn quay phím `7` như dưới đây để dữ liệu đa dạng.
 
-**Quay bổ sung, mỗi điều kiện ánh sáng:**
+**Cách quay SLOUCH, mỗi điều kiện ánh sáng:**
 
 1. Chạy script như mục 3 (cùng `--person` như lần trước).
 2. Bấm `1`, quay **1 lượt GOOD** trước. Bắt buộc: script đo độ tụt vai so với lượt GOOD của chính lần chạy này.
