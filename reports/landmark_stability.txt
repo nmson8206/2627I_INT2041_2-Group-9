@@ -1,0 +1,18 @@
+Độ rung điểm mốc MediaPipe (sai số so với điểm click tay: reports/landmark_error.txt)
+Tư thế: ['GOOD']; 1679 mẫu, 14 lượt, 3 người; mẫu cách nhau 0.2 giây
+jitter = trung vị dịch chuyển giữa 2 mẫu liên tiếp; rel = chia cho độ rộng vai
+
+Điểm             jitter_px  jitter_rel   p95_rel   vis<0.5
+nose                  1.62      0.0035    0.0512      0.0%
+left_eye              1.18      0.0025    0.0449      0.0%
+right_eye             1.27      0.0027    0.0516      0.0%
+left_ear              0.85      0.0018    0.0319      0.0%
+right_ear             0.74      0.0016    0.0308      0.0%
+left_shoulder         1.23      0.0026    0.0234      0.0%
+right_shoulder        1.35      0.0029    0.0216      0.0%
+
+Theo ánh sáng (jitter_rel trung vị):
+Ánh sáng               nose       left_eye      right_eye       left_ear      right_ear   left_shoulde   right_should
+ban_ngay             0.0043         0.0035         0.0035         0.0032         0.0018         0.0022         0.0015
+den_tran             0.0034         0.0024         0.0027         0.0017         0.0016         0.0028         0.0031
+toi                  0.0033         0.0024         0.0025         0.0017         0.0014         0.0026         0.0041

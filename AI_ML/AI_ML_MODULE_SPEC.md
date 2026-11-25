@@ -175,6 +175,21 @@ Precision/Recall/F1 từng tư thế, GOOD/BAD và ma trận nhầm lẫn vào `
 `models/*.joblib` không đưa lên git: ai chạy app phải tự train bằng `python train_6_tu_the.py`
 hoặc nhận file model từ người phụ trách AI.
 
+### `AI_ML/landmark_stability.py`
+
+Đo độ rung của điểm mốc MediaPipe trong các lượt GOOD: trung vị khoảng dịch chuyển
+giữa hai mẫu liên tiếp (0.2 giây), theo pixel và theo độ rộng vai, cho mũi, mắt, tai, vai,
+tách theo điều kiện ánh sáng. Chạy `python -m AI_ML.landmark_stability`, kết quả ở
+`reports/landmark_stability.txt` / `.json`.
+
+### `AI_ML/landmark_annotator.py`
+
+Sai số toạ độ điểm mốc so với điểm do người click tay (ground truth):
+`chup` chụp ảnh webcam 640x480, `gan` click 7 điểm (mũi, mắt, tai, vai; tool không hiện điểm
+MediaPipe để người gán không bị ảnh hưởng), `danh_gia` chạy MediaPipe Pose cùng cấu hình app và
+tính MAE, RMSE, độ lệch trung bình dx/dy, sai số theo độ rộng vai, PCK@0.05/0.10 vào
+`reports/landmark_error.txt` / `.json`. Ảnh và nhãn nằm trong `data/landmark_gt/`, không đưa lên git.
+
 ## Hợp đồng AI phải giữ nguyên
 
 CV gửi sang AI:
@@ -199,4 +214,5 @@ Backend không gọi trực tiếp `baseline_model.py`, `feature_builder.py`, `p
 - `model_service.analyze(packet)` luôn trả đúng `PostureResult`.
 - Dữ liệu thiếu hoặc confidence thấp không làm app crash.
 - Có báo cáo Precision, Recall, F1-score (`reports/baseline_hog_svm_eval.*`, `reports/geometric_posture_cv.*`, `reports/posture6_cv.*`).
+- Có báo cáo sai số toạ độ điểm mốc (`reports/landmark_error.*`) và độ ổn định điểm mốc (`reports/landmark_stability.*`).
 - Training/evaluation tách khỏi runtime desktop.

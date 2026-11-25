@@ -1,0 +1,27 @@
+Sai số toạ độ điểm mốc MediaPipe Pose (model_complexity=1 như app) so với điểm click tay
+50 ảnh, 0 ảnh MediaPipe không thấy người
+MAE = trung bình khoảng cách Euclid; bias = MediaPipe - click tay (dx > 0: lệch phải, dy > 0: lệch xuống)
+rel = chia cho độ rộng vai click tay; PCK@0.05 = tỉ lệ điểm sai dưới 5% độ rộng vai
+
+Điểm               n     MAE    RMSE  trung vị     dx     dy  MAE rel  PCK.05  PCK.10  trượt
+nose              50   10.98   13.29      9.25   -0.4    6.2    0.037   0.780   0.980      0
+left_eye          50   10.60   12.93      8.27   -4.3    5.8    0.036   0.820   0.980      0
+right_eye         50    9.81   11.69      8.12    2.9    6.1    0.033   0.840   1.000      0
+left_ear          50   16.53   17.32     14.87  -12.6    0.6    0.057   0.400   0.980      0
+right_ear         50   23.03   24.48     21.83   19.9   -4.0    0.080   0.120   0.820      0
+left_shoulder     50   30.25   31.77     30.75    2.7   21.2    0.105   0.040   0.520      0
+right_shoulder    50   25.95   27.83     26.49    9.5   16.3    0.089   0.100   0.640      0
+TẤT CẢ           350   18.16   21.26     15.80    2.5    7.5    0.062   0.443   0.846      0
+
+Lưu ý: điểm click tay cũng có sai số của người gán (thường 2–3 pixel), nhất là tai bị tóc che và khớp vai dưới áo.
+
+Nhận xét (50 ảnh 640x480, 1 người, người gán: p01):
+- Mũi và mắt: MAE khoảng 10 px (3.5% độ rộng vai), hơn 80% điểm sai dưới 5% độ rộng vai.
+- Tai và vai sai lớn hơn nhưng phần lớn là lệch đều theo một hướng (bias): MediaPipe đặt vai
+  thấp hơn điểm click 16–21 px và đặt tai lệch vào giữa đầu 13–20 px. Lý do chính là quy ước khác
+  nhau: người gán click mép ngoài đầu/vai nhìn thấy được, còn MediaPipe ước lượng tâm khớp vai và
+  tâm tai bên trong; áo tối màu làm khó thấy khớp vai.
+- Lệch đều không ảnh hưởng nhiều tới mô hình tư thế vì các feature được tính so với mốc lúc
+  ngồi GOOD của chính người dùng (hiệu chỉnh), nên phần lệch cố định bị trừ đi. Độ rung giữa các
+  khung chỉ khoảng 1 px (reports/landmark_stability.txt).
+- Hạn chế: chỉ 1 người, 1 người gán, 1 bối cảnh phòng.
