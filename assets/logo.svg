@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="PostureAI logo: upright seated person with posture tracking landmarks">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Upright seated figure -->
+    <circle cx="115" cy="48" r="20" fill="#4F46E5"/>
+    <path d="M116 84 C105 84 99 94 99 108 L99 147 Q99 159 112 159 H158 Q173 159 173 174 V207" stroke="#4F46E5" stroke-width="19"/>
+    <path d="M116 98 L137 126 H171" stroke="#4F46E5" stroke-width="15"/>
+    <!-- Chair and upright alignment reference -->
+    <path d="M61 97 V162 Q61 181 80 181 H143 M102 181 V213 M77 213 H127" stroke="#4F46E5" stroke-width="13"/>
+    <!-- Pose landmarks -->
+    <path d="M79 83 V147" stroke="#0D9488" stroke-width="6"/>
+    <g fill="#0D9488">
+      <circle cx="79" cy="83" r="7"/>
+      <circle cx="79" cy="115" r="7"/>
+      <circle cx="79" cy="147" r="7"/>
+    </g>
+    <!-- Positive posture indicator -->
+    <path d="M167 64 L179 76 L201 52" stroke="#0D9488" stroke-width="11"/>
+  </g>
+</svg>
