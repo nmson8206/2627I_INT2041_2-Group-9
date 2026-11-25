@@ -13,7 +13,7 @@ File này đóng vai trò điều phối (Orchestrator):
 import sqlite3
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, Qt, QTimer, Signal, Slot
+from PySide6.QtCore import QSettings, Qt, QTimer, Signal, Slot, QEvent
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import (
     QApplication,
@@ -438,6 +438,15 @@ class MainWindow(QMainWindow):
             self.minimumSizeHint().width() + EXPANDED_WIDTH - self.sidebar.width()
         ))
         self.setMinimumHeight(max(680, self.minimumSizeHint().height()))
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+
+        if event.type() == QEvent.Type.WindowStateChange:
+            if hasattr(self, "controller"):
+                self.controller.set_preview_enabled(
+                    not self.isMinimized()
+                )
 
     def closeEvent(self, event):
         if self._confirm_exit and self.video_card.tracking_state not in {"idle", "stopping"}:

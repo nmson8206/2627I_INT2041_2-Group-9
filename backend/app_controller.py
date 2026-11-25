@@ -30,6 +30,7 @@ class AppController(QObject):
         self.posture_updated.connect(self.window.show_result)
         self.warning_triggered.connect(self.window.show_warning)
         self.worker = None
+        self._preview_enabled = True
         self.state = "IDLE"
         self.stopping = False
         self.pending_action = None
@@ -160,6 +161,12 @@ class AppController(QObject):
 
             self.window.page_settings.save_message.clear()
 
+    def set_preview_enabled(self, enabled: bool):
+        self._preview_enabled = enabled
+
+        if self.worker is not None:
+            self.worker.set_preview_enabled(enabled)
+
     def _create_worker(self):
         worker = MonitorWorker(
             settings=self.settings,
@@ -176,6 +183,8 @@ class AppController(QObject):
         worker.alert_triggered.connect(self.on_worker_alert)
 
         self.worker = worker
+        if not self._preview_enabled:
+            worker.set_preview_enabled(False)
         worker.start()
 
     @Slot(str)

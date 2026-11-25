@@ -2,6 +2,7 @@
 import sqlite3
 from pathlib import Path
 from datetime import datetime, timezone
+from contextlib import contextmanager
 
 
 class SessionRepository:
@@ -15,9 +16,15 @@ class SessionRepository:
         )
 
         self._create_table()
-
+        
+    @contextmanager
     def _connect(self):
-        return sqlite3.connect(self.db_path)
+        conn = sqlite3.connect(self.db_path)
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
 
     def _create_table(self):
         with self._connect() as conn:

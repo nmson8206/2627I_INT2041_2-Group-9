@@ -51,6 +51,7 @@ class MonitorWorker(QThread):
 
         # Điều khiển vòng đời Worker
         self.stop_event = Event()
+        self.preview_disabled = Event()
 
         # Các thành phần xử lý CV và AI
         self.cv_pipeline = cv_pipeline
@@ -108,6 +109,12 @@ class MonitorWorker(QThread):
         # Chỉ Worker được thay đổi AlertPolicy
         self.alert_policy.time = w_time
         self.alert_policy.cooldown = cooldown_s
+    
+    def set_preview_enabled(self, enabled: bool) -> None:
+        if enabled:
+            self.preview_disabled.clear()
+        else:
+            self.preview_disabled.set()
 
     #nếu app_controller báo dừng thì dừng
     def stop(self) -> None:
@@ -154,7 +161,8 @@ class MonitorWorker(QThread):
                 else:
                     consecutive_failures = 0
                     self.preview_now = time.monotonic()
-                    if(self.preview_now) >= next_preview_at:
+                    preview_now = time.monotonic()
+                    if (not self.preview_disabled.is_set() and preview_now >= next_preview_at):
                         height, width = frame.shape[:2]
                         image = QImage(
                             frame.data,

@@ -1,0 +1,51 @@
+name: Backend Unit Tests
+
+on:
+  push:
+    branches: [main, duc]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  backend-tests:
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    env:
+      QT_QPA_PLATFORM: offscreen
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run backend unit tests
+        shell: pwsh
+        run: |
+          $tests = @(
+            "test_monitor_worker.py",
+            "test_setting.py",
+            "test_alert_policy.py",
+            "test_contracts.py",
+            "test_session_tracker.py",
+            "test_session_repository.py",
+            "test_app_controller.py"
+          )
+
+          foreach ($test in $tests) {
+            python -m unittest discover -s tests -p $test -v
+
+            if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+            }
+          }
