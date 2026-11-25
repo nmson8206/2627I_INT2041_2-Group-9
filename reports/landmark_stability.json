@@ -1,0 +1,193 @@
+{
+  "postures": [
+    "GOOD"
+  ],
+  "n_samples": 1679,
+  "n_sessions": 14,
+  "persons": 3,
+  "landmarks": {
+    "nose": {
+      "pairs": 1665,
+      "jitter_px": 1.623,
+      "jitter_rel": 0.00346,
+      "p95_rel": 0.05115,
+      "low_visibility": 0.0
+    },
+    "left_eye": {
+      "pairs": 1665,
+      "jitter_px": 1.181,
+      "jitter_rel": 0.00252,
+      "p95_rel": 0.0449,
+      "low_visibility": 0.0
+    },
+    "right_eye": {
+      "pairs": 1665,
+      "jitter_px": 1.274,
+      "jitter_rel": 0.00269,
+      "p95_rel": 0.05157,
+      "low_visibility": 0.0
+    },
+    "left_ear": {
+      "pairs": 1665,
+      "jitter_px": 0.849,
+      "jitter_rel": 0.00181,
+      "p95_rel": 0.0319,
+      "low_visibility": 0.0
+    },
+    "right_ear": {
+      "pairs": 1665,
+      "jitter_px": 0.737,
+      "jitter_rel": 0.00159,
+      "p95_rel": 0.03082,
+      "low_visibility": 0.0
+    },
+    "left_shoulder": {
+      "pairs": 1665,
+      "jitter_px": 1.226,
+      "jitter_rel": 0.00262,
+      "p95_rel": 0.02344,
+      "low_visibility": 0.0
+    },
+    "right_shoulder": {
+      "pairs": 1665,
+      "jitter_px": 1.352,
+      "jitter_rel": 0.00292,
+      "p95_rel": 0.02163,
+      "low_visibility": 0.0
+    }
+  },
+  "by_lighting": {
+    "ban_ngay": {
+      "nose": {
+        "pairs": 229,
+        "jitter_px": 2.192,
+        "jitter_rel": 0.00426,
+        "p95_rel": 0.02817
+      },
+      "left_eye": {
+        "pairs": 229,
+        "jitter_px": 1.82,
+        "jitter_rel": 0.00354,
+        "p95_rel": 0.0264
+      },
+      "right_eye": {
+        "pairs": 229,
+        "jitter_px": 1.806,
+        "jitter_rel": 0.00349,
+        "p95_rel": 0.0232
+      },
+      "left_ear": {
+        "pairs": 229,
+        "jitter_px": 1.715,
+        "jitter_rel": 0.00325,
+        "p95_rel": 0.0194
+      },
+      "right_ear": {
+        "pairs": 229,
+        "jitter_px": 0.949,
+        "jitter_rel": 0.00183,
+        "p95_rel": 0.0167
+      },
+      "left_shoulder": {
+        "pairs": 229,
+        "jitter_px": 1.133,
+        "jitter_rel": 0.00222,
+        "p95_rel": 0.01236
+      },
+      "right_shoulder": {
+        "pairs": 229,
+        "jitter_px": 0.784,
+        "jitter_rel": 0.00154,
+        "p95_rel": 0.00944
+      }
+    },
+    "den_tran": {
+      "nose": {
+        "pairs": 1192,
+        "jitter_px": 1.545,
+        "jitter_rel": 0.00338,
+        "p95_rel": 0.0726
+      },
+      "left_eye": {
+        "pairs": 1192,
+        "jitter_px": 1.122,
+        "jitter_rel": 0.00245,
+        "p95_rel": 0.05952
+      },
+      "right_eye": {
+        "pairs": 1192,
+        "jitter_px": 1.218,
+        "jitter_rel": 0.00265,
+        "p95_rel": 0.06666
+      },
+      "left_ear": {
+        "pairs": 1192,
+        "jitter_px": 0.786,
+        "jitter_rel": 0.00173,
+        "p95_rel": 0.04058
+      },
+      "right_ear": {
+        "pairs": 1192,
+        "jitter_px": 0.733,
+        "jitter_rel": 0.00161,
+        "p95_rel": 0.04138
+      },
+      "left_shoulder": {
+        "pairs": 1192,
+        "jitter_px": 1.25,
+        "jitter_rel": 0.00278,
+        "p95_rel": 0.0271
+      },
+      "right_shoulder": {
+        "pairs": 1192,
+        "jitter_px": 1.418,
+        "jitter_rel": 0.0031,
+        "p95_rel": 0.025
+      }
+    },
+    "toi": {
+      "nose": {
+        "pairs": 244,
+        "jitter_px": 1.519,
+        "jitter_rel": 0.00327,
+        "p95_rel": 0.02912
+      },
+      "left_eye": {
+        "pairs": 244,
+        "jitter_px": 1.126,
+        "jitter_rel": 0.00239,
+        "p95_rel": 0.0223
+      },
+      "right_eye": {
+        "pairs": 244,
+        "jitter_px": 1.165,
+        "jitter_rel": 0.00248,
+        "p95_rel": 0.02207
+      },
+      "left_ear": {
+        "pairs": 244,
+        "jitter_px": 0.797,
+        "jitter_rel": 0.00171,
+        "p95_rel": 0.0129
+      },
+      "right_ear": {
+        "pairs": 244,
+        "jitter_px": 0.67,
+        "jitter_rel": 0.00139,
+        "p95_rel": 0.01349
+      },
+      "left_shoulder": {
+        "pairs": 244,
+        "jitter_px": 1.193,
+        "jitter_rel": 0.00256,
+        "p95_rel": 0.0117
+      },
+      "right_shoulder": {
+        "pairs": 244,
+        "jitter_px": 1.949,
+        "jitter_rel": 0.00414,
+        "p95_rel": 0.01507
+      }
+    }
+  }
+}

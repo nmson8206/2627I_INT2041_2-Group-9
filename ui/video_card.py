@@ -2,7 +2,7 @@
 
 File này quản lý:
 - Khung chiếu webcam giữ tỷ lệ gốc, không cắt hoặc làm méo hình (nhận ảnh qua hàm set_frame).
-- Bộ chọn cổng camera (Camera 0 / Camera 1) và huy hiệu trạng thái live.
+- Bộ chọn camera.
 - Nút bấm công thái học: Bắt đầu -> Tạm dừng -> Tiếp tục và Kết thúc.
 - Phát các tín hiệu (Signals) bắt đầu/dừng ra ngoài cho MainWindow xử lý.
 """
@@ -20,7 +20,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-
 
 from .combo_box import StyledComboBox
 
@@ -61,7 +60,7 @@ class VideoCardWidget(QFrame):
         layout.setContentsMargins(22, 20, 22, 22)
         layout.setSpacing(16)
 
-        # Hàng tiêu đề thẻ + Bộ chọn camera + Huy hiệu trạng thái
+        # Hàng tiêu đề thẻ và bộ chọn camera
         heading = QHBoxLayout()
         heading.setSpacing(12)
         section_title = QLabel("Hình ảnh camera")
@@ -95,9 +94,6 @@ class VideoCardWidget(QFrame):
         self.camera_selector.currentIndexChanged.connect(self._on_camera_selected)
         heading.addWidget(self.camera_selector)
 
-        self.live_badge = QLabel("●  CHƯA BẮT ĐẦU")
-        self.live_badge.setObjectName("idleBadge")
-        heading.addWidget(self.live_badge)
         layout.addLayout(heading)
 
         # Vùng chứa ổn định; ảnh bên trong tự căn giữa theo tỷ lệ frame.
@@ -110,6 +106,8 @@ class VideoCardWidget(QFrame):
 
         self.frame_view = VideoFrameLabel(self.preview)
         self.frame_view.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.frame_view.setTextFormat(Qt.TextFormat.PlainText)
+        self.frame_view.setWordWrap(True)
         self.frame_view.setObjectName("frameView")
         self.frame_view.setSizePolicy(
             QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored
@@ -134,28 +132,17 @@ class VideoCardWidget(QFrame):
         self.stop_button.setEnabled(False)
         self.stop_button.clicked.connect(self.stop_tracking)
 
-        controls.addWidget(self.action_button, 1)
-        controls.addWidget(self.stop_button, 1)
+        controls.addWidget(self.action_button)
+        controls.addWidget(self.stop_button)
+        controls.addStretch(1)
         layout.addLayout(controls)
 
     # ======================================================================
     # QUẢN LÝ KHUNG HÌNH VÀ TỶ LỆ HIỂN THỊ
     # ======================================================================
     def reset_placeholder(self) -> None:
-        """Đặt lại placeholder gợi ý trang nhã khi camera chưa hoạt động."""
-        self._latest_frame = None
-        self._set_video_visible(False)
-        self.frame_view.clear()
-        self.frame_view.setGeometry(self.preview.contentsRect())
-        self.frame_view.setText(
-            "<div style='text-align: center;'>"
-            ""
-            "<div><b>"
-            "Camera đang ở trạng thái chờ</b></div>"
-            "<div>"
-            "Nhấn nút <b>'Bắt đầu theo dõi'</b> bên dưới để kích hoạt webcam</div>"
-            "</div>"
-        )
+        """Đưa khung hình về trạng thái chờ."""
+        self.clear_frame("Bắt đầu theo dõi để bật camera.")
 
     def clear_frame(self, message: str) -> None:
         """Xóa ảnh cũ để resize không vẽ lại frame đã hết hiệu lực."""
@@ -172,7 +159,7 @@ class VideoCardWidget(QFrame):
             return
 
         # Lật gương theo chiều ngang để người dùng thấy mình như đang soi gương
-        self._latest_frame = frame.mirrored(True, False)
+        self._latest_frame = frame.flipped(Qt.Orientation.Horizontal)
         self._set_video_visible(True)
         self._display_latest_frame()
 
@@ -222,30 +209,30 @@ class VideoCardWidget(QFrame):
     def set_tracking_state(self, state: str) -> None:
         """Đổi hiển thị, không phát lệnh hay quản lý tài nguyên camera."""
         labels = {
-            "idle": ("Bắt đầu theo dõi", "●  CHƯA BẮT ĐẦU", "start", "idle"),
-            "starting": ("Đang kết nối…", "●  ĐANG KẾT NỐI", "start", "idle"),
-            "monitoring": ("Tạm dừng", "●  ĐANG THEO DÕI", "pause", "active"),
-            "pausing": ("Đang tạm dừng…", "●  ĐANG TẠM DỪNG", "pause", "paused"),
-            "paused": ("Tiếp tục", "●  ĐÃ TẠM DỪNG", "resume", "paused"),
-            "resuming": ("Đang tiếp tục…", "●  ĐANG TIẾP TỤC", "resume", "paused"),
-            "stopping": ("Đang kết thúc…", "●  ĐANG KẾT THÚC", "pause", "paused"),
-            "error": ("Chờ dừng theo dõi…", "●  CÓ LỖI", "start", "paused"),
+            "idle": ("Bắt đầu theo dõi", "start"),
+            "starting": ("Đang kết nối…", "start"),
+            "monitoring": ("Tạm dừng", "pause"),
+            "pausing": ("Đang tạm dừng…", "pause"),
+            "paused": ("Tiếp tục", "resume"),
+            "resuming": ("Đang tiếp tục…", "resume"),
+            "stopping": ("Đang kết thúc…", "pause"),
+            "error": ("Chờ dừng theo dõi…", "start"),
         }
-        action, badge, action_style, badge_style = labels[state]
+        action, action_style = labels[state]
+        previous = self._state
         self._state = state
         self.action_button.setText(action)
         self.action_button.setEnabled(state in {"idle", "monitoring", "paused"})
         self._set_status_property(self.action_button, action_style)
-        self.live_badge.setText(badge)
-        self._set_status_property(self.live_badge, badge_style)
         self.stop_button.setEnabled(state not in {"idle", "stopping"})
         self.camera_selector.setEnabled(state == "idle")
         if state == "idle":
-            self._latest_frame = None
             self.reset_placeholder()
         elif state == "starting":
             self.clear_frame("Đang kết nối camera…")
-        elif self._latest_frame is None and state in {"monitoring", "paused", "resuming"}:
+        elif state == "resuming" or (state == "monitoring" and previous == "paused"):
+            self.clear_frame("Đang chờ hình ảnh mới từ camera…")
+        elif self._latest_frame is None and state in {"monitoring", "paused"}:
             self.frame_view.setText(
                 "Đã tạm dừng theo dõi."
                 if state == "paused"

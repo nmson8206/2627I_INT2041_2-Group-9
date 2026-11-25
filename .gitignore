@@ -64,6 +64,7 @@ data/*
 # ==============================
 models/*.pkl
 models/*.joblib
+!models/posture6.joblib
 models/*.onnx
 
 # ==============================

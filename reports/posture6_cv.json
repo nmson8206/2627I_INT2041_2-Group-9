@@ -1,0 +1,152 @@
+{
+  "model": "logistic_regression",
+  "cv": "để riêng từng người",
+  "cv_f1_macro": {
+    "logistic_regression": 0.6647,
+    "svm_rbf": 0.5292,
+    "random_forest": 0.5968
+  },
+  "n_samples": 6887,
+  "persons": [
+    "DUC",
+    "p01",
+    "quang"
+  ],
+  "trained_at": "2026-11-25 16:46:55",
+  "model_path": "models/posture6.joblib",
+  "missing": [
+    "SLOUCH"
+  ],
+  "metrics": {
+    "accuracy": 0.6575,
+    "f1_macro": 0.6647,
+    "per_class": {
+      "GOOD": {
+        "precision": 0.7326,
+        "recall": 0.7336,
+        "f1": 0.7331,
+        "support": 1404
+      },
+      "FORWARD_HEAD": {
+        "precision": 0.7239,
+        "recall": 0.8959,
+        "f1": 0.8008,
+        "support": 884
+      },
+      "HEAD_TILT": {
+        "precision": 0.7964,
+        "recall": 0.7072,
+        "f1": 0.7491,
+        "support": 1062
+      },
+      "SHOULDER_LEAN": {
+        "precision": 0.4914,
+        "recall": 0.659,
+        "f1": 0.563,
+        "support": 1302
+      },
+      "LEAN_SIDE": {
+        "precision": 0.4005,
+        "recall": 0.2407,
+        "f1": 0.3007,
+        "support": 1288
+      },
+      "LEAN_BACK": {
+        "precision": 0.8517,
+        "recall": 0.831,
+        "f1": 0.8413,
+        "support": 947
+      }
+    },
+    "good_bad": {
+      "GOOD": {
+        "precision": 0.7326,
+        "recall": 0.7336,
+        "f1": 0.7331,
+        "support": 1404
+      },
+      "BAD": {
+        "precision": 0.9318,
+        "recall": 0.9314,
+        "f1": 0.9316,
+        "support": 5483
+      }
+    },
+    "good_bad_f1_macro": 0.8323,
+    "labels": [
+      "GOOD",
+      "FORWARD_HEAD",
+      "HEAD_TILT",
+      "SHOULDER_LEAN",
+      "LEAN_SIDE",
+      "LEAN_BACK",
+      "SLOUCH"
+    ],
+    "confusion_matrix": [
+      [
+        1030,
+        106,
+        15,
+        49,
+        115,
+        89,
+        0
+      ],
+      [
+        54,
+        792,
+        10,
+        24,
+        0,
+        4,
+        0
+      ],
+      [
+        11,
+        119,
+        751,
+        65,
+        109,
+        7,
+        0
+      ],
+      [
+        42,
+        63,
+        102,
+        858,
+        233,
+        4,
+        0
+      ],
+      [
+        173,
+        11,
+        12,
+        749,
+        310,
+        33,
+        0
+      ],
+      [
+        96,
+        3,
+        53,
+        1,
+        7,
+        787,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "data": "data/posture_landmarks_6 (chua gom 2 file SLOUCH cua p01 ngay 22/11)"
+}
