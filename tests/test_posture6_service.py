@@ -93,9 +93,18 @@ class Posture6ClassifierTests(unittest.TestCase):
         self.assertEqual(last.posture_type, "GOOD")
 
     def test_low_confidence_is_unknown(self):
-        service = self.make(FakePipeline("HEAD_TILT", prob=0.4))
+        # GOOD 0.5, các tư thế xấu cộng lại 0.5: không bên nào đủ 0.6
+        service = self.make(FakePipeline("GOOD", prob=0.5))
         last = self.run_frames(service, CALIBRATION_SAMPLES + 5)[-1]
         self.assertEqual(last.label, PostureLabel.UNKNOWN)
+
+    def test_bad_probability_split_over_postures_is_still_bad(self):
+        # HEAD_TILT chỉ 0.4 nhưng GOOD chỉ 0.1: tổng tư thế xấu 0.9 -> BAD, chi tiết HEAD_TILT
+        service = self.make(FakePipeline("HEAD_TILT", prob=0.4))
+        last = self.run_frames(service, CALIBRATION_SAMPLES + 5)[-1]
+        self.assertEqual(last.label, PostureLabel.BAD)
+        self.assertEqual(last.posture_type, "HEAD_TILT")
+        self.assertAlmostEqual(last.confidence, 0.9, places=5)
 
     def test_calibration_waits_for_good_frames(self):
         service = self.make(FakePipeline("GOOD"), fallback=FakeFallback(PostureLabel.BAD))

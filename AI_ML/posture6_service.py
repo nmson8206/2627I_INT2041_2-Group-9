@@ -11,7 +11,8 @@ Luồng:
    (AI_ML/posture_features.make_baseline). Trong lúc hiệu chỉnh, kết quả lấy từ bộ dự phòng.
 2. Sau hiệu chỉnh: 8 feature (posture_features.FEATURE_NAMES) -> model
    (models/posture6.joblib, train bằng train_6_tu_the.py) -> trung bình xác suất
-   trong 2 giây -> nhãn. Xác suất cao nhất dưới MIN_CONFIDENCE thì trả UNKNOWN.
+   trong 2 giây -> GOOD nếu P(GOOD) cao hơn, BAD nếu tổng xác suất các tư thế xấu cao hơn
+   (tư thế chi tiết là tư thế xấu có xác suất cao nhất). Bên thắng dưới MIN_CONFIDENCE thì UNKNOWN.
 3. Không tải được model thì dùng hẳn bộ dự phòng (luật V0) cho cả phiên.
 """
 
@@ -68,6 +69,7 @@ _POINTS = {"left_eye": LEFT_EYE, "right_eye": RIGHT_EYE,
            "left_shoulder": LEFT_SHOULDER, "right_shoulder": RIGHT_SHOULDER}
 _OPTIONAL_POINTS = {"left_ear": LEFT_EAR, "right_ear": RIGHT_EAR}  # thiếu thì vẫn chạy
 _NECK = GEOMETRIC_FEATURE_NAMES.index("neck_lateral_deg")
+_GOOD = POSTURE_TYPES.index("GOOD")
 
 
 def _landmarks_to_array(pose):
@@ -161,12 +163,18 @@ class Posture6Classifier:
             return unknown()
 
         mean = np.mean([p for _, p in self._history], axis=0)
-        best = int(np.argmax(mean))
-        confidence = float(np.clip(mean[best], 0.0, 1.0))
-        if confidence < MIN_CONFIDENCE:
+        # Quyết định GOOD/BAD trước: so P(GOOD) với tổng xác suất các tư thế xấu, để khi
+        # xác suất bị chia cho nhiều tư thế xấu gần nhau (lệch vai / dịch người) vẫn báo BAD.
+        p_good = float(np.clip(mean[_GOOD], 0.0, 1.0))
+        p_bad = float(np.clip(1.0 - p_good, 0.0, 1.0))
+        if max(p_good, p_bad) < MIN_CONFIDENCE:
             return unknown()
-        posture = POSTURE_TYPES[best]
-        label = PostureLabel.GOOD if posture == "GOOD" else PostureLabel.BAD
+        if p_good >= p_bad:
+            posture, label, confidence = "GOOD", PostureLabel.GOOD, p_good
+        else:
+            bad = mean.copy()
+            bad[_GOOD] = -1.0
+            posture, label, confidence = POSTURE_TYPES[int(np.argmax(bad))], PostureLabel.BAD, p_bad
         return PostureResult(packet.frame_id, packet.timestamp, label, confidence,
                              neck_angle=neck,
                              message=POSTURE_MESSAGES.get(posture, ""),

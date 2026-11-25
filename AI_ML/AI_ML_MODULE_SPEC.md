@@ -168,7 +168,7 @@ Precision/Recall/F1 từng tư thế, GOOD/BAD và ma trận nhầm lẫn vào `
 
 - Vài giây đầu mỗi phiên là bước hiệu chỉnh: lấy mốc từ các khung mà luật V0 cho là GOOD,
   trong lúc đó trả kết quả của luật V0 kèm lời nhắc ngồi thẳng.
-- Sau đó: 8 feature → model → trung bình xác suất trong 2 giây. Xác suất cao nhất dưới 0.6 thì `UNKNOWN`.
+- Sau đó: 8 feature → model → trung bình xác suất trong 2 giây. GOOD nếu P(GOOD) cao hơn tổng xác suất các tư thế xấu, ngược lại BAD với tư thế chi tiết là tư thế xấu có xác suất cao nhất. Bên thắng dưới 0.6 thì `UNKNOWN`.
 - `label` vẫn chỉ là `GOOD` / `BAD` / `UNKNOWN`. Tư thế chi tiết nằm ở `posture_type`, lời nhắc ở `message`.
 - Không tải được model thì dùng luật V0 cho cả phiên, app không crash.
 

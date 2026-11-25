@@ -44,10 +44,12 @@ if hasattr(sys.stdout, "reconfigure"):
         pass
 
 LM_COLS = [f"lm{i}_{c}" for i in range(33) for c in "xyzv"]
-def build_features(df: pd.DataFrame, label_col: str, person_col: str):
+def build_features(df: pd.DataFrame, label_col: str, person_col: str, session_col: str | None = None):
     """Trả về X (n, len(FEATURE_NAMES)), y, các dòng hợp lệ.
 
-    Mốc của mỗi người lấy từ các khung GOOD của người đó (như bước hiệu chỉnh trong app).
+    Mốc lấy từ các khung GOOD (như bước hiệu chỉnh trong app). Có session_col (ví dụ
+    cột file: mỗi lần chạy collector) thì mỗi phiên dùng GOOD của chính phiên đó, vì
+    app cũng hiệu chỉnh lại mỗi phiên; phiên không có GOOD thì dùng GOOD của cả người đó.
     """
     raws, keep = [], []
     for i, r in enumerate(df.itertuples(index=False)):
@@ -60,12 +62,16 @@ def build_features(df: pd.DataFrame, label_col: str, person_col: str):
         keep.append(i)
     sub = df.iloc[keep].reset_index(drop=True)
     X = np.empty((len(sub), len(FEATURE_NAMES)))
-    for _, idx in sub.groupby(person_col).indices.items():
-        good = [raws[i] for i in idx if sub[label_col].values[i] == "GOOD"]
-        base = make_baseline(good or [raws[i] for i in idx])
+    labels, persons = sub[label_col].values, sub[person_col].values
+    person_good = {p: [raws[i] for i in idx if labels[i] == "GOOD"]
+                   for p, idx in sub.groupby(person_col).indices.items()}
+    for _, idx in sub.groupby(session_col or person_col).indices.items():
+        good = ([raws[i] for i in idx if labels[i] == "GOOD"]
+                or person_good[persons[idx[0]]] or [raws[i] for i in idx])
+        base = make_baseline(good)
         for i in idx:
             X[i] = feature_vector(raws[i], base)
-    return X, sub[label_col].values, sub
+    return X, labels, sub
 
 
 def candidates():
@@ -150,7 +156,7 @@ def main():
         raise SystemExit(f"Không có CSV trong {args.data}")
     df = pd.concat([pd.read_csv(f).assign(file=f.stem) for f in files], ignore_index=True)
     df["lượt"] = df["file"] + ":" + df["session_id"].astype(str)
-    X, y, sub = build_features(df, "posture", "person")
+    X, y, sub = build_features(df, "posture", "person", "file")
     labels = list(POSTURES)
     print(f"Đã nạp {len(y)} mẫu, {sub['person'].nunique()} người, {sub['lượt'].nunique()} lượt")
     print(sub.groupby("posture").agg(mẫu=("lượt", "size"), lượt=("lượt", "nunique")).reindex(labels).fillna(0).astype(int).to_string())

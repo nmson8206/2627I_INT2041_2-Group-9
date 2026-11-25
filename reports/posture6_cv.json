@@ -2,77 +2,81 @@
   "model": "logistic_regression",
   "cv": "để riêng từng người",
   "cv_f1_macro": {
-    "logistic_regression": 0.6647,
-    "svm_rbf": 0.5292,
-    "random_forest": 0.5968
+    "logistic_regression": 0.4602,
+    "svm_rbf": 0.4586,
+    "random_forest": 0.4569
   },
-  "n_samples": 6887,
+  "n_samples": 8893,
   "persons": [
     "DUC",
     "p01",
     "quang"
   ],
-  "trained_at": "2026-11-25 16:46:55",
-  "model_path": "models/posture6.joblib",
-  "missing": [
-    "SLOUCH"
-  ],
+  "trained_at": "2026-11-25 19:27:24",
+  "model_path": "models\\posture6.joblib",
+  "missing": [],
   "metrics": {
-    "accuracy": 0.6575,
-    "f1_macro": 0.6647,
+    "accuracy": 0.5144,
+    "f1_macro": 0.4602,
     "per_class": {
       "GOOD": {
-        "precision": 0.7326,
-        "recall": 0.7336,
-        "f1": 0.7331,
-        "support": 1404
+        "precision": 0.676,
+        "recall": 0.7934,
+        "f1": 0.73,
+        "support": 1786
       },
       "FORWARD_HEAD": {
-        "precision": 0.7239,
-        "recall": 0.8959,
-        "f1": 0.8008,
-        "support": 884
+        "precision": 0.3123,
+        "recall": 0.3845,
+        "f1": 0.3446,
+        "support": 991
       },
       "HEAD_TILT": {
-        "precision": 0.7964,
-        "recall": 0.7072,
-        "f1": 0.7491,
-        "support": 1062
+        "precision": 0.7209,
+        "recall": 0.6701,
+        "f1": 0.6946,
+        "support": 1276
       },
       "SHOULDER_LEAN": {
-        "precision": 0.4914,
-        "recall": 0.659,
-        "f1": 0.563,
-        "support": 1302
+        "precision": 0.3574,
+        "recall": 0.5478,
+        "f1": 0.4326,
+        "support": 1517
       },
       "LEAN_SIDE": {
-        "precision": 0.4005,
-        "recall": 0.2407,
-        "f1": 0.3007,
-        "support": 1288
+        "precision": 0.3267,
+        "recall": 0.0989,
+        "f1": 0.1519,
+        "support": 1496
       },
       "LEAN_BACK": {
-        "precision": 0.8517,
-        "recall": 0.831,
-        "f1": 0.8413,
-        "support": 947
+        "precision": 0.8964,
+        "recall": 0.8412,
+        "f1": 0.8679,
+        "support": 1121
+      },
+      "SLOUCH": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 706
       }
     },
     "good_bad": {
       "GOOD": {
-        "precision": 0.7326,
-        "recall": 0.7336,
-        "f1": 0.7331,
-        "support": 1404
+        "precision": 0.676,
+        "recall": 0.7934,
+        "f1": 0.73,
+        "support": 1786
       },
       "BAD": {
-        "precision": 0.9318,
-        "recall": 0.9314,
-        "f1": 0.9316,
-        "support": 5483
+        "precision": 0.9457,
+        "recall": 0.9045,
+        "f1": 0.9246,
+        "support": 7107
       }
     },
-    "good_bad_f1_macro": 0.8323,
+    "good_bad_f1_macro": 0.8273,
     "labels": [
       "GOOD",
       "FORWARD_HEAD",
@@ -84,69 +88,69 @@
     ],
     "confusion_matrix": [
       [
-        1030,
-        106,
-        15,
-        49,
-        115,
-        89,
-        0
-      ],
-      [
-        54,
-        792,
-        10,
-        24,
-        0,
-        4,
-        0
-      ],
-      [
-        11,
-        119,
-        751,
-        65,
-        109,
-        7,
-        0
-      ],
-      [
-        42,
-        63,
-        102,
-        858,
-        233,
-        4,
-        0
-      ],
-      [
-        173,
-        11,
-        12,
-        749,
-        310,
-        33,
-        0
-      ],
-      [
-        96,
+        1417,
+        199,
+        22,
+        68,
         3,
-        53,
+        76,
+        1
+      ],
+      [
+        17,
+        381,
+        16,
+        22,
+        0,
         1,
-        7,
-        787,
+        554
+      ],
+      [
+        26,
+        213,
+        855,
+        147,
+        25,
+        10,
         0
       ],
       [
-        0,
-        0,
-        0,
-        0,
+        176,
+        57,
+        197,
+        831,
+        250,
+        4,
+        2
+      ],
+      [
+        107,
+        7,
+        48,
+        1164,
+        148,
+        18,
+        4
+      ],
+      [
+        77,
+        2,
+        47,
+        25,
+        27,
+        943,
+        0
+      ],
+      [
+        276,
+        361,
+        1,
+        68,
         0,
         0,
         0
       ]
     ]
   },
-  "data": "data/posture_landmarks_6 (chua gom 2 file SLOUCH cua p01 ngay 22/11)"
+  "data": "main ef461ed data/posture_landmarks_6 + p01_den_tran_20261122_160706/203446 (SLOUCH)"
 }

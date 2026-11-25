@@ -1,29 +1,40 @@
-Mô hình tư thế: logistic_regression (2026-11-25 16:46:55)
-Dữ liệu (data/posture_landmarks_6, chưa gồm 2 file SLOUCH của p01 ngày 22/11): 6887 mẫu, người: DUC, p01, quang
+Mô hình tư thế: logistic_regression (2026-11-25 19:27:24)
+Dữ liệu (nhánh main ef461ed + 2 file SLOUCH của p01 ngày 22/11): 8893 mẫu, người: DUC, p01, quang
 Kiểm định chéo: để riêng từng người
-F1 macro các mô hình: logistic_regression 0.665, svm_rbf 0.529, random_forest 0.597
+F1 macro các mô hình: logistic_regression 0.460, svm_rbf 0.459, random_forest 0.457
 
-Accuracy 0.657  F1 macro 0.665
+Accuracy 0.514  F1 macro 0.460
 Tư thế          Precision    Recall        F1    Số mẫu
-GOOD                0.733     0.734     0.733      1404
-FORWARD_HEAD        0.724     0.896     0.801       884
-HEAD_TILT           0.796     0.707     0.749      1062
-SHOULDER_LEAN       0.491     0.659     0.563      1302
-LEAN_SIDE           0.401     0.241     0.301      1288
-LEAN_BACK           0.852     0.831     0.841       947
+GOOD                0.676     0.793     0.730      1786
+FORWARD_HEAD        0.312     0.385     0.345       991
+HEAD_TILT           0.721     0.670     0.695      1276
+SHOULDER_LEAN       0.357     0.548     0.433      1517
+LEAN_SIDE           0.327     0.099     0.152      1496
+LEAN_BACK           0.896     0.841     0.868      1121
+SLOUCH              0.000     0.000     0.000       706
 
-Gộp GOOD/BAD (nhãn app nhận): F1 macro 0.832
-GOOD                0.733     0.734     0.733      1404
-BAD                 0.932     0.931     0.932      5483
+Gộp GOOD/BAD (nhãn app nhận): F1 macro 0.827
+GOOD                0.676     0.793     0.730      1786
+BAD                 0.946     0.904     0.925      7107
 
 Ma trận nhầm lẫn (hàng: thật, cột: dự đoán):
                GOOD  FORWARD_H  HEAD_TILT  SHOULDER_  LEAN_SIDE  LEAN_BACK  SLOUCH
-GOOD           1030        106         15         49        115         89       0
-FORWARD_HEAD     54        792         10         24          0          4       0
-HEAD_TILT        11        119        751         65        109          7       0
-SHOULDER_LEAN    42         63        102        858        233          4       0
-LEAN_SIDE       173         11         12        749        310         33       0
-LEAN_BACK        96          3         53          1          7        787       0
-SLOUCH            0          0          0          0          0          0       0
+GOOD           1417        199         22         68          3         76       1
+FORWARD_HEAD     17        381         16         22          0          1     554
+HEAD_TILT        26        213        855        147         25         10       0
+SHOULDER_LEAN   176         57        197        831        250          4       2
+LEAN_SIDE       107          7         48       1164        148         18       4
+LEAN_BACK        77          2         47         25         27        943       0
+SLOUCH          276        361          1         68          0          0       0
 
-Chưa có dữ liệu: SLOUCH
+Nhận xét:
+- SLOUCH có dữ liệu của 2 người (DUC, p01) nhưng hai người gù theo hai kiểu khác hẳn nhau:
+  p01 tụt cả người xuống ghế (vai thấp hơn lúc GOOD ~15% độ rộng vai, đầu giữ như GOOD),
+  DUC cúi gập đầu sát vai (mắt rất thấp so với vai, vai không tụt). Vì vậy khi để riêng một
+  người ra kiểm tra, mô hình không nhận ra SLOUCH của người đó (recall 0): SLOUCH kiểu p01 bị
+  đoán là GOOD, kiểu DUC bị đoán là FORWARD_HEAD, và FORWARD_HEAD hay bị đoán là SLOUCH.
+  Mô hình cuối (train trên cả 3 người) có học cả hai kiểu, nhưng chưa chứng minh được là nhận
+  ra SLOUCH ở người mới. Cần thêm người quay SLOUCH đúng mô tả trong HUONG_DAN_THU_DU_LIEU.md.
+- LEAN_SIDE yếu nhất vì mỗi người làm khác nhau (DUC nghiêng cả vai và đầu, p01 gần như chỉ
+  dịch người), hay bị nhầm thành SHOULDER_LEAN. Cả hai đều là BAD nên nhãn GOOD/BAD vẫn đúng.
+- Mốc hiệu chỉnh tính theo từng lần thu (file), giống app hiệu chỉnh lại mỗi phiên.
