@@ -2,21 +2,26 @@ import unittest
 from unittest.mock import Mock, patch
 
 import numpy as np
-from PySide6.QtCore import QCoreApplication
+from PySide6.QtWidgets import QApplication
 
 from backend.monitor_worker import MonitorWorker
+from dataclasses import replace
+from backend.contracts import AppSettings
 
 
 class MonitorWorkerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        # Chuẩn bị môi trường Qt, không mở cửa sổ.
-        cls.app = QCoreApplication.instance() or QCoreApplication([])
+        cls.app = QApplication.instance() or QApplication([])
 
     def test_invalid_fps(self):
-        # FPS bằng 0 phải bị từ chối.
         with self.assertRaises(ValueError):
-            MonitorWorker(target_fps=0)
+            replace(self.settings, target_fps=0)
+    def setUp(self):
+        self.settings = AppSettings(
+            warning_after_seconds=3.0,
+            warning_cooldown_seconds=10.0
+        )
 
     @patch("backend.monitor_worker.CameraManager")
     def test_open_camera_failure(self, camera_class):
@@ -24,7 +29,7 @@ class MonitorWorkerTests(unittest.TestCase):
         camera = camera_class.return_value
         camera.open.return_value = False
 
-        worker = MonitorWorker(camera_index=0)
+        worker = MonitorWorker(settings=self.settings)
 
         errors = []
         worker.error_occurred.connect(errors.append)
@@ -51,7 +56,7 @@ class MonitorWorkerTests(unittest.TestCase):
 
         camera.read.return_value = (True, frame)
 
-        worker = MonitorWorker(camera_index=1)
+        worker = MonitorWorker(settings=replace(self.settings, camera_index=1))
         images = []
         errors = []
         opened = Mock()
@@ -83,6 +88,12 @@ class MonitorWorkerTests(unittest.TestCase):
         )
 
         camera.release.assert_called_once_with()
+
+    def test_alert_settings(self):
+        worker = MonitorWorker(settings=self.settings)
+
+        self.assertEqual(worker.alert_policy.time, 3.0)
+        self.assertEqual(worker.alert_policy.cooldown, 10.0)
 
 
 if __name__ == "__main__":

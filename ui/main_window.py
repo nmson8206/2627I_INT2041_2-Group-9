@@ -13,7 +13,7 @@ File này đóng vai trò điều phối (Orchestrator):
 import sqlite3
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, Qt, QTimer, Signal, Slot
+from PySide6.QtCore import QSettings, Qt, QTimer, Signal, Slot, QEvent
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import (
     QApplication,
@@ -397,8 +397,19 @@ class MainWindow(QMainWindow):
             self._change_appearance("light", "standard")
             self.page_settings.set_confirm_exit(True)
             self._change_confirm_exit(True)
-            self.page_settings.set_reminders(5, 30)
-            self.controller.save_reminders(5, 30)
+            # Lấy cấu hình mặc định từ AppController
+            defaults = self.controller.default_settings()
+
+            # Lưu giá trị mặc định vào JSON
+            self.controller.save_reminders(
+                defaults.warning_after_seconds,
+                defaults.warning_cooldown_seconds
+            )
+            # Cập nhật giao diện theo giá trị thực tế đã lưu
+            self.page_settings.set_reminders(
+                self.controller.settings.warning_after_seconds,
+                self.controller.settings.warning_cooldown_seconds
+            )
 
     def _system_theme_changed(self, _scheme) -> None:
         if self._theme == "system":
@@ -427,6 +438,15 @@ class MainWindow(QMainWindow):
             self.minimumSizeHint().width() + EXPANDED_WIDTH - self.sidebar.width()
         ))
         self.setMinimumHeight(max(680, self.minimumSizeHint().height()))
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+
+        if event.type() == QEvent.Type.WindowStateChange:
+            if hasattr(self, "controller"):
+                self.controller.set_preview_enabled(
+                    not self.isMinimized()
+                )
 
     def closeEvent(self, event):
         if self._confirm_exit and self.video_card.tracking_state not in {"idle", "stopping"}:

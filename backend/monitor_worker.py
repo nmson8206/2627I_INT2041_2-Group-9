@@ -11,10 +11,10 @@ from computer_vision.camera_manager import CameraManager
 from threading import Event, Lock
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtGui import QImage
-from queue import SimpleQueue, Empty
 from math import isfinite
 
 class MonitorWorker(QThread):
+    MAX_PREVIEW_FPS = 10
     #cho Camera
     camera_opened = Signal()
     frame_ready = Signal(QImage)
@@ -47,9 +47,11 @@ class MonitorWorker(QThread):
         # Cấu hình camera
         self.camera_index = camera_index
         self.frame_interval = 1.0 / target_fps
+        self.preview_interval = 1.0 / min (target_fps, self.MAX_PREVIEW_FPS)    
 
         # Điều khiển vòng đời Worker
         self.stop_event = Event()
+        self.preview_disabled = Event()
 
         # Các thành phần xử lý CV và AI
         self.cv_pipeline = cv_pipeline
@@ -107,6 +109,12 @@ class MonitorWorker(QThread):
         # Chỉ Worker được thay đổi AlertPolicy
         self.alert_policy.time = w_time
         self.alert_policy.cooldown = cooldown_s
+    
+    def set_preview_enabled(self, enabled: bool) -> None:
+        if enabled:
+            self.preview_disabled.clear()
+        else:
+            self.preview_disabled.set()
 
     #nếu app_controller báo dừng thì dừng
     def stop(self) -> None:
@@ -132,7 +140,7 @@ class MonitorWorker(QThread):
                 return
             self.camera_opened.emit()
             consecutive_failures = 0
-
+            next_preview_at = time.monotonic()
             #vòng lặp nếu k bấm dừng thì:
             while not self.stop_event.is_set():
                 self._apply_pending_alert_settings()
@@ -152,17 +160,23 @@ class MonitorWorker(QThread):
                         break
                 else:
                     consecutive_failures = 0
-                    
-                    height, width = frame.shape[:2]
-                    image = QImage(
-                        frame.data,
-                        width,
-                        height,
-                        frame.strides[0],
-                        QImage.Format.Format_BGR888,
-                    ).copy()
+                    self.preview_now = time.monotonic()
+                    preview_now = time.monotonic()
+                    if (not self.preview_disabled.is_set() and preview_now >= next_preview_at):
+                        height, width = frame.shape[:2]
+                        image = QImage(
+                            frame.data,
+                            width,
+                            height,
+                            frame.strides[0],
+                            QImage.Format.Format_BGR888,
+                        ).copy()
+                        self.frame_ready.emit(image)
+                        next_preview_at = max(
+                            next_preview_at + self.preview_interval,self.preview_now,
+                        )
 
-                    self.frame_ready.emit(image)
+
                     #xử lí CV và AI
                     #cv pipeline xử lí các điểm trên ảnh
                     #ai engine đoán xem người đó ngồi đúng tư thế chưa
