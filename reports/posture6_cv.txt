@@ -1,0 +1,29 @@
+Mô hình tư thế: logistic_regression (2026-11-25 16:46:55)
+Dữ liệu (data/posture_landmarks_6, chưa gồm 2 file SLOUCH của p01 ngày 22/11): 6887 mẫu, người: DUC, p01, quang
+Kiểm định chéo: để riêng từng người
+F1 macro các mô hình: logistic_regression 0.665, svm_rbf 0.529, random_forest 0.597
+
+Accuracy 0.657  F1 macro 0.665
+Tư thế          Precision    Recall        F1    Số mẫu
+GOOD                0.733     0.734     0.733      1404
+FORWARD_HEAD        0.724     0.896     0.801       884
+HEAD_TILT           0.796     0.707     0.749      1062
+SHOULDER_LEAN       0.491     0.659     0.563      1302
+LEAN_SIDE           0.401     0.241     0.301      1288
+LEAN_BACK           0.852     0.831     0.841       947
+
+Gộp GOOD/BAD (nhãn app nhận): F1 macro 0.832
+GOOD                0.733     0.734     0.733      1404
+BAD                 0.932     0.931     0.932      5483
+
+Ma trận nhầm lẫn (hàng: thật, cột: dự đoán):
+               GOOD  FORWARD_H  HEAD_TILT  SHOULDER_  LEAN_SIDE  LEAN_BACK  SLOUCH
+GOOD           1030        106         15         49        115         89       0
+FORWARD_HEAD     54        792         10         24          0          4       0
+HEAD_TILT        11        119        751         65        109          7       0
+SHOULDER_LEAN    42         63        102        858        233          4       0
+LEAN_SIDE       173         11         12        749        310         33       0
+LEAN_BACK        96          3         53          1          7        787       0
+SLOUCH            0          0          0          0          0          0       0
+
+Chưa có dữ liệu: SLOUCH

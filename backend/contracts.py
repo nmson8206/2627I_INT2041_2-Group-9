@@ -59,7 +59,7 @@ class PostureResult:
     back_angle: float | None = None
     message: str = ""
     # Tư thế chi tiết của mô hình 6 tư thế (GOOD, FORWARD_HEAD, HEAD_TILT,
-    # SHOULDER_LEAN, LEAN_SIDE, LEAN_BACK); None nếu bộ phân loại chỉ có GOOD/BAD
+    # SHOULDER_LEAN, LEAN_SIDE, LEAN_BACK, SLOUCH); None nếu bộ phân loại chỉ có GOOD/BAD
     posture_type: str | None = None
 
     def __post_init__(self):

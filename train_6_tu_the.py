@@ -17,6 +17,7 @@ Mô hình ghi ra models/posture6.joblib (dict: pipeline, labels, feature_names).
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -26,7 +27,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import confusion_matrix, f1_score
+from sklearn.metrics import confusion_matrix, f1_score, precision_recall_fscore_support
 from sklearn.model_selection import LeaveOneGroupOut, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -85,11 +86,63 @@ def report(title, y, pred, labels):
     print(cm[cm.sum(axis=1) > 0].to_string())
 
 
+def metrics(y, pred, labels):
+    """Precision / Recall / F1 từng tư thế, macro, và GOOD/BAD như PostureResult.label."""
+    present = [l for l in labels if l in set(y)]
+    p, r, f, s = precision_recall_fscore_support(y, pred, labels=present, zero_division=0)
+    yb = np.where(y == "GOOD", "GOOD", "BAD")
+    pb = np.where(pred == "GOOD", "GOOD", "BAD")
+    bp, br, bf, bs = precision_recall_fscore_support(yb, pb, labels=["GOOD", "BAD"], zero_division=0)
+    return {
+        "accuracy": round(float(np.mean(y == pred)), 4),
+        "f1_macro": round(float(f1_score(y, pred, average="macro", labels=present)), 4),
+        "per_class": {l: {"precision": round(float(p[i]), 4), "recall": round(float(r[i]), 4),
+                          "f1": round(float(f[i]), 4), "support": int(s[i])}
+                      for i, l in enumerate(present)},
+        "good_bad": {l: {"precision": round(float(bp[i]), 4), "recall": round(float(br[i]), 4),
+                         "f1": round(float(bf[i]), 4), "support": int(bs[i])}
+                     for i, l in enumerate(["GOOD", "BAD"])},
+        "good_bad_f1_macro": round(float(np.mean(bf)), 4),
+        "labels": labels,
+        "confusion_matrix": confusion_matrix(y, pred, labels=labels).tolist(),
+    }
+
+
+def write_report(path_stem, info):
+    """Ghi reports/<stem>.json và .txt."""
+    path_stem.parent.mkdir(parents=True, exist_ok=True)
+    path_stem.with_suffix(".json").write_text(
+        json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
+    m = info["metrics"]
+    lines = [
+        f"Mô hình tư thế: {info['model']} ({info['trained_at']})",
+        f"Dữ liệu: {info['n_samples']} mẫu, người: {', '.join(info['persons'])}",
+        f"Kiểm định chéo: {info['cv']}",
+        "F1 macro các mô hình: " + ", ".join(f"{k} {v:.3f}" for k, v in info["cv_f1_macro"].items()),
+        "",
+        f"Accuracy {m['accuracy']:.3f}  F1 macro {m['f1_macro']:.3f}",
+        f"{'Tư thế':<15}{'Precision':>10}{'Recall':>10}{'F1':>10}{'Số mẫu':>10}",
+    ]
+    for name, v in m["per_class"].items():
+        lines.append(f"{name:<15}{v['precision']:>10.3f}{v['recall']:>10.3f}{v['f1']:>10.3f}{v['support']:>10}")
+    lines += ["", f"Gộp GOOD/BAD (nhãn app nhận): F1 macro {m['good_bad_f1_macro']:.3f}"]
+    for name, v in m["good_bad"].items():
+        lines.append(f"{name:<15}{v['precision']:>10.3f}{v['recall']:>10.3f}{v['f1']:>10.3f}{v['support']:>10}")
+    cm = pd.DataFrame(m["confusion_matrix"], index=m["labels"], columns=[l[:9] for l in m["labels"]])
+    lines += ["", "Ma trận nhầm lẫn (hàng: thật, cột: dự đoán):", cm.to_string()]
+    if info.get("missing"):
+        lines += ["", f"Chưa có dữ liệu: {', '.join(info['missing'])}"]
+    path_stem.with_suffix(".txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"[✓] Đã ghi báo cáo {path_stem}.txt / .json")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data", type=Path, default=Path("data/posture_landmarks_6"))
     ap.add_argument("--out", type=Path, default=Path("models/posture6.joblib"))
     ap.add_argument("--model", choices=list(candidates()), help="cố định mô hình (mặc định tự chọn)")
+    ap.add_argument("--report", type=Path, default=Path("reports/posture6_cv"),
+                    help="nơi ghi báo cáo Precision/Recall/F1 (.txt và .json)")
     args = ap.parse_args()
 
     files = sorted(args.data.glob("*.csv"))
@@ -128,14 +181,18 @@ def main():
     model = candidates()[best].fit(X, y)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({
-        "pipeline": model, "labels": labels, "feature_names": list(FEATURE_NAMES),
+    info = {
         "model": best, "cv": how, "cv_f1_macro": {k: round(v, 4) for k, v in scores.items()},
         "n_samples": int(len(y)), "persons": sorted(sub["person"].unique().tolist()),
         "trained_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    joblib.dump({
+        "pipeline": model, "labels": labels, "feature_names": list(FEATURE_NAMES), **info,
         "note": "rel_shoulder_width cần mốc độ rộng vai lúc GOOD của người dùng (hiệu chỉnh).",
     }, args.out)
     print(f"\n[✓] Đã lưu {best} vào {args.out}")
+    write_report(args.report, {**info, "model_path": str(args.out), "missing": missing,
+                               "metrics": metrics(y, preds[best], labels)})
 
 
 if __name__ == "__main__":

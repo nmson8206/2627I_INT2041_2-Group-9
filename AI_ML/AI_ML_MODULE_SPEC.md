@@ -5,8 +5,10 @@
 AI/ML nhận `FramePacket` từ Computer Vision, tạo feature, dự đoán tư thế và trả `PostureResult` cho backend/UI.
 
 ```text
-Offline: dataset_loader → feature_builder → baseline_model → evaluator
-Runtime: FramePacket → feature_builder → model_service → posture_classifier → PostureResult
+Offline (baseline SPD-YOLO): dataset_loader → feature_builder → baseline_model → evaluator
+Offline (mô hình tư thế):    webcam_collector → posture_features → train_6_tu_the.py → models/posture6.joblib + reports/posture6_cv.*
+Runtime (app, main.py):     FramePacket → posture6_service (posture_features → model → làm mượt 2 giây) → PostureResult
+Runtime dự phòng:           FramePacket → model_service (luật V0 hoặc models/geometric_posture.joblib) → PostureResult
 ```
 
 Các file dùng chung `FramePacket`, `PostureLabel` và `PostureResult` trong `backend/contracts.py`.
@@ -127,6 +129,52 @@ evaluate(model, test_data) → EvaluationReport
 
 Chạy riêng khi đánh giá, không gọi trong vòng lặp theo dõi thời gian thực. Kết quả lưu vào `reports/`.
 
+## Mô hình nhiều tư thế (bản app đang dùng)
+
+### `AI_ML/webcam_collector.py`
+
+Thu dữ liệu bằng webcam laptop: GOOD và 6 tư thế xấu `FORWARD_HEAD`, `HEAD_TILT`, `SHOULDER_LEAN`,
+`LEAN_SIDE`, `LEAN_BACK`, `SLOUCH`. Chỉ lưu toạ độ 33 điểm MediaPipe, không lưu ảnh.
+File ra `data/posture_landmarks_6/<mã người>_<ánh sáng>_<thời gian>.csv`, nộp lên nhánh `data`
+bằng `--nop`. Cách thu xem `HUONG_DAN_THU_DU_LIEU.md`.
+
+### `AI_ML/posture_features.py`
+
+Feature dùng chung lúc train và lúc chạy app, thứ tự cố định `FEATURE_NAMES` (8 feature):
+
+| # | Tên | Ý nghĩa |
+|---|---|---|
+| 1 | `shoulder_tilt_deg` | góc lệch đường nối hai vai so với phương ngang |
+| 2 | `eye_tilt_deg` | góc lệch đường nối hai mắt |
+| 3 | `neck_lateral_deg` | góc lệch của đoạn giữa vai → giữa mắt so với phương thẳng đứng |
+| 4 | `eye_height` | độ cao mắt trên vai / độ rộng vai |
+| 5 | `face_scale` | khoảng cách hai mắt / độ rộng vai |
+| 6 | `rel_shoulder_width` | độ rộng vai / độ rộng vai lúc GOOD |
+| 7 | `rel_shoulder_drop` | vai tụt xuống so với lúc GOOD / độ rộng vai lúc GOOD |
+| 8 | `ear_shoulder_height` | độ cao tai trên vai / độ rộng vai |
+
+Feature 6–8 cần mốc lúc ngồi GOOD của chính người dùng (`make_baseline`). Thiếu mắt hoặc vai
+(visibility < 0.5) thì không có feature. Thiếu tai thì feature 8 lấy theo mốc.
+
+### `train_6_tu_the.py`
+
+Train từ `data/posture_landmarks_6/*.csv`, chọn mô hình theo F1 macro kiểm định chéo
+(để riêng từng người khi có ≥ 2 người), lưu `models/posture6.joblib` và báo cáo
+Precision/Recall/F1 từng tư thế, GOOD/BAD và ma trận nhầm lẫn vào `reports/posture6_cv.txt` / `.json`.
+
+### `AI_ML/posture6_service.py`
+
+`Posture6Classifier().analyze(packet) → PostureResult`, `close()`, `recalibrate()`.
+
+- Vài giây đầu mỗi phiên là bước hiệu chỉnh: lấy mốc từ các khung mà luật V0 cho là GOOD,
+  trong lúc đó trả kết quả của luật V0 kèm lời nhắc ngồi thẳng.
+- Sau đó: 8 feature → model → trung bình xác suất trong 2 giây. Xác suất cao nhất dưới 0.6 thì `UNKNOWN`.
+- `label` vẫn chỉ là `GOOD` / `BAD` / `UNKNOWN`. Tư thế chi tiết nằm ở `posture_type`, lời nhắc ở `message`.
+- Không tải được model thì dùng luật V0 cho cả phiên, app không crash.
+
+`models/*.joblib` không đưa lên git: ai chạy app phải tự train bằng `python train_6_tu_the.py`
+hoặc nhận file model từ người phụ trách AI.
+
 ## Hợp đồng AI phải giữ nguyên
 
 CV gửi sang AI:
@@ -141,7 +189,7 @@ AI trả về backend/UI:
 PostureResult
 ```
 
-Backend không gọi trực tiếp `baseline_model.py`, `feature_builder.py` hoặc `posture_classifier.py`; chỉ gọi `model_service.py`.
+Backend không gọi trực tiếp `baseline_model.py`, `feature_builder.py`, `posture_features.py` hoặc `posture_classifier.py`; chỉ gọi một bộ phân loại có `analyze(packet)` và `close()`: `posture6_service.Posture6Classifier` (app dùng) hoặc `model_service` (dự phòng).
 
 ## Tiêu chí hoàn thành
 
@@ -150,5 +198,5 @@ Backend không gọi trực tiếp `baseline_model.py`, `feature_builder.py` ho�
 - Có model baseline trong `models/`.
 - `model_service.analyze(packet)` luôn trả đúng `PostureResult`.
 - Dữ liệu thiếu hoặc confidence thấp không làm app crash.
-- Có báo cáo Precision, Recall, F1-score.
+- Có báo cáo Precision, Recall, F1-score (`reports/baseline_hog_svm_eval.*`, `reports/geometric_posture_cv.*`, `reports/posture6_cv.*`).
 - Training/evaluation tách khỏi runtime desktop.
