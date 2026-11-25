@@ -2,57 +2,57 @@
   "postures": [
     "GOOD"
   ],
-  "n_samples": 1679,
-  "n_sessions": 14,
-  "persons": 3,
+  "n_samples": 2053,
+  "n_sessions": 17,
+  "persons": 4,
   "landmarks": {
     "nose": {
-      "pairs": 1665,
-      "jitter_px": 1.623,
-      "jitter_rel": 0.00346,
-      "p95_rel": 0.05115,
+      "pairs": 2036,
+      "jitter_px": 1.603,
+      "jitter_rel": 0.00333,
+      "p95_rel": 0.04571,
       "low_visibility": 0.0
     },
     "left_eye": {
-      "pairs": 1665,
-      "jitter_px": 1.181,
-      "jitter_rel": 0.00252,
-      "p95_rel": 0.0449,
+      "pairs": 2036,
+      "jitter_px": 1.125,
+      "jitter_rel": 0.00238,
+      "p95_rel": 0.03925,
       "low_visibility": 0.0
     },
     "right_eye": {
-      "pairs": 1665,
-      "jitter_px": 1.274,
-      "jitter_rel": 0.00269,
-      "p95_rel": 0.05157,
+      "pairs": 2036,
+      "jitter_px": 1.206,
+      "jitter_rel": 0.00251,
+      "p95_rel": 0.044,
       "low_visibility": 0.0
     },
     "left_ear": {
-      "pairs": 1665,
-      "jitter_px": 0.849,
-      "jitter_rel": 0.00181,
-      "p95_rel": 0.0319,
+      "pairs": 2036,
+      "jitter_px": 0.785,
+      "jitter_rel": 0.00164,
+      "p95_rel": 0.02847,
       "low_visibility": 0.0
     },
     "right_ear": {
-      "pairs": 1665,
-      "jitter_px": 0.737,
-      "jitter_rel": 0.00159,
-      "p95_rel": 0.03082,
+      "pairs": 2036,
+      "jitter_px": 0.658,
+      "jitter_rel": 0.00139,
+      "p95_rel": 0.02835,
       "low_visibility": 0.0
     },
     "left_shoulder": {
-      "pairs": 1665,
-      "jitter_px": 1.226,
-      "jitter_rel": 0.00262,
-      "p95_rel": 0.02344,
+      "pairs": 2036,
+      "jitter_px": 1.15,
+      "jitter_rel": 0.00242,
+      "p95_rel": 0.02211,
       "low_visibility": 0.0
     },
     "right_shoulder": {
-      "pairs": 1665,
-      "jitter_px": 1.352,
-      "jitter_rel": 0.00292,
-      "p95_rel": 0.02163,
+      "pairs": 2036,
+      "jitter_px": 1.227,
+      "jitter_rel": 0.00264,
+      "p95_rel": 0.02084,
       "low_visibility": 0.0
     }
   },
@@ -103,90 +103,90 @@
     },
     "den_tran": {
       "nose": {
-        "pairs": 1192,
-        "jitter_px": 1.545,
-        "jitter_rel": 0.00338,
-        "p95_rel": 0.0726
+        "pairs": 1457,
+        "jitter_px": 1.444,
+        "jitter_rel": 0.00308,
+        "p95_rel": 0.05714
       },
       "left_eye": {
-        "pairs": 1192,
-        "jitter_px": 1.122,
-        "jitter_rel": 0.00245,
-        "p95_rel": 0.05952
+        "pairs": 1457,
+        "jitter_px": 0.961,
+        "jitter_rel": 0.00204,
+        "p95_rel": 0.04955
       },
       "right_eye": {
-        "pairs": 1192,
-        "jitter_px": 1.218,
-        "jitter_rel": 0.00265,
-        "p95_rel": 0.06666
+        "pairs": 1457,
+        "jitter_px": 1.062,
+        "jitter_rel": 0.00226,
+        "p95_rel": 0.05544
       },
       "left_ear": {
-        "pairs": 1192,
-        "jitter_px": 0.786,
-        "jitter_rel": 0.00173,
-        "p95_rel": 0.04058
+        "pairs": 1457,
+        "jitter_px": 0.657,
+        "jitter_rel": 0.00139,
+        "p95_rel": 0.03443
       },
       "right_ear": {
-        "pairs": 1192,
-        "jitter_px": 0.733,
-        "jitter_rel": 0.00161,
-        "p95_rel": 0.04138
+        "pairs": 1457,
+        "jitter_px": 0.583,
+        "jitter_rel": 0.00122,
+        "p95_rel": 0.03405
       },
       "left_shoulder": {
-        "pairs": 1192,
-        "jitter_px": 1.25,
-        "jitter_rel": 0.00278,
-        "p95_rel": 0.0271
+        "pairs": 1457,
+        "jitter_px": 1.071,
+        "jitter_rel": 0.00229,
+        "p95_rel": 0.0245
       },
       "right_shoulder": {
-        "pairs": 1192,
-        "jitter_px": 1.418,
-        "jitter_rel": 0.0031,
-        "p95_rel": 0.025
+        "pairs": 1457,
+        "jitter_px": 1.173,
+        "jitter_rel": 0.00254,
+        "p95_rel": 0.02226
       }
     },
     "toi": {
       "nose": {
-        "pairs": 244,
-        "jitter_px": 1.519,
-        "jitter_rel": 0.00327,
-        "p95_rel": 0.02912
+        "pairs": 350,
+        "jitter_px": 2.095,
+        "jitter_rel": 0.00446,
+        "p95_rel": 0.03935
       },
       "left_eye": {
-        "pairs": 244,
-        "jitter_px": 1.126,
-        "jitter_rel": 0.00239,
-        "p95_rel": 0.0223
+        "pairs": 350,
+        "jitter_px": 1.47,
+        "jitter_rel": 0.00311,
+        "p95_rel": 0.0299
       },
       "right_eye": {
-        "pairs": 244,
-        "jitter_px": 1.165,
-        "jitter_rel": 0.00248,
-        "p95_rel": 0.02207
+        "pairs": 350,
+        "jitter_px": 1.661,
+        "jitter_rel": 0.00352,
+        "p95_rel": 0.03388
       },
       "left_ear": {
-        "pairs": 244,
-        "jitter_px": 0.797,
-        "jitter_rel": 0.00171,
-        "p95_rel": 0.0129
+        "pairs": 350,
+        "jitter_px": 1.109,
+        "jitter_rel": 0.00233,
+        "p95_rel": 0.0224
       },
       "right_ear": {
-        "pairs": 244,
-        "jitter_px": 0.67,
-        "jitter_rel": 0.00139,
-        "p95_rel": 0.01349
+        "pairs": 350,
+        "jitter_px": 0.869,
+        "jitter_rel": 0.00179,
+        "p95_rel": 0.01898
       },
       "left_shoulder": {
-        "pairs": 244,
-        "jitter_px": 1.193,
-        "jitter_rel": 0.00256,
-        "p95_rel": 0.0117
+        "pairs": 350,
+        "jitter_px": 1.502,
+        "jitter_rel": 0.00315,
+        "p95_rel": 0.02126
       },
       "right_shoulder": {
-        "pairs": 244,
-        "jitter_px": 1.949,
-        "jitter_rel": 0.00414,
-        "p95_rel": 0.01507
+        "pairs": 350,
+        "jitter_px": 2.141,
+        "jitter_rel": 0.00453,
+        "p95_rel": 0.02131
       }
     }
   }
