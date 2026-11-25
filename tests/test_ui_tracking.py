@@ -6,11 +6,11 @@ import unittest
 from unittest.mock import patch
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
-from PySide6.QtGui import QImage
+from PySide6.QtGui import QImage, QPainter
 from PySide6.QtTest import QSignalSpy, QTest
 from PySide6.QtWidgets import QApplication
 
-from backend.contracts import PostureLabel, PostureResult
+from backend.contracts import PostureLabel, PostureResult, SessionStatistics
 from ui.main_window import MainWindow
 
 
@@ -91,6 +91,8 @@ class TrackingUITest(unittest.TestCase):
 
     def test_frame_is_owned_and_scales_without_distortion(self):
         self.start()
+        with QPainter(self.frame) as painter:
+            painter.fillRect(0, 0, self.frame.width() // 2, self.frame.height(), Qt.GlobalColor.green)
         self.window.set_video_frame(self.frame)
         self.frame.fill(Qt.GlobalColor.blue)
         self.window.resize(1500, 900)
@@ -98,9 +100,34 @@ class TrackingUITest(unittest.TestCase):
         pixmap = self.window.frame_view.pixmap()
         self.assertFalse(pixmap.isNull())
         self.assertEqual(pixmap.toImage().pixelColor(0, 0), Qt.GlobalColor.red)
+        self.assertEqual(pixmap.toImage().pixelColor(pixmap.width() - 1, 0), Qt.GlobalColor.green)
         self.assertAlmostEqual(pixmap.width() / pixmap.height(), 16 / 9, delta=.02)
         self.assertLessEqual(pixmap.width(), self.window.frame_view.width())
         self.assertLessEqual(pixmap.height(), self.window.frame_view.height())
+
+    def test_resuming_clears_frozen_preview_until_a_new_frame_arrives(self):
+        self.start()
+        self.window.show_frame(self.frame)
+        self.window.action_button.click()
+        self.window.set_monitoring(True, True)
+        self.assertFalse(self.window.frame_view.pixmap().isNull())
+
+        self.window.action_button.click()
+        self.assertTrue(self.window.frame_view.pixmap().isNull())
+        self.window.set_monitoring(True)
+        self.assertTrue(self.window.frame_view.pixmap().isNull())
+        self.window.show_frame(self.frame)
+        self.assertFalse(self.window.frame_view.pixmap().isNull())
+
+    def test_unassessed_session_keeps_duration_and_clears_when_starting_again(self):
+        summary = self.window.status_card.session_summary
+        self.window.show_statistics(SessionStatistics(total_seconds=20, unknown_seconds=20))
+        self.assertIn('00:00:20', summary.text())
+        self.assertIn('Tỷ lệ phù hợp  —', summary.text())
+        self.window.show_statistics(SessionStatistics(total_seconds=20, bad_seconds=20))
+        self.assertIn('Tỷ lệ phù hợp  0.0%', summary.text())
+        self.window.action_button.click()
+        self.assertNotIn('00:00:20', summary.text())
 
     def test_video_bounds_follow_source_ratio_and_stay_centered_on_resize(self):
         self.start()

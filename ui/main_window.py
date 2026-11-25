@@ -10,26 +10,26 @@ File này đóng vai trò điều phối (Orchestrator):
 - Nạp bảng mã kiểu dáng giao diện từ file style.qss.
 """
 
+import sqlite3
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, QTimer, Qt, Signal, Slot
+from PySide6.QtCore import QSettings, Qt, QTimer, Signal, Slot
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import (
     QApplication,
+    QDialog,
     QHBoxLayout,
     QMainWindow,
-    QDialog,
     QSizePolicy,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
-import sqlite3
-
-from .analytics_page import AnalyticsPage, duration
 
 from backend.app_controller import AppController
-from backend.contracts import PostureResult
+from backend.contracts import PostureResult, SessionStatistics
+
+from .analytics_page import AnalyticsPage, duration, format_percentage, good_percentage
 from .appearance import build_stylesheet
 from .confirmation_dialog import ConfirmationDialog
 from .footer import FooterWidget
@@ -201,8 +201,6 @@ class MainWindow(QMainWindow):
         self.camera_selector = self.video_card.camera_selector
         self.preview = self.video_card.preview
         self.frame_view = self.video_card.frame_view
-        self.live_badge = self.video_card.live_badge
-
         self.connection_badge = self.header.connection_badge
         self.eyebrow = self.header.eyebrow
         self.page_title = self.header.page_title
@@ -230,7 +228,7 @@ class MainWindow(QMainWindow):
             self._load_history()
             self.header.page_title.setText("Lịch sử & Thống kê")
             self.header.page_subtitle.setText(
-                "Theo dõi lịch sử và các chỉ số thống kê phiên làm việc."
+                "Tỷ lệ phù hợp tính trên tổng thời gian theo dõi, kể cả thời gian chưa đủ dữ liệu."
             )
             self.header.connection_badge.hide()
         elif index == 2:
@@ -247,6 +245,7 @@ class MainWindow(QMainWindow):
         self._last_error = None
         self._last_result_frame_id = -1
         self.status_card.clear_warning()
+        self.show_statistics(SessionStatistics())
         self.header.set_connection_status("Đang kết nối camera", "idle")
         self.status_card.set_posture_status(
             "idle", "Đang kết nối", "Đang chờ hệ thống bắt đầu theo dõi."
@@ -451,18 +450,22 @@ class MainWindow(QMainWindow):
 
     def _load_history(self):
         try:
-            self.page_analytics.set_sessions(self.controller.get_session_history())
-            if self.history_notice:
-                self.page_analytics.message.setText(self.history_notice)
+            self.page_analytics.set_sessions(
+                self.controller.get_session_history(), notice=self.history_notice
+            )
         except (OSError, ValueError, sqlite3.Error):
             self.page_analytics.show_error("Không đọc được lịch sử phiên. Hãy kiểm tra quyền truy cập thư mục data.")
 
-    def show_statistics(self, statistics):
+    def show_statistics(self, statistics: SessionStatistics) -> None:
+        percentage = format_percentage(good_percentage(
+            statistics.good_seconds, statistics.bad_seconds, statistics.total_seconds
+        ))
         self.status_card.session_summary.setText(
-            f"Đã theo dõi  {duration(statistics.total_seconds)}\n"
-            f"Tư thế phù hợp  {statistics.good_percentage:.1f}%\n"
+            f"Thời gian theo dõi  {duration(statistics.total_seconds)}\n"
+            f"Tỷ lệ phù hợp  {percentage}\n"
             f"Lần nhắc  {statistics.warning_count}"
-            if statistics.total_seconds else "Chưa có dữ liệu thống kê phiên."
+            if statistics.total_seconds or statistics.warning_count
+            else "Chưa có dữ liệu thống kê phiên."
         )
 
 
