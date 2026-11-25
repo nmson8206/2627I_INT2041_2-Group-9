@@ -68,7 +68,7 @@ Bấm phím của một tư thế thì có **3 giây chuẩn bị** (chữ vàng
 | 6 | **LEAN_BACK** | Ngả lưng ra sau ghế, xa màn hình hơn. Mặt nhỏ lại và cao hơn trong khung hình. | Vai vẫn phải nằm trong khung hình. |
 | 7 | **SLOUCH** | Gù / khom lưng: vai đổ về trước, lưng cong, cả người tụt xuống ghế. Vai và đầu thấp xuống trong khung hình. | **Không** đưa riêng đầu ra trước (đó là FORWARD_HEAD); cả thân phải hạ xuống. |
 
-> App gộp SHOULDER_LEAN (phím 4) và LEAN_SIDE (phím 5) thành một tư thế **"Lệch người"**, nhưng lúc thu vẫn quay riêng hai phím như bảng trên để dữ liệu đa dạng.
+> App gộp SHOULDER_LEAN (phím 4) và LEAN_SIDE (phím 5) thành **"Lệch người"**, và gộp FORWARD_HEAD (phím 2) với SLOUCH (phím 7) thành **"Cúi / gù người về trước"**. Lúc thu vẫn quay riêng từng phím như bảng trên để dữ liệu đa dạng.
 
 **Trong 30 giây ghi**, hãy cử động nhẹ cho tự nhiên (gõ phím, nhìn quanh màn hình) nhưng **không ra khỏi tư thế**. Lượt sau thay đổi mức độ, có lượt nhẹ, có lượt rõ.
 

@@ -6,7 +6,8 @@ Chạy ở thư mục gốc repo (chỗ có thư mục AI_ML/):
 Feature: AI_ML/posture_features.FEATURE_NAMES (11 feature): 5 feature hình học
 của app + độ rộng vai, độ tụt vai, độ dịch ngang của vai so với mốc lúc ngồi GOOD
 + khoảng cách tai - vai, mũi lệch khỏi giữa vai, khoảng cách miệng - vai.
-SHOULDER_LEAN được gộp vào LEAN_SIDE ("lệch người", xem MERGED_POSTURES).
+SHOULDER_LEAN được gộp vào LEAN_SIDE ("lệch người"), SLOUCH gộp vào FORWARD_HEAD
+("cúi / gù người về trước"), xem MERGED_POSTURES.
 Vì cần mốc GOOD, lúc chạy app có bước hiệu chỉnh:
 người dùng ngồi thẳng vài giây. Tư thế nào chưa có dữ liệu thì mô hình bỏ qua.
 
@@ -47,8 +48,10 @@ if hasattr(sys.stdout, "reconfigure"):
 
 LM_COLS = [f"lm{i}_{c}" for i in range(33) for c in "xyzv"]
 # Tư thế gộp khi train: lệch vai và dịch người sang bên mỗi người làm một kiểu, hay lẫn
-# với nhau, nên gộp thành một tư thế "lệch người" (LEAN_SIDE). Dữ liệu vẫn thu riêng hai phím.
-MERGED_POSTURES = {"SHOULDER_LEAN": "LEAN_SIDE"}
+# với nhau, nên gộp thành một tư thế "lệch người" (LEAN_SIDE). Gù lưng nhìn từ webcam trước mặt
+# (chỉ thấy từ vai trở lên) gần như trùng đầu đưa ra trước, nên gộp SLOUCH vào FORWARD_HEAD
+# ("cúi / gù người về trước"). Dữ liệu vẫn thu riêng từng phím.
+MERGED_POSTURES = {"SHOULDER_LEAN": "LEAN_SIDE", "SLOUCH": "FORWARD_HEAD"}
 TRAIN_POSTURES = [p for p in POSTURES if p not in MERGED_POSTURES]
 def build_features(df: pd.DataFrame, label_col: str, person_col: str, session_col: str | None = None):
     """Trả về X (n, len(FEATURE_NAMES)), y, các dòng hợp lệ.

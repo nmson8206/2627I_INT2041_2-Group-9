@@ -162,8 +162,10 @@ Mũi và miệng không có trong `PoseLandmarks` nên lấy từ `FramePacket.r
 
 ### `train_6_tu_the.py`
 
-Train từ `data/posture_landmarks_6/*.csv`, gộp `SHOULDER_LEAN` vào `LEAN_SIDE` ("lệch người",
-`MERGED_POSTURES`) vì mỗi người làm hai tư thế này một kiểu, chọn mô hình theo F1 macro kiểm định chéo
+Train từ `data/posture_landmarks_6/*.csv`. Trước khi train gộp nhãn (`MERGED_POSTURES`):
+`SHOULDER_LEAN` vào `LEAN_SIDE` ("lệch người", vì mỗi người làm hai tư thế này một kiểu) và
+`SLOUCH` vào `FORWARD_HEAD` ("cúi / gù người về trước", vì webcam trước mặt chỉ thấy từ vai trở lên
+nên gù lưng gần như trùng đầu đưa ra trước). Chọn mô hình theo F1 macro kiểm định chéo
 (để riêng từng người khi có ≥ 2 người), lưu `models/posture6.joblib` và báo cáo
 Precision/Recall/F1 từng tư thế, GOOD/BAD và ma trận nhầm lẫn vào `reports/posture6_cv.txt` / `.json`.
 

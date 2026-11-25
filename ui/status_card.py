@@ -15,7 +15,7 @@ from backend.contracts import PostureLabel, PostureResult
 
 # Tiêu đề khi mô hình tư thế báo tư thế xấu cụ thể
 POSTURE_TITLES = {
-    "FORWARD_HEAD": "Đầu đưa ra trước",
+    "FORWARD_HEAD": "Cúi / gù người về trước",  # gồm cả gù lưng (SLOUCH được gộp vào)
     "HEAD_TILT": "Đầu nghiêng",
     "SHOULDER_LEAN": "Vai lệch",
     "LEAN_SIDE": "Lệch người",  # gồm cả lệch vai (SHOULDER_LEAN được gộp vào)

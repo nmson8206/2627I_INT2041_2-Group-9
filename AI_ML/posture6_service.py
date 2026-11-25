@@ -54,7 +54,8 @@ POSTURE_TYPES = ("GOOD", "FORWARD_HEAD", "HEAD_TILT", "SHOULDER_LEAN", "LEAN_SID
 
 # Lời nhắc cho từng tư thế xấu, UI và cảnh báo dùng chung
 POSTURE_MESSAGES = {
-    "FORWARD_HEAD": "Đầu đang đưa về phía màn hình. Hãy kéo cằm và đầu về sau, thẳng trên vai.",
+    # Mô hình hiện gộp SLOUCH vào FORWARD_HEAD ("cúi / gù người về trước")
+    "FORWARD_HEAD": "Đầu và người đang cúi về phía màn hình. Hãy ngồi thẳng lưng, kéo cằm và đầu về sau, thẳng trên vai.",
     "HEAD_TILT": "Đầu đang nghiêng sang một bên. Hãy giữ đầu thẳng, hai mắt ngang nhau.",
     "SHOULDER_LEAN": "Hai vai đang lệch nhau. Hãy ngồi cân hai bên, thả lỏng vai.",
     # Mô hình hiện gộp SHOULDER_LEAN vào LEAN_SIDE ("lệch người")
