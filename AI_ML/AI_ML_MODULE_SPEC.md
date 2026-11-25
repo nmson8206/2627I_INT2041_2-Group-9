@@ -140,7 +140,7 @@ bằng `--nop`. Cách thu xem `HUONG_DAN_THU_DU_LIEU.md`.
 
 ### `AI_ML/posture_features.py`
 
-Feature dùng chung lúc train và lúc chạy app, thứ tự cố định `FEATURE_NAMES` (8 feature):
+Feature dùng chung lúc train và lúc chạy app, thứ tự cố định `FEATURE_NAMES` (11 feature):
 
 | # | Tên | Ý nghĩa |
 |---|---|---|
@@ -152,13 +152,18 @@ Feature dùng chung lúc train và lúc chạy app, thứ tự cố định `FEA
 | 6 | `rel_shoulder_width` | độ rộng vai / độ rộng vai lúc GOOD |
 | 7 | `rel_shoulder_drop` | vai tụt xuống so với lúc GOOD / độ rộng vai lúc GOOD |
 | 8 | `ear_shoulder_height` | độ cao tai trên vai / độ rộng vai |
+| 9 | `rel_shoulder_shift` | độ dịch ngang của giữa vai so với lúc GOOD / độ rộng vai lúc GOOD |
+| 10 | `head_offset` | độ lệch ngang của mũi khỏi giữa vai / độ rộng vai |
+| 11 | `mouth_shoulder_height` | độ cao giữa miệng trên vai / độ rộng vai |
 
-Feature 6–8 cần mốc lúc ngồi GOOD của chính người dùng (`make_baseline`). Thiếu mắt hoặc vai
-(visibility < 0.5) thì không có feature. Thiếu tai thì feature 8 lấy theo mốc.
+Feature 6–9 cần mốc lúc ngồi GOOD của chính người dùng (`make_baseline`). Thiếu mắt hoặc vai
+(visibility < 0.5) thì không có feature. Thiếu tai, mũi hoặc miệng thì feature 8, 10, 11 lấy theo mốc.
+Mũi và miệng không có trong `PoseLandmarks` nên lấy từ `FramePacket.raw_landmarks` (33 điểm).
 
 ### `train_6_tu_the.py`
 
-Train từ `data/posture_landmarks_6/*.csv`, chọn mô hình theo F1 macro kiểm định chéo
+Train từ `data/posture_landmarks_6/*.csv`, gộp `SHOULDER_LEAN` vào `LEAN_SIDE` ("lệch người",
+`MERGED_POSTURES`) vì mỗi người làm hai tư thế này một kiểu, chọn mô hình theo F1 macro kiểm định chéo
 (để riêng từng người khi có ≥ 2 người), lưu `models/posture6.joblib` và báo cáo
 Precision/Recall/F1 từng tư thế, GOOD/BAD và ma trận nhầm lẫn vào `reports/posture6_cv.txt` / `.json`.
 
@@ -168,7 +173,7 @@ Precision/Recall/F1 từng tư thế, GOOD/BAD và ma trận nhầm lẫn vào `
 
 - Vài giây đầu mỗi phiên là bước hiệu chỉnh: lấy mốc từ các khung mà luật V0 cho là GOOD,
   trong lúc đó trả kết quả của luật V0 kèm lời nhắc ngồi thẳng.
-- Sau đó: 8 feature → model → trung bình xác suất trong 2 giây. GOOD nếu P(GOOD) cao hơn tổng xác suất các tư thế xấu, ngược lại BAD với tư thế chi tiết là tư thế xấu có xác suất cao nhất. Bên thắng dưới 0.6 thì `UNKNOWN`.
+- Sau đó: 11 feature → model → trung bình xác suất trong 2 giây. GOOD nếu P(GOOD) cao hơn tổng xác suất các tư thế xấu, ngược lại BAD với tư thế chi tiết là tư thế xấu có xác suất cao nhất. Bên thắng dưới 0.6 thì `UNKNOWN`.
 - `label` vẫn chỉ là `GOOD` / `BAD` / `UNKNOWN`. Tư thế chi tiết nằm ở `posture_type`, lời nhắc ở `message`.
 - Không tải được model thì dùng luật V0 cho cả phiên, app không crash.
 

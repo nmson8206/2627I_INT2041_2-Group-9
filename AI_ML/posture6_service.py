@@ -9,7 +9,7 @@ Luồng:
 1. Hiệu chỉnh: vài giây đầu mỗi phiên, lấy độ rộng vai, vị trí vai và khoảng cách
    tai - vai ở các khung mà bộ dự phòng cho là GOOD, làm mốc cho người đang ngồi
    (AI_ML/posture_features.make_baseline). Trong lúc hiệu chỉnh, kết quả lấy từ bộ dự phòng.
-2. Sau hiệu chỉnh: 8 feature (posture_features.FEATURE_NAMES) -> model
+2. Sau hiệu chỉnh: 11 feature (posture_features.FEATURE_NAMES) -> model
    (models/posture6.joblib, train bằng train_6_tu_the.py) -> trung bình xác suất
    trong 2 giây -> GOOD nếu P(GOOD) cao hơn, BAD nếu tổng xác suất các tư thế xấu cao hơn
    (tư thế chi tiết là tư thế xấu có xác suất cao nhất). Bên thắng dưới MIN_CONFIDENCE thì UNKNOWN.
@@ -35,6 +35,9 @@ from AI_ML.feature_builder import (
 from AI_ML.posture_features import (
     FEATURE_NAMES,
     LEFT_EAR,
+    MOUTH_LEFT,
+    MOUTH_RIGHT,
+    NOSE,
     RIGHT_EAR,
     feature_vector,
     make_baseline,
@@ -54,7 +57,8 @@ POSTURE_MESSAGES = {
     "FORWARD_HEAD": "Đầu đang đưa về phía màn hình. Hãy kéo cằm và đầu về sau, thẳng trên vai.",
     "HEAD_TILT": "Đầu đang nghiêng sang một bên. Hãy giữ đầu thẳng, hai mắt ngang nhau.",
     "SHOULDER_LEAN": "Hai vai đang lệch nhau. Hãy ngồi cân hai bên, thả lỏng vai.",
-    "LEAN_SIDE": "Người đang lệch sang một bên. Hãy ngồi vào giữa ghế, đối diện màn hình.",
+    # Mô hình hiện gộp SHOULDER_LEAN vào LEAN_SIDE ("lệch người")
+    "LEAN_SIDE": "Người đang lệch sang một bên. Hãy ngồi vào giữa ghế, cân hai vai, đối diện màn hình.",
     "LEAN_BACK": "Người đang ngả ra sau, xa màn hình. Hãy ngồi thẳng lưng, tựa nhẹ ghế.",
     "SLOUCH": "Lưng đang gù, vai đổ về trước. Hãy ngồi thẳng lưng, mở vai, kéo người lên sát lưng ghế.",
 }
@@ -70,6 +74,22 @@ _POINTS = {"left_eye": LEFT_EYE, "right_eye": RIGHT_EYE,
 _OPTIONAL_POINTS = {"left_ear": LEFT_EAR, "right_ear": RIGHT_EAR}  # thiếu thì vẫn chạy
 _NECK = GEOMETRIC_FEATURE_NAMES.index("neck_lateral_deg")
 _GOOD = POSTURE_TYPES.index("GOOD")
+
+
+_RAW_ONLY_POINTS = (NOSE, MOUTH_LEFT, MOUTH_RIGHT)  # chỉ có trong FramePacket.raw_landmarks
+
+
+def _packet_to_array(packet):
+    """Mắt, tai, vai từ packet.landmarks; mũi và miệng lấy thêm từ packet.raw_landmarks (33 điểm)
+    nếu có. Thiếu mắt hoặc vai thì None."""
+    arr = None if packet.landmarks is None else _landmarks_to_array(packet.landmarks)
+    raw = getattr(packet, "raw_landmarks", None)
+    if arr is not None and raw:
+        for idx in _RAW_ONLY_POINTS:
+            if idx < len(raw) and raw[idx] is not None:
+                point = raw[idx]
+                arr[idx] = (point.x, point.y, 0.0, point.visibility)
+    return arr
 
 
 def _landmarks_to_array(pose):
@@ -136,8 +156,7 @@ class Posture6Classifier:
             return PostureResult(packet.frame_id, packet.timestamp, PostureLabel.UNKNOWN,
                                  0.0, message=message)
 
-        pose = packet.landmarks
-        arr = None if pose is None else _landmarks_to_array(pose)
+        arr = _packet_to_array(packet)
         height, width = packet.frame.shape[:2]
         raw = None if arr is None else raw_features(arr, width, height)
         if raw is None:

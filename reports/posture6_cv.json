@@ -2,9 +2,9 @@
   "model": "logistic_regression",
   "cv": "để riêng từng người",
   "cv_f1_macro": {
-    "logistic_regression": 0.4602,
-    "svm_rbf": 0.4586,
-    "random_forest": 0.4569
+    "logistic_regression": 0.5903,
+    "svm_rbf": 0.5582,
+    "random_forest": 0.5571
   },
   "n_samples": 8893,
   "persons": [
@@ -12,47 +12,41 @@
     "p01",
     "quang"
   ],
-  "trained_at": "2026-11-25 19:27:24",
+  "trained_at": "2026-11-25 21:25:15",
   "model_path": "models\\posture6.joblib",
   "missing": [],
   "metrics": {
-    "accuracy": 0.5144,
-    "f1_macro": 0.4602,
+    "accuracy": 0.6856,
+    "f1_macro": 0.5903,
     "per_class": {
       "GOOD": {
-        "precision": 0.676,
-        "recall": 0.7934,
-        "f1": 0.73,
+        "precision": 0.6831,
+        "recall": 0.8617,
+        "f1": 0.7621,
         "support": 1786
       },
       "FORWARD_HEAD": {
-        "precision": 0.3123,
-        "recall": 0.3845,
-        "f1": 0.3446,
+        "precision": 0.3554,
+        "recall": 0.4067,
+        "f1": 0.3793,
         "support": 991
       },
       "HEAD_TILT": {
-        "precision": 0.7209,
-        "recall": 0.6701,
-        "f1": 0.6946,
+        "precision": 0.7591,
+        "recall": 0.652,
+        "f1": 0.7015,
         "support": 1276
       },
-      "SHOULDER_LEAN": {
-        "precision": 0.3574,
-        "recall": 0.5478,
-        "f1": 0.4326,
-        "support": 1517
-      },
       "LEAN_SIDE": {
-        "precision": 0.3267,
-        "recall": 0.0989,
-        "f1": 0.1519,
-        "support": 1496
+        "precision": 0.8389,
+        "recall": 0.7567,
+        "f1": 0.7957,
+        "support": 3013
       },
       "LEAN_BACK": {
-        "precision": 0.8964,
-        "recall": 0.8412,
-        "f1": 0.8679,
+        "precision": 0.8779,
+        "recall": 0.9304,
+        "f1": 0.9034,
         "support": 1121
       },
       "SLOUCH": {
@@ -64,93 +58,76 @@
     },
     "good_bad": {
       "GOOD": {
-        "precision": 0.676,
-        "recall": 0.7934,
-        "f1": 0.73,
+        "precision": 0.6831,
+        "recall": 0.8617,
+        "f1": 0.7621,
         "support": 1786
       },
       "BAD": {
-        "precision": 0.9457,
-        "recall": 0.9045,
-        "f1": 0.9246,
+        "precision": 0.9628,
+        "recall": 0.8995,
+        "f1": 0.9301,
         "support": 7107
       }
     },
-    "good_bad_f1_macro": 0.8273,
+    "good_bad_f1_macro": 0.8461,
     "labels": [
       "GOOD",
       "FORWARD_HEAD",
       "HEAD_TILT",
-      "SHOULDER_LEAN",
       "LEAN_SIDE",
       "LEAN_BACK",
       "SLOUCH"
     ],
     "confusion_matrix": [
       [
-        1417,
-        199,
-        22,
-        68,
-        3,
-        76,
+        1539,
+        125,
+        9,
+        75,
+        37,
         1
       ],
       [
-        17,
-        381,
-        16,
-        22,
-        0,
-        1,
-        554
-      ],
-      [
-        26,
-        213,
-        855,
-        147,
-        25,
-        10,
-        0
-      ],
-      [
-        176,
-        57,
-        197,
-        831,
-        250,
-        4,
-        2
-      ],
-      [
-        107,
+        40,
+        403,
         7,
-        48,
-        1164,
-        148,
-        18,
-        4
+        40,
+        0,
+        501
       ],
       [
-        77,
-        2,
-        47,
-        25,
-        27,
-        943,
+        83,
+        135,
+        832,
+        225,
+        0,
+        1
+      ],
+      [
+        301,
+        88,
+        236,
+        2280,
+        108,
         0
+      ],
+      [
+        14,
+        2,
+        12,
+        49,
+        1043,
+        1
       ],
       [
         276,
-        361,
-        1,
-        68,
+        381,
         0,
+        49,
         0,
         0
       ]
     ]
-  },
-  "data": "main ef461ed data/posture_landmarks_6 + p01_den_tran_20261122_160706/203446 (SLOUCH)"
+  }
 }

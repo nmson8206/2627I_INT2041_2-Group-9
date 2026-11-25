@@ -18,7 +18,7 @@ POSTURE_TITLES = {
     "FORWARD_HEAD": "Đầu đưa ra trước",
     "HEAD_TILT": "Đầu nghiêng",
     "SHOULDER_LEAN": "Vai lệch",
-    "LEAN_SIDE": "Người lệch sang bên",
+    "LEAN_SIDE": "Lệch người",  # gồm cả lệch vai (SHOULDER_LEAN được gộp vào)
     "LEAN_BACK": "Ngả người ra sau",
     "SLOUCH": "Gù lưng",
 }

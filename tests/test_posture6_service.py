@@ -53,8 +53,18 @@ def make_pose(shoulder_half_width=0.20, shoulder_y=0.60, ears=True):
     )
 
 
-def packet(i, pose=None):
-    return FramePacket(i, i * 0.1, np.zeros((480, 640, 3), np.uint8), pose or make_pose())
+def make_raw(nose_x=0.50, mouth_y=0.40):
+    """33 điểm như CV gửi trong raw_landmarks; chỉ mũi (0) và miệng (9, 10) dùng tới."""
+    raw = [Landmark(0.0, 0.0, 0.0)] * 33
+    raw[0] = Landmark(nose_x, 0.33, 0.99)
+    raw[9] = Landmark(0.52, mouth_y, 0.99)
+    raw[10] = Landmark(0.48, mouth_y, 0.99)
+    return tuple(raw)
+
+
+def packet(i, pose=None, raw=None):
+    return FramePacket(i, i * 0.1, np.zeros((480, 640, 3), np.uint8), pose or make_pose(),
+                       raw_landmarks=raw)
 
 
 class Posture6ClassifierTests(unittest.TestCase):
@@ -65,8 +75,8 @@ class Posture6ClassifierTests(unittest.TestCase):
         joblib.dump({"pipeline": pipeline, "feature_names": list(FEATURE_NAMES)}, path)
         return Posture6Classifier(path, fallback=fallback or FakeFallback())
 
-    def run_frames(self, service, n, start=0, pose=None):
-        return [service.analyze(packet(start + i, pose)) for i in range(n)]
+    def run_frames(self, service, n, start=0, pose=None, raw=None):
+        return [service.analyze(packet(start + i, pose, raw)) for i in range(n)]
 
     def test_missing_model_uses_fallback(self):
         service = Posture6Classifier("khong_co.joblib", fallback=FakeFallback(PostureLabel.BAD))
@@ -127,6 +137,30 @@ class Posture6ClassifierTests(unittest.TestCase):
         self.assertAlmostEqual(x[FEATURE_NAMES.index("rel_shoulder_drop")], 0.08 * 480 / (0.40 * 640), places=3)
         self.assertEqual(results[-1].posture_type, "SLOUCH")
         self.assertIn("gù", results[-1].message)
+
+    def test_side_shift_head_offset_and_mouth_features(self):
+        service = self.make(FakePipeline("LEAN_SIDE"))
+        self.run_frames(service, CALIBRATION_SAMPLES, raw=make_raw())
+        # cả người dịch sang phải 0.05, mũi lệch khỏi giữa vai, miệng sát vai
+        pose = PoseLandmarks(
+            left_eye=Landmark(0.59, 0.26, 0.99), right_eye=Landmark(0.51, 0.26, 0.99),
+            left_ear=Landmark(0.63, 0.30, 0.99), right_ear=Landmark(0.47, 0.30, 0.99),
+            left_shoulder=Landmark(0.75, 0.60, 0.99), right_shoulder=Landmark(0.35, 0.60, 0.99))
+        results = self.run_frames(service, 5, start=100, pose=pose, raw=make_raw(nose_x=0.65, mouth_y=0.58))
+        x = service._model.seen[-1]
+        sw = 0.40 * 640
+        self.assertAlmostEqual(x[FEATURE_NAMES.index("rel_shoulder_shift")], 0.05 * 640 / sw, places=3)
+        self.assertAlmostEqual(x[FEATURE_NAMES.index("head_offset")], 0.10 * 640 / sw, places=3)
+        self.assertAlmostEqual(x[FEATURE_NAMES.index("mouth_shoulder_height")], 0.02 * 480 / sw, places=3)
+        self.assertEqual(results[-1].posture_type, "LEAN_SIDE")
+
+    def test_without_raw_landmarks_face_features_use_calibration(self):
+        service = self.make(FakePipeline("GOOD"))
+        self.run_frames(service, CALIBRATION_SAMPLES, raw=make_raw(mouth_y=0.42))
+        self.run_frames(service, 3, start=100)   # CV không gửi raw_landmarks
+        x = service._model.seen[-1]
+        self.assertAlmostEqual(x[FEATURE_NAMES.index("mouth_shoulder_height")], 0.18 * 480 / (0.40 * 640), places=3)
+        self.assertAlmostEqual(x[FEATURE_NAMES.index("head_offset")], 0.0, places=3)
 
     def test_missing_ears_still_works(self):
         service = self.make(FakePipeline("GOOD"))

@@ -3,9 +3,11 @@
 Chạy ở thư mục gốc repo (chỗ có thư mục AI_ML/):
     python train_6_tu_the.py        # đọc data/posture_landmarks_6/*.csv
 
-Feature: AI_ML/posture_features.FEATURE_NAMES (8 feature): 5 feature hình học
-của app + độ rộng vai, độ tụt vai so với mốc lúc ngồi GOOD của chính người đó
-+ khoảng cách tai - vai. Vì cần mốc GOOD, lúc chạy app có bước hiệu chỉnh:
+Feature: AI_ML/posture_features.FEATURE_NAMES (11 feature): 5 feature hình học
+của app + độ rộng vai, độ tụt vai, độ dịch ngang của vai so với mốc lúc ngồi GOOD
++ khoảng cách tai - vai, mũi lệch khỏi giữa vai, khoảng cách miệng - vai.
+SHOULDER_LEAN được gộp vào LEAN_SIDE ("lệch người", xem MERGED_POSTURES).
+Vì cần mốc GOOD, lúc chạy app có bước hiệu chỉnh:
 người dùng ngồi thẳng vài giây. Tư thế nào chưa có dữ liệu thì mô hình bỏ qua.
 
 Đánh giá:
@@ -44,6 +46,10 @@ if hasattr(sys.stdout, "reconfigure"):
         pass
 
 LM_COLS = [f"lm{i}_{c}" for i in range(33) for c in "xyzv"]
+# Tư thế gộp khi train: lệch vai và dịch người sang bên mỗi người làm một kiểu, hay lẫn
+# với nhau, nên gộp thành một tư thế "lệch người" (LEAN_SIDE). Dữ liệu vẫn thu riêng hai phím.
+MERGED_POSTURES = {"SHOULDER_LEAN": "LEAN_SIDE"}
+TRAIN_POSTURES = [p for p in POSTURES if p not in MERGED_POSTURES]
 def build_features(df: pd.DataFrame, label_col: str, person_col: str, session_col: str | None = None):
     """Trả về X (n, len(FEATURE_NAMES)), y, các dòng hợp lệ.
 
@@ -156,8 +162,9 @@ def main():
         raise SystemExit(f"Không có CSV trong {args.data}")
     df = pd.concat([pd.read_csv(f).assign(file=f.stem) for f in files], ignore_index=True)
     df["lượt"] = df["file"] + ":" + df["session_id"].astype(str)
+    df["posture"] = df["posture"].replace(MERGED_POSTURES)
     X, y, sub = build_features(df, "posture", "person", "file")
-    labels = list(POSTURES)
+    labels = TRAIN_POSTURES
     print(f"Đã nạp {len(y)} mẫu, {sub['person'].nunique()} người, {sub['lượt'].nunique()} lượt")
     print(sub.groupby("posture").agg(mẫu=("lượt", "size"), lượt=("lượt", "nunique")).reindex(labels).fillna(0).astype(int).to_string())
     missing = [p for p in labels if p not in set(y)]
