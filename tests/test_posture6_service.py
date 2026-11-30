@@ -9,6 +9,8 @@ from AI_ML.posture_features import FEATURE_NAMES
 from AI_ML.posture6_service import (
     CALIBRATION_MESSAGE,
     CALIBRATION_SAMPLES,
+    CALIBRATION_TIMEOUT,
+    MIN_GOOD_CALIBRATION,
     POSTURE_MESSAGES,
     Posture6Classifier,
 )
@@ -31,12 +33,14 @@ class FakePipeline:
 
 
 class FakeFallback:
-    def __init__(self, label=PostureLabel.GOOD):
+    def __init__(self, label=PostureLabel.GOOD, labels=None):
         self.label = label
+        self.labels = list(labels) if labels else None  # nhãn theo từng khung, hết thì dùng label
         self.closed = False
 
     def analyze(self, packet):
-        return PostureResult(packet.frame_id, packet.timestamp, self.label, 0.8)
+        label = self.labels.pop(0) if self.labels else self.label
+        return PostureResult(packet.frame_id, packet.timestamp, label, 0.8)
 
     def close(self):
         self.closed = True
@@ -88,6 +92,8 @@ class Posture6ClassifierTests(unittest.TestCase):
         service = self.make(FakePipeline("HEAD_TILT"))
         calib = self.run_frames(service, CALIBRATION_SAMPLES - 1)
         self.assertTrue(all(r.message == CALIBRATION_MESSAGE for r in calib))
+        # Đang hiệu chỉnh: UNKNOWN để không tính vào thống kê và không gây cảnh báo
+        self.assertTrue(all(r.label == PostureLabel.UNKNOWN for r in calib))
         self.assertFalse(service.calibrated)
         results = self.run_frames(service, 5, start=CALIBRATION_SAMPLES - 1)
         self.assertTrue(service.calibrated)
@@ -116,10 +122,46 @@ class Posture6ClassifierTests(unittest.TestCase):
         self.assertEqual(last.posture_type, "HEAD_TILT")
         self.assertAlmostEqual(last.confidence, 0.9, places=5)
 
-    def test_calibration_waits_for_good_frames(self):
+    def test_calibration_waits_for_good_frames_until_timeout(self):
         service = self.make(FakePipeline("GOOD"), fallback=FakeFallback(PostureLabel.BAD))
-        self.run_frames(service, CALIBRATION_SAMPLES * 2)
+        frames_before_timeout = int(CALIBRATION_TIMEOUT / 0.1)   # packet cách nhau 0.1 s
+        self.run_frames(service, frames_before_timeout)
         self.assertFalse(service.calibrated)
+
+    def test_calibration_does_not_get_stuck_without_good_frames(self):
+        # Bộ dự phòng không bao giờ báo GOOD (ví dụ người dùng nghiêng đầu ngay từ đầu):
+        # hết giờ thì lấy mốc từ mọi khung đã thấy, model vẫn được dùng.
+        service = self.make(FakePipeline("HEAD_TILT"), fallback=FakeFallback(PostureLabel.BAD))
+        results = self.run_frames(service, int(CALIBRATION_TIMEOUT / 0.1) + 5,
+                                  pose=make_pose(0.18))
+        self.assertTrue(service.calibrated)
+        self.assertAlmostEqual(service._baseline.shoulder_width, 0.36, places=4)
+        self.assertEqual(results[-1].posture_type, "HEAD_TILT")
+
+    def test_timeout_prefers_good_frames(self):
+        # Hết giờ với vài khung GOOD: mốc chỉ lấy từ các khung GOOD đó
+        n_good = MIN_GOOD_CALIBRATION
+        n_total = int(CALIBRATION_TIMEOUT / 0.1) + 1
+        fallback = FakeFallback(PostureLabel.BAD,
+                                labels=[PostureLabel.GOOD] * n_good)
+        service = self.make(FakePipeline("GOOD"), fallback=fallback)
+        self.run_frames(service, n_good, pose=make_pose(0.20))
+        self.run_frames(service, n_total - n_good, start=n_good, pose=make_pose(0.15))
+        self.assertTrue(service.calibrated)
+        self.assertAlmostEqual(service._baseline.shoulder_width, 0.40, places=4)
+
+    def test_recalibrate_gives_new_baseline_for_next_session(self):
+        service = self.make(FakePipeline("GOOD"))
+        self.run_frames(service, CALIBRATION_SAMPLES + 1, pose=make_pose(0.20))
+        self.assertAlmostEqual(service._baseline.shoulder_width, 0.40, places=4)
+        service.recalibrate()
+        # Phiên sau ngồi xa hơn: vai hẹp hơn trong ảnh, mốc phải theo phiên mới
+        results = self.run_frames(service, CALIBRATION_SAMPLES + 3, start=1000, pose=make_pose(0.15))
+        self.assertAlmostEqual(service._baseline.shoulder_width, 0.30, places=4)
+        # cùng tư thế với lúc hiệu chỉnh nên độ rộng vai tương đối về lại 1
+        self.assertAlmostEqual(service._model.seen[-1][FEATURE_NAMES.index("rel_shoulder_width")],
+                               1.0, places=3)
+        self.assertEqual(results[-1].label, PostureLabel.GOOD)
 
     def test_relative_shoulder_width_feature(self):
         service = self.make(FakePipeline("LEAN_BACK"))

@@ -11,9 +11,14 @@ PostureResult.label vẫn là GOOD / BAD / UNKNOWN để backend, thống kê v�
 chạy như trước; tư thế chi tiết nằm ở posture_type, lời nhắc ở message.
 
 Luồng:
-1. Hiệu chỉnh: vài giây đầu mỗi phiên, lấy độ rộng vai, vị trí vai và khoảng cách
-   tai - vai ở các khung mà bộ dự phòng cho là GOOD, làm mốc cho người đang ngồi
-   (AI_ML/posture_features.make_baseline). Trong lúc hiệu chỉnh, kết quả lấy từ bộ dự phòng.
+1. Hiệu chỉnh: vài giây đầu mỗi phiên (app gọi recalibrate() khi bắt đầu / tiếp tục phiên,
+   giống lúc train mốc tính theo từng lần thu), lấy độ rộng vai, vị trí vai và khoảng cách
+   tai - vai làm mốc cho người đang ngồi (AI_ML/posture_features.make_baseline).
+   Ưu tiên các khung mà bộ dự phòng cho là GOOD: đủ CALIBRATION_SAMPLES khung thì chốt ngay.
+   Quá CALIBRATION_TIMEOUT giây mà chưa đủ thì chốt bằng các khung GOOD đã có (nếu đủ
+   MIN_GOOD_CALIBRATION), không thì bằng mọi khung đã thấy, để không kẹt mãi ở bước này.
+   Trong lúc hiệu chỉnh trả UNKNOWN kèm lời nhắc ngồi thẳng: không tính vào thống kê GOOD/BAD
+   và không gây cảnh báo.
 2. Sau hiệu chỉnh: 11 feature (posture_features.FEATURE_NAMES) -> model
    (models/posture6.joblib, train bằng train_posture_model.py) -> trung bình xác suất
    trong 2 giây -> GOOD nếu P(GOOD) cao hơn, BAD nếu tổng xác suất các tư thế xấu cao hơn
@@ -71,6 +76,8 @@ POSTURE_MESSAGES = {
 CALIBRATION_MESSAGE = "Đang hiệu chỉnh, hãy ngồi thẳng vài giây."
 
 CALIBRATION_SAMPLES = 15        # khoảng 1-2 giây ở 15 fps
+CALIBRATION_TIMEOUT = 4.0       # giây, tính từ khung hợp lệ đầu tiên của phiên
+MIN_GOOD_CALIBRATION = 5        # hết giờ mà có ít nhất chừng này khung GOOD thì chỉ dùng chúng
 WINDOW_SECONDS = 2.0
 MIN_SAMPLES = 3
 MIN_CONFIDENCE = 0.6
@@ -122,7 +129,9 @@ class Posture6Classifier:
         self._reset_session()
 
     def _reset_session(self):
-        self._calib = []
+        self._calib = []        # khung bộ dự phòng cho là GOOD
+        self._calib_all = []    # mọi khung hợp lệ, dùng khi hết giờ hiệu chỉnh
+        self._calib_start = None
         self._baseline = None
         self._history = deque()  # (timestamp, vector xác suất theo POSTURE_TYPES)
 
@@ -170,14 +179,20 @@ class Posture6Classifier:
         neck = float(raw.geometric[_NECK])
 
         if self._baseline is None:
+            if self._calib_start is None:
+                self._calib_start = packet.timestamp
+            self._calib_all.append(raw)
             if fallback.label == PostureLabel.GOOD:
                 self._calib.append(raw)
-            if len(self._calib) < CALIBRATION_SAMPLES:
-                return PostureResult(packet.frame_id, packet.timestamp, fallback.label,
-                                     fallback.confidence, neck_angle=neck,
-                                     message=CALIBRATION_MESSAGE)
-            self._baseline = make_baseline(self._calib)
-            logger.info("Đã hiệu chỉnh: %s", self._baseline)
+            timed_out = packet.timestamp - self._calib_start >= CALIBRATION_TIMEOUT
+            if len(self._calib) < CALIBRATION_SAMPLES and not timed_out:
+                return PostureResult(packet.frame_id, packet.timestamp, PostureLabel.UNKNOWN,
+                                     0.0, neck_angle=neck, message=CALIBRATION_MESSAGE)
+            frames = (self._calib if len(self._calib) >= MIN_GOOD_CALIBRATION
+                      else self._calib_all)
+            self._baseline = make_baseline(frames)
+            self._calib, self._calib_all = [], []
+            logger.info("Đã hiệu chỉnh từ %d khung: %s", len(frames), self._baseline)
 
         x = feature_vector(raw, self._baseline).astype(np.float64)
         now = packet.timestamp

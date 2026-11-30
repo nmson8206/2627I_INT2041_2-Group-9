@@ -114,6 +114,25 @@ class TestAppController(unittest.TestCase):
 
         self.assertEqual(self.controller.state, "RUNNING")
 
+    # Mỗi phiên (bắt đầu hoặc tiếp tục) lấy lại mốc tư thế
+    def test_start_and_resume_recalibrate_ai(self):
+        ai_engine = self.controller.ai_engine
+        self.start_running()
+        ai_engine.recalibrate.assert_called_once()
+
+        self.controller.pause_preview()
+        self.controller.worker.finished.emit()
+        self.assertEqual(self.controller.state, "PAUSED")
+
+        self.controller.resume_preview()
+        self.assertEqual(ai_engine.recalibrate.call_count, 2)
+
+    # AI không có recalibrate (bộ luật cũ) vẫn chạy bình thường
+    def test_start_without_recalibrate_method(self):
+        self.controller.ai_engine = object()
+        self.controller.start_monitoring()
+        self.assertEqual(self.controller.state, "STARTING")
+
     # Không tạo worker trùng lặp
     def test_duplicate_start(self):
         self.start_running()

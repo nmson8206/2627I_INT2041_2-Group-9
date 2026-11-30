@@ -167,6 +167,13 @@ class AppController(QObject):
         if self.worker is not None:
             self.worker.set_preview_enabled(enabled)
 
+    def _recalibrate_ai(self):
+        # Mỗi phiên lấy mốc tư thế mới (người ngồi, vị trí ghế, camera có thể đã đổi).
+        # Gọi khi chưa có worker nên không tranh chấp với luồng đang phân tích.
+        recalibrate = getattr(self.ai_engine, "recalibrate", None)
+        if callable(recalibrate):
+            recalibrate()
+
     def _create_worker(self):
         worker = MonitorWorker(
             settings=self.settings,
@@ -208,6 +215,7 @@ class AppController(QObject):
         self.statistics_timer.start()
 
         self.state = "STARTING"
+        self._recalibrate_ai()
         self._create_worker()
 
     @Slot()
@@ -251,6 +259,7 @@ class AppController(QObject):
         self.statistics_timer.start()
 
         self.state = "STARTING"
+        self._recalibrate_ai()
         self._create_worker()
 
     @Slot()
