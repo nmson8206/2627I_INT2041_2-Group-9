@@ -10,7 +10,6 @@ import cv2
 
 from AI_ML.model_service import ModelService, RuleBasedPostureClassifier
 from backend.alert_policy import AlertPolicy
-from backend.contracts import PostureLabel
 from computer_vision.camera_manager import CameraManager
 from posture_pipeline import PosturePipeline
 from run_pipeline_v0 import WINDOW_NAME, draw_debug
@@ -59,8 +58,8 @@ def main():
             packet = pipeline.cv_pipeline.process(frame)
             result = pipeline.classifier.analyze(packet)
 
-            if alert.evaluate(result.label == PostureLabel.BAD):
-                print("\n[CANH BAO] Ban da ngoi sai tu the lien tuc it nhat 5 giay!\n", flush=True)
+            if alert.update(result):
+                print("\n[CANH BAO] Tu the can dieu chinh da keo dai it nhat 5 giay!\n", flush=True)
 
             now = time.monotonic()
             if now - last_print >= 0.5:
@@ -76,15 +75,25 @@ def main():
             previous_frame = now
 
     finally:
-        if pipeline is not None:
-            pipeline.close()
-            if hasattr(pipeline.classifier, "close"):
-                pipeline.classifier.close()
-        camera.release()
-        cv2.destroyAllWindows()
+        try:
+            if pipeline is not None:
+                try:
+                    close_ai = getattr(
+                        pipeline.classifier, "close", None
+                    )
+
+                    if callable(close_ai):
+                        close_ai()
+                finally:
+                    pipeline.close()
+        finally:
+            try:
+                camera.release()
+            finally:
+                cv2.destroyAllWindows()
+
         print("Pipeline stopped.", flush=True)
 
 
 if __name__ == "__main__":
     main()
-Ks

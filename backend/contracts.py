@@ -85,7 +85,7 @@ class AppSettings:
     warning_cooldown_seconds: float
     camera_index: int = 0
     target_fps: int = 15
-    model_path: str = "models/posture_model.joblib"
+    model_path: str = "models/posture6.joblib"
     enable_system_tray: bool = False
 
     def __post_init__(self):

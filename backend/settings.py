@@ -59,6 +59,10 @@ class SettingsRepository:
             **valid_data
         }
 
+        # Tương thích với đường dẫn model mặc định phiên bản cũ
+        if merged["model_path"] == "models/posture_model.joblib":
+            merged["model_path"] = defaults.model_path
+
         # 7. AppSettings kiểm tra giá trị và kiểu dữ liệu
         return AppSettings(**merged)
 

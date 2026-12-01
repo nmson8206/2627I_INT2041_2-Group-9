@@ -12,13 +12,25 @@ class AlertPolicy:
 
         self.start_time = None
         self.last_time = None
+
+        self.unknown_since = None
+        self.unknown_grace = 1.0
     def evaluate(self, bad: bool, now :float | None = None) -> bool:
         current_time = time.monotonic() if now is None else now
         #Nếu ko sai thì thôi dừng, reset bộ đếm
         if not bad:
             self.start_time = None
+            self.unknown_since = None
             return False
         
+        if self.unknown_since is not None:
+            unknown_duration =  current_time - self.unknown_since
+            if unknown_duration >= self.unknown_grace:
+                self.start_time = None
+            elif self.start_time is not None:
+                self.start_time += unknown_duration
+            self.unknown_since = None
+
         if self.start_time is None:
             self.start_time = current_time
             return False
@@ -36,16 +48,30 @@ class AlertPolicy:
             return True
 
         return False
-    
-    def update(self, result: PostureResult, now: float = None) -> bool:
-        # UNKNOWN không được coi là ngồi sai
-        bad = result.label == PostureLabel.BAD
+    def mark_unknown(self, now: float | None = None) -> bool:
+        current_time = time.monotonic() if now is None else now
 
-        # Sử dụng logic cảnh báo đã có
+        if self.start_time is None:
+            return False
+
+        if self.unknown_since is None:
+            self.unknown_since = current_time
+
+        if current_time - self.unknown_since >= self.unknown_grace:
+            self.start_time = None
+            self.unknown_since = None
+
+        return False
+
+    def update(self, result: PostureResult, now: float | None = None)-> bool:
+        if result.label == PostureLabel.UNKNOWN:
+            return self.mark_unknown(now)
+        bad = result.label == PostureLabel.BAD
         return self.evaluate(bad, now = now)
+
     
     #Hàm để reset lại toàn bộ trạng thái
     def reset(self):
         self.start_time = None
         self.last_time = None
-
+        self.unknown_since = None

@@ -63,7 +63,66 @@ class SettingsRepositoryTests(unittest.TestCase):
         loaded = self.repo.load(self.defaults)
 
         self.assertEqual(loaded, updated)
+    
+    def test_default_model_path(self):
+        from backend.contracts import AppSettings
 
+        settings = AppSettings(
+            warning_after_seconds=3.0,
+            warning_cooldown_seconds=10.0
+        )
+
+        self.assertEqual(
+            settings.model_path,
+            "models/posture6.joblib"
+        )
+
+    def test_legacy_model_path_migration(self):
+        from backend.contracts import AppSettings
+
+        defaults = AppSettings(
+            warning_after_seconds=3.0,
+            warning_cooldown_seconds=10.0
+        )
+
+        self.repo.save(
+            AppSettings(
+                warning_after_seconds=5.0,
+                warning_cooldown_seconds=20.0,
+                model_path="models/posture_model.joblib"
+            )
+        )
+
+        loaded = self.repo.load(defaults)
+
+        self.assertEqual(
+            loaded.model_path,
+            "models/posture6.joblib"
+        )
+        self.assertEqual(loaded.warning_after_seconds, 5.0)
+        self.assertEqual(loaded.warning_cooldown_seconds, 20.0)
+
+    def test_custom_model_path_preserved(self):
+        from backend.contracts import AppSettings
+
+        defaults = AppSettings(
+            warning_after_seconds=3.0,
+            warning_cooldown_seconds=10.0
+        )
+
+        custom = AppSettings(
+            warning_after_seconds=3.0,
+            warning_cooldown_seconds=10.0,
+            model_path="models/custom.joblib"
+        )
+
+        self.repo.save(custom)
+        loaded = self.repo.load(defaults)
+
+        self.assertEqual(
+            loaded.model_path,
+            "models/custom.joblib"
+        )
 
 if __name__ == "__main__":
     unittest.main()

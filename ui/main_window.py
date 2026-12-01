@@ -68,6 +68,9 @@ class MainWindow(QMainWindow):
         cv_pipeline=None,
         ai_engine=None,
         appearance_settings: QSettings | None = None,
+        *,
+        initial_settings=None,
+        settings_load_failed=False,
     ) -> None:
         if isinstance(cv_pipeline, QSettings) and appearance_settings is None:
             appearance_settings = cv_pipeline
@@ -152,7 +155,13 @@ class MainWindow(QMainWindow):
         )
         self.setMinimumWidth(max(self.minimumWidth(), expanded_minimum))
 
-        self.controller = AppController(self,cv_pipeline, ai_engine)
+        self.controller = AppController(
+            self,
+            cv_pipeline,
+            ai_engine,
+            initial_settings=initial_settings,
+            settings_load_failed=settings_load_failed
+        )
         self._load_history()
     def showEvent(self, event) -> None:  # noqa: N802 - Qt override
         super().showEvent(event)

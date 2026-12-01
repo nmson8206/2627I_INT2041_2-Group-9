@@ -39,7 +39,8 @@ jobs:
             "test_contracts.py",
             "test_session_tracker.py",
             "test_session_repository.py",
-            "test_app_controller.py"
+            "test_app_controller.py",
+            "test_main.py"
           )
 
           foreach ($test in $tests) {
