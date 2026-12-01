@@ -8,8 +8,10 @@ import numpy as np
 from AI_ML.posture_features import FEATURE_NAMES
 from AI_ML.posture6_service import (
     CALIBRATION_MESSAGE,
+    CALIBRATION_RETRY_MESSAGE,
     CALIBRATION_SAMPLES,
     CALIBRATION_TIMEOUT,
+    MAX_CALIBRATION_ATTEMPTS,
     MIN_GOOD_CALIBRATION,
     POSTURE_MESSAGES,
     Posture6Classifier,
@@ -72,12 +74,15 @@ def packet(i, pose=None, raw=None):
 
 
 class Posture6ClassifierTests(unittest.TestCase):
-    def make(self, pipeline, fallback=None):
+    def make(self, pipeline, fallback=None, min_calibration_good=0.0):
+        # Mặc định tắt kiểm tra mốc bằng model để các test khác dùng model giả một tư thế;
+        # test riêng của kiểm tra mốc truyền ngưỡng thật.
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         path = Path(tmp.name) / "posture6.joblib"
         joblib.dump({"pipeline": pipeline, "feature_names": list(FEATURE_NAMES)}, path)
-        return Posture6Classifier(path, fallback=fallback or FakeFallback())
+        return Posture6Classifier(path, fallback=fallback or FakeFallback(),
+                                  min_calibration_good=min_calibration_good)
 
     def run_frames(self, service, n, start=0, pose=None, raw=None):
         return [service.analyze(packet(start + i, pose, raw)) for i in range(n)]
@@ -149,6 +154,42 @@ class Posture6ClassifierTests(unittest.TestCase):
         self.run_frames(service, n_total - n_good, start=n_good, pose=make_pose(0.15))
         self.assertTrue(service.calibrated)
         self.assertAlmostEqual(service._baseline.shoulder_width, 0.40, places=4)
+
+    def test_calibration_in_bad_posture_is_retried(self):
+        # Luật V0 cho qua (FakeFallback GOOD) nhưng model thấy khung hiệu chỉnh là tư thế xấu:
+        # bỏ mốc, nhắc ngồi thẳng, hiệu chỉnh lại; khi người dùng ngồi thẳng thì nhận mốc.
+        service = self.make(FakePipeline("FORWARD_HEAD"), min_calibration_good=0.4)
+        results = self.run_frames(service, CALIBRATION_SAMPLES)
+        self.assertFalse(service.calibrated)
+        self.assertEqual(results[-1].label, PostureLabel.UNKNOWN)
+        self.assertEqual(results[-1].message, CALIBRATION_RETRY_MESSAGE)
+        more = self.run_frames(service, 3, start=CALIBRATION_SAMPLES)
+        self.assertTrue(all(r.message == CALIBRATION_RETRY_MESSAGE for r in more))
+        service._model.posture = "GOOD"   # model đã tải từ file là bản sao
+        self.run_frames(service, CALIBRATION_SAMPLES, start=100)
+        self.assertTrue(service.calibrated)
+
+    def test_calibration_accepted_after_max_attempts(self):
+        # Không bao giờ thấy GOOD: lần thứ MAX_CALIBRATION_ATTEMPTS vẫn nhận mốc, không kẹt.
+        service = self.make(FakePipeline("FORWARD_HEAD"), min_calibration_good=0.4)
+        self.run_frames(service, CALIBRATION_SAMPLES * (MAX_CALIBRATION_ATTEMPTS - 1))
+        self.assertFalse(service.calibrated)
+        self.run_frames(service, 5, start=500)
+        self.assertFalse(service.calibrated)
+        self.run_frames(service, CALIBRATION_SAMPLES, start=600)
+        self.assertTrue(service.calibrated)
+
+    def test_good_calibration_accepted_first_time(self):
+        service = self.make(FakePipeline("GOOD"), min_calibration_good=0.4)
+        self.run_frames(service, CALIBRATION_SAMPLES)
+        self.assertTrue(service.calibrated)
+
+    def test_recalibrate_resets_attempts(self):
+        service = self.make(FakePipeline("FORWARD_HEAD"), min_calibration_good=0.4)
+        self.run_frames(service, CALIBRATION_SAMPLES)
+        service.recalibrate()
+        results = self.run_frames(service, 3, start=200)
+        self.assertEqual(results[-1].message, CALIBRATION_MESSAGE)
 
     def test_recalibrate_gives_new_baseline_for_next_session(self):
         service = self.make(FakePipeline("GOOD"))

@@ -17,6 +17,9 @@ Luồng:
    Ưu tiên các khung mà bộ dự phòng cho là GOOD: đủ CALIBRATION_SAMPLES khung thì chốt ngay.
    Quá CALIBRATION_TIMEOUT giây mà chưa đủ thì chốt bằng các khung GOOD đã có (nếu đủ
    MIN_GOOD_CALIBRATION), không thì bằng mọi khung đã thấy, để không kẹt mãi ở bước này.
+   Luật V0 chỉ bắt nghiêng, nên mốc vừa lập được kiểm tra thêm bằng model: P(GOOD) trung bình
+   của các khung hiệu chỉnh < MIN_CALIBRATION_GOOD thì bỏ mốc, nhắc ngồi thẳng và hiệu chỉnh
+   lại; đến lần thứ MAX_CALIBRATION_ATTEMPTS thì nhận mốc dù sao.
    Trong lúc hiệu chỉnh trả UNKNOWN kèm lời nhắc ngồi thẳng: không tính vào thống kê GOOD/BAD
    và không gây cảnh báo.
 2. Sau hiệu chỉnh: 11 feature (posture_features.FEATURE_NAMES) -> model
@@ -74,10 +77,17 @@ POSTURE_MESSAGES = {
     "SLOUCH": "Lưng đang gù, vai đổ về trước. Hãy ngồi thẳng lưng, mở vai, kéo người lên sát lưng ghế.",
 }
 CALIBRATION_MESSAGE = "Đang hiệu chỉnh, hãy ngồi thẳng vài giây."
+CALIBRATION_RETRY_MESSAGE = ("Chưa nhận ra tư thế ngồi thẳng. Hãy ngồi thẳng lưng, đầu thẳng trên vai, "
+                             "nhìn thẳng màn hình để hiệu chỉnh lại.")
 
 CALIBRATION_SAMPLES = 15        # khoảng 1-2 giây ở 15 fps
 CALIBRATION_TIMEOUT = 4.0       # giây, tính từ khung hợp lệ đầu tiên của phiên
 MIN_GOOD_CALIBRATION = 5        # hết giờ mà có ít nhất chừng này khung GOOD thì chỉ dùng chúng
+# Kiểm tra mốc bằng chính model: P(GOOD) trung bình của các khung hiệu chỉnh (so với mốc vừa lập)
+# thấp hơn ngưỡng thì coi là người dùng đang ngồi sai, bỏ mốc và hiệu chỉnh lại.
+# Ngưỡng chọn bằng thử nghiệm để riêng từng người, xem results/calibration_check.txt.
+MIN_CALIBRATION_GOOD = 0.4
+MAX_CALIBRATION_ATTEMPTS = 3    # lần thứ 3 vẫn nhận mốc để không kẹt ở bước hiệu chỉnh
 WINDOW_SECONDS = 2.0
 MIN_SAMPLES = 3
 MIN_CONFIDENCE = 0.6
@@ -121,19 +131,35 @@ def _landmarks_to_array(pose):
 
 
 class Posture6Classifier:
-    def __init__(self, model_path=DEFAULT_POSTURE6_MODEL_PATH, fallback=None):
+    def __init__(self, model_path=DEFAULT_POSTURE6_MODEL_PATH, fallback=None,
+                 min_calibration_good=MIN_CALIBRATION_GOOD):
         self.model_path = Path(model_path)
         self.fallback = fallback if fallback is not None else RuleBasedPostureClassifier()
+        self.min_calibration_good = min_calibration_good
         self._model = None
         self._load_failed = False
         self._reset_session()
 
     def _reset_session(self):
+        self._calib_attempts = 0
+        self._reset_calibration()
+        self._baseline = None
+        self._history = deque()  # (timestamp, vector xác suất theo POSTURE_TYPES)
+
+    def _reset_calibration(self):
         self._calib = []        # khung bộ dự phòng cho là GOOD
         self._calib_all = []    # mọi khung hợp lệ, dùng khi hết giờ hiệu chỉnh
         self._calib_start = None
-        self._baseline = None
-        self._history = deque()  # (timestamp, vector xác suất theo POSTURE_TYPES)
+
+    def _calibration_good_probability(self, frames, baseline):
+        """P(GOOD) trung bình của các khung hiệu chỉnh khi so với mốc lập từ chính chúng.
+        Các feature tương đối (độ rộng, độ tụt, độ dịch vai) gần như trung tính, nên model
+        dựa vào các feature tuyệt đối (góc nghiêng, mắt/tai/miệng so với vai, độ lệch mũi)."""
+        good = self._order[_GOOD]
+        if good is None:
+            return 1.0
+        return float(np.mean([self._probabilities(feature_vector(r, baseline).astype(np.float64))[_GOOD]
+                              for r in frames]))
 
     @property
     def calibrated(self):
@@ -186,13 +212,23 @@ class Posture6Classifier:
                 self._calib.append(raw)
             timed_out = packet.timestamp - self._calib_start >= CALIBRATION_TIMEOUT
             if len(self._calib) < CALIBRATION_SAMPLES and not timed_out:
+                message = CALIBRATION_RETRY_MESSAGE if self._calib_attempts else CALIBRATION_MESSAGE
                 return PostureResult(packet.frame_id, packet.timestamp, PostureLabel.UNKNOWN,
-                                     0.0, neck_angle=neck, message=CALIBRATION_MESSAGE)
+                                     0.0, neck_angle=neck, message=message)
             frames = (self._calib if len(self._calib) >= MIN_GOOD_CALIBRATION
                       else self._calib_all)
-            self._baseline = make_baseline(frames)
-            self._calib, self._calib_all = [], []
-            logger.info("Đã hiệu chỉnh từ %d khung: %s", len(frames), self._baseline)
+            baseline = make_baseline(frames)
+            self._reset_calibration()
+            self._calib_attempts += 1
+            p_good = self._calibration_good_probability(frames, baseline)
+            if p_good < self.min_calibration_good and self._calib_attempts < MAX_CALIBRATION_ATTEMPTS:
+                logger.info("Bỏ mốc hiệu chỉnh lần %d: P(GOOD) %.2f < %.2f",
+                            self._calib_attempts, p_good, self.min_calibration_good)
+                return PostureResult(packet.frame_id, packet.timestamp, PostureLabel.UNKNOWN,
+                                     0.0, neck_angle=neck, message=CALIBRATION_RETRY_MESSAGE)
+            self._baseline = baseline
+            logger.info("Đã hiệu chỉnh từ %d khung (lần %d, P(GOOD) %.2f): %s",
+                        len(frames), self._calib_attempts, p_good, self._baseline)
 
         x = feature_vector(raw, self._baseline).astype(np.float64)
         now = packet.timestamp

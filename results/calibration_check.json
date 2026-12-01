@@ -1,0 +1,575 @@
+{
+  "generated_by": "tools/calibration_check.py",
+  "generated_at": "2026-12-01 11:26:09",
+  "calibration_samples": 15,
+  "chosen_threshold": 0.4,
+  "n_lượt": 86,
+  "thresholds": [
+    {
+      "threshold": 0.2,
+      "good_pass_rate": 1.0,
+      "reject_FORWARD_HEAD": 0.647,
+      "reject_HEAD_TILT": 0.846,
+      "reject_LEAN_BACK": 0.273,
+      "reject_LEAN_SIDE": 0.607
+    },
+    {
+      "threshold": 0.3,
+      "good_pass_rate": 0.941,
+      "reject_FORWARD_HEAD": 0.647,
+      "reject_HEAD_TILT": 0.846,
+      "reject_LEAN_BACK": 0.273,
+      "reject_LEAN_SIDE": 0.643
+    },
+    {
+      "threshold": 0.4,
+      "good_pass_rate": 0.941,
+      "reject_FORWARD_HEAD": 0.824,
+      "reject_HEAD_TILT": 0.846,
+      "reject_LEAN_BACK": 0.273,
+      "reject_LEAN_SIDE": 0.679
+    },
+    {
+      "threshold": 0.5,
+      "good_pass_rate": 0.882,
+      "reject_FORWARD_HEAD": 0.824,
+      "reject_HEAD_TILT": 0.846,
+      "reject_LEAN_BACK": 0.364,
+      "reject_LEAN_SIDE": 0.714
+    },
+    {
+      "threshold": 0.6,
+      "good_pass_rate": 0.882,
+      "reject_FORWARD_HEAD": 0.882,
+      "reject_HEAD_TILT": 0.846,
+      "reject_LEAN_BACK": 0.455,
+      "reject_LEAN_SIDE": 0.786
+    },
+    {
+      "threshold": 0.7,
+      "good_pass_rate": 0.824,
+      "reject_FORWARD_HEAD": 0.882,
+      "reject_HEAD_TILT": 1.0,
+      "reject_LEAN_BACK": 0.545,
+      "reject_LEAN_SIDE": 0.821
+    }
+  ],
+  "per_lượt": [
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261118_215545:10",
+      "posture": "HEAD_TILT",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261118_215545:11",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261118_215545:12",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261118_215545:13",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261118_215545:14",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261118_215545:15",
+      "posture": "LEAN_BACK",
+      "p_good_mean": 0.0189
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261118_215545:16",
+      "posture": "GOOD",
+      "p_good_mean": 0.2701
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261118_215545:17",
+      "posture": "GOOD",
+      "p_good_mean": 0.7632
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261118_215545:18",
+      "posture": "GOOD",
+      "p_good_mean": 0.4745
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261118_215545:6",
+      "posture": "GOOD",
+      "p_good_mean": 0.7
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261118_215545:7",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.0691
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261118_215545:9",
+      "posture": "HEAD_TILT",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261125_180700:0",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_den_tran_20261125_180700:1",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.0003
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_toi_20261125_175653:0",
+      "posture": "GOOD",
+      "p_good_mean": 0.677
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_toi_20261125_175653:1",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.1725
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_toi_20261125_175653:10",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.0002
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_toi_20261125_175653:11",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_toi_20261125_175653:2",
+      "posture": "HEAD_TILT",
+      "p_good_mean": 0.0003
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_toi_20261125_175653:3",
+      "posture": "HEAD_TILT",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_toi_20261125_175653:4",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0024
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_toi_20261125_175653:5",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_toi_20261125_175653:6",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_toi_20261125_175653:7",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_toi_20261125_175653:8",
+      "posture": "LEAN_BACK",
+      "p_good_mean": 0.0001
+    },
+    {
+      "person": "DUC",
+      "lượt": "DUC_toi_20261125_175653:9",
+      "posture": "LEAN_BACK",
+      "p_good_mean": 0.0946
+    },
+    {
+      "person": "p01",
+      "lượt": "p01_den_tran_20261117_151111:0",
+      "posture": "GOOD",
+      "p_good_mean": 0.9545
+    },
+    {
+      "person": "p01",
+      "lượt": "p01_den_tran_20261117_151111:1",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.0765
+    },
+    {
+      "person": "p01",
+      "lượt": "p01_den_tran_20261117_151111:2",
+      "posture": "HEAD_TILT",
+      "p_good_mean": 0.635
+    },
+    {
+      "person": "p01",
+      "lượt": "p01_den_tran_20261117_151111:3",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0001
+    },
+    {
+      "person": "p01",
+      "lượt": "p01_den_tran_20261117_151111:4",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.3021
+    },
+    {
+      "person": "p01",
+      "lượt": "p01_den_tran_20261117_151111:5",
+      "posture": "LEAN_BACK",
+      "p_good_mean": 0.8684
+    },
+    {
+      "person": "p01",
+      "lượt": "p01_den_tran_20261122_160706:0",
+      "posture": "GOOD",
+      "p_good_mean": 0.994
+    },
+    {
+      "person": "p01",
+      "lượt": "p01_den_tran_20261122_160706:1",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.9959
+    },
+    {
+      "person": "p01",
+      "lượt": "p01_den_tran_20261122_203446:0",
+      "posture": "GOOD",
+      "p_good_mean": 0.9893
+    },
+    {
+      "person": "p01",
+      "lượt": "p01_den_tran_20261122_203446:1",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.9674
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_ban_ngay_20261120_134312:0",
+      "posture": "GOOD",
+      "p_good_mean": 0.8408
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_ban_ngay_20261120_134312:1",
+      "posture": "GOOD",
+      "p_good_mean": 0.94
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_ban_ngay_20261120_134312:10",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.988
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_ban_ngay_20261120_134312:11",
+      "posture": "LEAN_BACK",
+      "p_good_mean": 0.729
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_ban_ngay_20261120_134312:12",
+      "posture": "LEAN_BACK",
+      "p_good_mean": 0.4919
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_ban_ngay_20261120_134312:2",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.0472
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_ban_ngay_20261120_134312:3",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.0295
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_ban_ngay_20261120_134312:4",
+      "posture": "HEAD_TILT",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_ban_ngay_20261120_134312:5",
+      "posture": "HEAD_TILT",
+      "p_good_mean": 0.0003
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_ban_ngay_20261120_134312:6",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.6018
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_ban_ngay_20261120_134312:7",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0307
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_ban_ngay_20261120_134312:8",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.5961
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:0",
+      "posture": "GOOD",
+      "p_good_mean": 0.8923
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:1",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.5703
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:10",
+      "posture": "GOOD",
+      "p_good_mean": 0.9512
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:11",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.3591
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:12",
+      "posture": "LEAN_BACK",
+      "p_good_mean": 0.6915
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:13",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:14",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.1116
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:15",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0022
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:16",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.8311
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:2",
+      "posture": "HEAD_TILT",
+      "p_good_mean": 0.0
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:3",
+      "posture": "HEAD_TILT",
+      "p_good_mean": 0.0005
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:4",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.003
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:5",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0006
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:6",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.9516
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:7",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.763
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:8",
+      "posture": "LEAN_BACK",
+      "p_good_mean": 0.9315
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_den_tran_20261119_180203:9",
+      "posture": "GOOD",
+      "p_good_mean": 0.9281
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_toi_20261120_003450:0",
+      "posture": "GOOD",
+      "p_good_mean": 0.7119
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_toi_20261120_003450:1",
+      "posture": "GOOD",
+      "p_good_mean": 0.9203
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_toi_20261120_003450:10",
+      "posture": "LEAN_BACK",
+      "p_good_mean": 0.7134
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_toi_20261120_003450:11",
+      "posture": "LEAN_BACK",
+      "p_good_mean": 0.5399
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_toi_20261120_003450:2",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.0365
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_toi_20261120_003450:3",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.0152
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_toi_20261120_003450:4",
+      "posture": "HEAD_TILT",
+      "p_good_mean": 0.0456
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_toi_20261120_003450:5",
+      "posture": "HEAD_TILT",
+      "p_good_mean": 0.0043
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_toi_20261120_003450:6",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.1223
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_toi_20261120_003450:7",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.2897
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_toi_20261120_003450:8",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.0678
+    },
+    {
+      "person": "quang",
+      "lượt": "quang_toi_20261120_003450:9",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.4688
+    },
+    {
+      "person": "son",
+      "lượt": "son_den_tran_20261125_210140:0",
+      "posture": "GOOD",
+      "p_good_mean": 0.9697
+    },
+    {
+      "person": "son",
+      "lượt": "son_den_tran_20261125_210140:1",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.3327
+    },
+    {
+      "person": "son",
+      "lượt": "son_den_tran_20261125_210140:2",
+      "posture": "HEAD_TILT",
+      "p_good_mean": 0.6669
+    },
+    {
+      "person": "son",
+      "lượt": "son_den_tran_20261125_210140:3",
+      "posture": "HEAD_TILT",
+      "p_good_mean": 0.0576
+    },
+    {
+      "person": "son",
+      "lượt": "son_den_tran_20261125_210140:4",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.9134
+    },
+    {
+      "person": "son",
+      "lượt": "son_den_tran_20261125_210140:5",
+      "posture": "LEAN_SIDE",
+      "p_good_mean": 0.5785
+    },
+    {
+      "person": "son",
+      "lượt": "son_den_tran_20261125_210140:6",
+      "posture": "LEAN_BACK",
+      "p_good_mean": 0.9615
+    },
+    {
+      "person": "son",
+      "lượt": "son_den_tran_20261125_210140:7",
+      "posture": "GOOD",
+      "p_good_mean": 0.8871
+    },
+    {
+      "person": "son",
+      "lượt": "son_den_tran_20261125_210140:8",
+      "posture": "FORWARD_HEAD",
+      "p_good_mean": 0.3523
+    }
+  ]
+}
