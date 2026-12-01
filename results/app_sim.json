@@ -1,0 +1,804 @@
+{
+  "generated_by": "tools/evaluate_app.py",
+  "generated_at": "2026-12-01 11:22:37",
+  "model": "logistic_regression",
+  "cv": "LeaveOneGroupOut theo người",
+  "n_frames": 10095,
+  "persons": [
+    "DUC",
+    "p01",
+    "quang",
+    "son"
+  ],
+  "prefix_seconds": 8.0,
+  "frame_level_reference": {
+    "per_person": [
+      {
+        "person": "DUC",
+        "n_frames": 2749,
+        "unknown_rate": 0.0,
+        "good_bad_accuracy_decided": 0.9079665332848309,
+        "recall_GOOD_decided": 0.5714285714285714,
+        "recall_BAD_decided": 0.9913753971856559,
+        "f1_macro_5class_decided": 0.6529477405196382,
+        "good_bad_accuracy_all": 0.9079665332848309,
+        "accuracy_5class_all": 0.6511458712259003
+      },
+      {
+        "person": "p01",
+        "n_frames": 1326,
+        "unknown_rate": 0.0,
+        "good_bad_accuracy_decided": 0.770739064856712,
+        "recall_GOOD_decided": 0.9903381642512077,
+        "recall_BAD_decided": 0.6710526315789473,
+        "f1_macro_5class_decided": 0.706928995326092,
+        "good_bad_accuracy_all": 0.770739064856712,
+        "accuracy_5class_all": 0.700603318250377
+      },
+      {
+        "person": "quang",
+        "n_frames": 4818,
+        "unknown_rate": 0.0,
+        "good_bad_accuracy_decided": 0.9759236197592362,
+        "recall_GOOD_decided": 0.9963680387409201,
+        "recall_BAD_decided": 0.9716933867735471,
+        "f1_macro_5class_decided": 0.9104371331872567,
+        "good_bad_accuracy_all": 0.9759236197592362,
+        "accuracy_5class_all": 0.9026567040265671
+      },
+      {
+        "person": "son",
+        "n_frames": 1202,
+        "unknown_rate": 0.0,
+        "good_bad_accuracy_decided": 0.8361064891846922,
+        "recall_GOOD_decided": 1.0,
+        "recall_BAD_decided": 0.7893048128342246,
+        "f1_macro_5class_decided": 0.7920087726737833,
+        "good_bad_accuracy_all": 0.8361064891846922,
+        "accuracy_5class_all": 0.7778702163061564
+      }
+    ],
+    "mean_std": {
+      "unknown_rate": [
+        0.0,
+        0.0
+      ],
+      "good_bad_accuracy_decided": [
+        0.8726839267713679,
+        0.0768667033601328
+      ],
+      "recall_GOOD_decided": [
+        0.8895336936051748,
+        0.18369049526739104
+      ],
+      "recall_BAD_decided": [
+        0.8558565570930938,
+        0.1326321536051759
+      ],
+      "f1_macro_5class_decided": [
+        0.7655806604266925,
+        0.09722144218668896
+      ],
+      "good_bad_accuracy_all": [
+        0.8726839267713679,
+        0.0768667033601328
+      ],
+      "accuracy_5class_all": [
+        0.7580690274522501,
+        0.0949112116252158
+      ]
+    }
+  },
+  "scenarios": {
+    "calib_GOOD": {
+      "per_person": [
+        {
+          "person": "DUC",
+          "n_frames": 2749,
+          "unknown_rate": 0.044379774463441254,
+          "good_bad_accuracy_decided": 0.8625808907499048,
+          "recall_GOOD_decided": 0.24634655532359082,
+          "recall_BAD_decided": 1.0,
+          "f1_macro_5class_decided": 0.6303852451772861,
+          "good_bad_accuracy_all": 0.8242997453619498,
+          "accuracy_5class_all": 0.6278646780647508,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "p01",
+          "n_frames": 1326,
+          "unknown_rate": 0.023378582202111614,
+          "good_bad_accuracy_decided": 0.7760617760617761,
+          "recall_GOOD_decided": 1.0,
+          "recall_BAD_decided": 0.6708286038592508,
+          "f1_macro_5class_decided": 0.7033859143041158,
+          "good_bad_accuracy_all": 0.7579185520361991,
+          "accuracy_5class_all": 0.6855203619909502,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "quang",
+          "n_frames": 4818,
+          "unknown_rate": 0.0365296803652968,
+          "good_bad_accuracy_decided": 0.990090478242137,
+          "recall_GOOD_decided": 1.0,
+          "recall_BAD_decided": 0.9880083420229405,
+          "f1_macro_5class_decided": 0.9211708595122486,
+          "good_bad_accuracy_all": 0.9539227895392279,
+          "accuracy_5class_all": 0.8810709838107098,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "son",
+          "n_frames": 1202,
+          "unknown_rate": 0.04658901830282862,
+          "good_bad_accuracy_decided": 0.8656195462478184,
+          "recall_GOOD_decided": 1.0,
+          "recall_BAD_decided": 0.8251986379114642,
+          "f1_macro_5class_decided": 0.8065885179464839,
+          "good_bad_accuracy_all": 0.8252911813643927,
+          "accuracy_5class_all": 0.762063227953411,
+          "frames_still_calibrating": 0
+        }
+      ],
+      "mean_std": {
+        "unknown_rate": [
+          0.03771926383341957,
+          0.009084398778653408
+        ],
+        "good_bad_accuracy_decided": [
+          0.8735881728254091,
+          0.0762706439289274
+        ],
+        "recall_GOOD_decided": [
+          0.8115866388308977,
+          0.3263415143697102
+        ],
+        "recall_BAD_decided": [
+          0.8710088959484139,
+          0.13462754583341008
+        ],
+        "f1_macro_5class_decided": [
+          0.7653826342350336,
+          0.10958533697770356
+        ],
+        "good_bad_accuracy_all": [
+          0.8403580670754425,
+          0.07102482060777436
+        ],
+        "accuracy_5class_all": [
+          0.7391298129549555,
+          0.09477228099791542
+        ]
+      },
+      "confusion_matrix": {
+        "rows": [
+          "GOOD",
+          "FORWARD_HEAD",
+          "HEAD_TILT",
+          "LEAN_SIDE",
+          "LEAN_BACK"
+        ],
+        "cols": [
+          "GOOD",
+          "FORWARD_HEAD",
+          "HEAD_TILT",
+          "LEAN_SIDE",
+          "LEAN_BACK",
+          "UNKNOWN"
+        ],
+        "values": [
+          [
+            1603,
+            332,
+            0,
+            29,
+            0,
+            89
+          ],
+          [
+            276,
+            1405,
+            3,
+            216,
+            0,
+            65
+          ],
+          [
+            116,
+            7,
+            1029,
+            336,
+            0,
+            54
+          ],
+          [
+            93,
+            8,
+            311,
+            2620,
+            103,
+            146
+          ],
+          [
+            5,
+            0,
+            9,
+            70,
+            1139,
+            31
+          ]
+        ],
+        "png": "app_sim_cm_calib_GOOD.png"
+      }
+    },
+    "calib_FORWARD_HEAD": {
+      "per_person": [
+        {
+          "person": "DUC",
+          "n_frames": 2749,
+          "unknown_rate": 0.04801746089487086,
+          "good_bad_accuracy_decided": 0.8410393580435613,
+          "recall_GOOD_decided": 0.13987473903966596,
+          "recall_BAD_decided": 0.9981290926099158,
+          "f1_macro_5class_decided": 0.4874131647028306,
+          "good_bad_accuracy_all": 0.8006547835576573,
+          "accuracy_5class_all": 0.5169152419061477,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "p01",
+          "n_frames": 1326,
+          "unknown_rate": 0.03544494720965309,
+          "good_bad_accuracy_decided": 0.5777951524628616,
+          "recall_GOOD_decided": 0.34491315136476425,
+          "recall_BAD_decided": 0.684931506849315,
+          "f1_macro_5class_decided": 0.254659418124117,
+          "good_bad_accuracy_all": 0.557315233785822,
+          "accuracy_5class_all": 0.27526395173454,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "quang",
+          "n_frames": 4818,
+          "unknown_rate": 0.061851390618513906,
+          "good_bad_accuracy_decided": 0.897787610619469,
+          "recall_GOOD_decided": 0.4993141289437586,
+          "recall_BAD_decided": 0.9744130836190978,
+          "f1_macro_5class_decided": 0.7168839578369988,
+          "good_bad_accuracy_all": 0.842258198422582,
+          "accuracy_5class_all": 0.6687422166874222,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "son",
+          "n_frames": 1202,
+          "unknown_rate": 0.23960066555740434,
+          "good_bad_accuracy_decided": 0.8905908096280087,
+          "recall_GOOD_decided": 1.0,
+          "recall_BAD_decided": 0.8639455782312925,
+          "f1_macro_5class_decided": 0.6459280357154429,
+          "good_bad_accuracy_all": 0.6772046589018302,
+          "accuracy_5class_all": 0.5,
+          "frames_still_calibrating": 0
+        }
+      ],
+      "mean_std": {
+        "unknown_rate": [
+          0.09622861607011055,
+          0.08330112257257657
+        ],
+        "good_bad_accuracy_decided": [
+          0.8018032326884751,
+          0.13116337919255358
+        ],
+        "recall_GOOD_decided": [
+          0.4960255048370472,
+          0.31767885441639865
+        ],
+        "recall_BAD_decided": [
+          0.8803548153274052,
+          0.12367019728096272
+        ],
+        "f1_macro_5class_decided": [
+          0.5262211440948473,
+          0.17743581848250975
+        ],
+        "good_bad_accuracy_all": [
+          0.7193582186669729,
+          0.11152173334940226
+        ],
+        "accuracy_5class_all": [
+          0.49023035258202746,
+          0.14043198393583423
+        ]
+      },
+      "confusion_matrix": {
+        "rows": [
+          "GOOD",
+          "FORWARD_HEAD",
+          "HEAD_TILT",
+          "LEAN_SIDE",
+          "LEAN_BACK"
+        ],
+        "cols": [
+          "GOOD",
+          "FORWARD_HEAD",
+          "HEAD_TILT",
+          "LEAN_SIDE",
+          "LEAN_BACK",
+          "UNKNOWN"
+        ],
+        "values": [
+          [
+            749,
+            394,
+            2,
+            66,
+            579,
+            263
+          ],
+          [
+            388,
+            859,
+            26,
+            439,
+            4,
+            249
+          ],
+          [
+            33,
+            7,
+            833,
+            258,
+            305,
+            106
+          ],
+          [
+            56,
+            0,
+            498,
+            1997,
+            611,
+            119
+          ],
+          [
+            0,
+            0,
+            9,
+            46,
+            1171,
+            28
+          ]
+        ],
+        "png": "app_sim_cm_calib_FORWARD_HEAD.png"
+      }
+    },
+    "calib_HEAD_TILT": {
+      "per_person": [
+        {
+          "person": "DUC",
+          "n_frames": 2749,
+          "unknown_rate": 0.019643506729719897,
+          "good_bad_accuracy_decided": 0.7996289424860853,
+          "recall_GOOD_decided": 0.0,
+          "recall_BAD_decided": 1.0,
+          "f1_macro_5class_decided": 0.5211092781502049,
+          "good_bad_accuracy_all": 0.7839214259730811,
+          "accuracy_5class_all": 0.5874863586758822,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "p01",
+          "n_frames": 1326,
+          "unknown_rate": 0.11840120663650075,
+          "good_bad_accuracy_decided": 0.7271171941830624,
+          "recall_GOOD_decided": 0.9010238907849829,
+          "recall_BAD_decided": 0.6689497716894978,
+          "f1_macro_5class_decided": 0.6541671838595539,
+          "good_bad_accuracy_all": 0.6410256410256411,
+          "accuracy_5class_all": 0.5558069381598794,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "quang",
+          "n_frames": 4818,
+          "unknown_rate": 0.055832295558322954,
+          "good_bad_accuracy_decided": 0.9830732029017366,
+          "recall_GOOD_decided": 0.9351432880844646,
+          "recall_BAD_decided": 0.9912506433350489,
+          "f1_macro_5class_decided": 0.9162611993639175,
+          "good_bad_accuracy_all": 0.9281859692818597,
+          "accuracy_5class_all": 0.8582399335823994,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "son",
+          "n_frames": 1202,
+          "unknown_rate": 0.14143094841930118,
+          "good_bad_accuracy_decided": 0.9418604651162791,
+          "recall_GOOD_decided": 1.0,
+          "recall_BAD_decided": 0.9217731421121251,
+          "f1_macro_5class_decided": 0.789836765599128,
+          "good_bad_accuracy_all": 0.8086522462562395,
+          "accuracy_5class_all": 0.6821963394342762,
+          "frames_still_calibrating": 0
+        }
+      ],
+      "mean_std": {
+        "unknown_rate": [
+          0.0838269893359612,
+          0.048520137374057005
+        ],
+        "good_bad_accuracy_decided": [
+          0.8629199511717909,
+          0.10382262425561846
+        ],
+        "recall_GOOD_decided": [
+          0.7090417947173618,
+          0.4109063014820601
+        ],
+        "recall_BAD_decided": [
+          0.8954933892841679,
+          0.13426067878222397
+        ],
+        "f1_macro_5class_decided": [
+          0.720343606743201,
+          0.1477215614438608
+        ],
+        "good_bad_accuracy_all": [
+          0.7904463206342054,
+          0.10206955996079131
+        ],
+        "accuracy_5class_all": [
+          0.6709323924631093,
+          0.11771586792449429
+        ]
+      },
+      "confusion_matrix": {
+        "rows": [
+          "GOOD",
+          "FORWARD_HEAD",
+          "HEAD_TILT",
+          "LEAN_SIDE",
+          "LEAN_BACK"
+        ],
+        "cols": [
+          "GOOD",
+          "FORWARD_HEAD",
+          "HEAD_TILT",
+          "LEAN_SIDE",
+          "LEAN_BACK",
+          "UNKNOWN"
+        ],
+        "values": [
+          [
+            1149,
+            444,
+            35,
+            100,
+            33,
+            292
+          ],
+          [
+            272,
+            1419,
+            2,
+            162,
+            0,
+            110
+          ],
+          [
+            56,
+            5,
+            1075,
+            319,
+            6,
+            81
+          ],
+          [
+            52,
+            14,
+            325,
+            2539,
+            216,
+            135
+          ],
+          [
+            4,
+            0,
+            11,
+            82,
+            1125,
+            32
+          ]
+        ],
+        "png": "app_sim_cm_calib_HEAD_TILT.png"
+      }
+    },
+    "calib_LEAN_SIDE": {
+      "per_person": [
+        {
+          "person": "DUC",
+          "n_frames": 2749,
+          "unknown_rate": 0.019643506729719897,
+          "good_bad_accuracy_decided": 0.7996289424860853,
+          "recall_GOOD_decided": 0.0,
+          "recall_BAD_decided": 1.0,
+          "f1_macro_5class_decided": 0.5049224379447785,
+          "good_bad_accuracy_all": 0.7839214259730811,
+          "accuracy_5class_all": 0.5711167697344489,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "p01",
+          "n_frames": 1326,
+          "unknown_rate": 0.07541478129713423,
+          "good_bad_accuracy_decided": 0.6753670473083198,
+          "recall_GOOD_decided": 0.6155844155844156,
+          "recall_BAD_decided": 0.7027348394768134,
+          "f1_macro_5class_decided": 0.6418732263118925,
+          "good_bad_accuracy_all": 0.6244343891402715,
+          "accuracy_5class_all": 0.5475113122171946,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "quang",
+          "n_frames": 4818,
+          "unknown_rate": 0.05520963055209631,
+          "good_bad_accuracy_decided": 0.9184973637961336,
+          "recall_GOOD_decided": 0.5338865836791148,
+          "recall_BAD_decided": 0.9911203969704884,
+          "f1_macro_5class_decided": 0.8076515398660383,
+          "good_bad_accuracy_all": 0.8677874636778746,
+          "accuracy_5class_all": 0.7729348277293483,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "son",
+          "n_frames": 1202,
+          "unknown_rate": 0.18801996672212978,
+          "good_bad_accuracy_decided": 0.9385245901639344,
+          "recall_GOOD_decided": 1.0,
+          "recall_BAD_decided": 0.927797833935018,
+          "f1_macro_5class_decided": 0.7331631539331428,
+          "good_bad_accuracy_all": 0.762063227953411,
+          "accuracy_5class_all": 0.5990016638935108,
+          "frames_still_calibrating": 0
+        }
+      ],
+      "mean_std": {
+        "unknown_rate": [
+          0.08457197132527006,
+          0.06297458703964579
+        ],
+        "good_bad_accuracy_decided": [
+          0.8330044859386182,
+          0.10536485837170126
+        ],
+        "recall_GOOD_decided": [
+          0.5373677498158826,
+          0.3566940785793279
+        ],
+        "recall_BAD_decided": [
+          0.9054132675955799,
+          0.12028297469668285
+        ],
+        "f1_macro_5class_decided": [
+          0.6719025895139631,
+          0.11287688862986564
+        ],
+        "good_bad_accuracy_all": [
+          0.7595516266861595,
+          0.08742405211030252
+        ],
+        "accuracy_5class_all": [
+          0.6226411433936256,
+          0.08866547969166422
+        ]
+      },
+      "confusion_matrix": {
+        "rows": [
+          "GOOD",
+          "FORWARD_HEAD",
+          "HEAD_TILT",
+          "LEAN_SIDE",
+          "LEAN_BACK"
+        ],
+        "cols": [
+          "GOOD",
+          "FORWARD_HEAD",
+          "HEAD_TILT",
+          "LEAN_SIDE",
+          "LEAN_BACK",
+          "UNKNOWN"
+        ],
+        "values": [
+          [
+            768,
+            607,
+            4,
+            185,
+            229,
+            260
+          ],
+          [
+            231,
+            1468,
+            0,
+            187,
+            0,
+            79
+          ],
+          [
+            11,
+            117,
+            995,
+            354,
+            10,
+            55
+          ],
+          [
+            96,
+            93,
+            299,
+            2393,
+            179,
+            221
+          ],
+          [
+            6,
+            0,
+            10,
+            91,
+            1116,
+            31
+          ]
+        ],
+        "png": "app_sim_cm_calib_LEAN_SIDE.png"
+      }
+    },
+    "calib_LEAN_BACK": {
+      "per_person": [
+        {
+          "person": "DUC",
+          "n_frames": 2749,
+          "unknown_rate": 0.03201164059658058,
+          "good_bad_accuracy_decided": 0.8105975197294251,
+          "recall_GOOD_decided": 0.017543859649122806,
+          "recall_BAD_decided": 1.0,
+          "f1_macro_5class_decided": 0.31548381595098174,
+          "good_bad_accuracy_all": 0.7846489632593671,
+          "accuracy_5class_all": 0.5169152419061477,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "p01",
+          "n_frames": 1326,
+          "unknown_rate": 0.05957767722473605,
+          "good_bad_accuracy_decided": 0.5485164394546913,
+          "recall_GOOD_decided": 0.01715686274509804,
+          "recall_BAD_decided": 0.8069129916567342,
+          "f1_macro_5class_decided": 0.5029223755322108,
+          "good_bad_accuracy_all": 0.5158371040723982,
+          "accuracy_5class_all": 0.49924585218702866,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "quang",
+          "n_frames": 4818,
+          "unknown_rate": 0.06288916562889166,
+          "good_bad_accuracy_decided": 0.7729789590254706,
+          "recall_GOOD_decided": 0.014211886304909561,
+          "recall_BAD_decided": 0.929965249933173,
+          "f1_macro_5class_decided": 0.39127314127707485,
+          "good_bad_accuracy_all": 0.7243669572436696,
+          "accuracy_5class_all": 0.49605645496056455,
+          "frames_still_calibrating": 0
+        },
+        {
+          "person": "son",
+          "n_frames": 1202,
+          "unknown_rate": 0.1264559068219634,
+          "good_bad_accuracy_decided": 0.8523809523809524,
+          "recall_GOOD_decided": 1.0,
+          "recall_BAD_decided": 0.802547770700637,
+          "f1_macro_5class_decided": 0.7164762045158811,
+          "good_bad_accuracy_all": 0.7445923460898503,
+          "accuracy_5class_all": 0.7246256239600666,
+          "frames_still_calibrating": 0
+        }
+      ],
+      "mean_std": {
+        "unknown_rate": [
+          0.07023359756804293,
+          0.03460258433789128
+        ],
+        "good_bad_accuracy_decided": [
+          0.7461184676476349,
+          0.11749182031325457
+        ],
+        "recall_GOOD_decided": [
+          0.2622281521747826,
+          0.4259547239704538
+        ],
+        "recall_BAD_decided": [
+          0.8848565030726361,
+          0.08387899368214317
+        ],
+        "f1_macro_5class_decided": [
+          0.48153888431903713,
+          0.15114148025556665
+        ],
+        "good_bad_accuracy_all": [
+          0.6923613426663213,
+          0.10419962668958166
+        ],
+        "accuracy_5class_all": [
+          0.5592107932534518,
+          0.09583220294319457
+        ]
+      },
+      "confusion_matrix": {
+        "rows": [
+          "GOOD",
+          "FORWARD_HEAD",
+          "HEAD_TILT",
+          "LEAN_SIDE",
+          "LEAN_BACK"
+        ],
+        "cols": [
+          "GOOD",
+          "FORWARD_HEAD",
+          "HEAD_TILT",
+          "LEAN_SIDE",
+          "LEAN_BACK",
+          "UNKNOWN"
+        ],
+        "values": [
+          [
+            292,
+            1562,
+            0,
+            106,
+            0,
+            93
+          ],
+          [
+            35,
+            1763,
+            0,
+            83,
+            0,
+            84
+          ],
+          [
+            5,
+            379,
+            484,
+            545,
+            0,
+            129
+          ],
+          [
+            62,
+            349,
+            2,
+            2712,
+            0,
+            156
+          ],
+          [
+            477,
+            100,
+            186,
+            238,
+            93,
+            160
+          ]
+        ],
+        "png": "app_sim_cm_calib_LEAN_BACK.png"
+      }
+    }
+  }
+}
