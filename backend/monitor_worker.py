@@ -153,14 +153,13 @@ class MonitorWorker(QThread):
                 if not success or frame is None:
                     #ghi sổ
                     consecutive_failures += 1
-                    self.alert_policy.evaluate(False)
+                    self.alert_policy.mark_unknown()
                     #sai nhiều quá thì mách dev
                     if consecutive_failures >= 10:
                         self.error_occurred.emit("Mất hình ảnh camera. Kiểm tra kết nối và thử bắt đầu lại.")
                         break
                 else:
                     consecutive_failures = 0
-                    self.preview_now = time.monotonic()
                     preview_now = time.monotonic()
                     if (not self.preview_disabled.is_set() and preview_now >= next_preview_at):
                         height, width = frame.shape[:2]
@@ -172,9 +171,7 @@ class MonitorWorker(QThread):
                             QImage.Format.Format_BGR888,
                         ).copy()
                         self.frame_ready.emit(image)
-                        next_preview_at = max(
-                            next_preview_at + self.preview_interval,self.preview_now,
-                        )
+                        next_preview_at = preview_now + self.preview_interval
 
 
                     #xử lí CV và AI

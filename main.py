@@ -14,7 +14,8 @@ from ui.main_window import MainWindow
 from computer_vision.cv_pipeline import CVPipeline
 from AI_ML.posture6_service import Posture6Classifier
 from backend.paths import resource_path
-
+from backend.app_controller import AppController
+from backend.settings import SettingsRepository
 
 def main():
     app = QApplication(sys.argv)
@@ -27,11 +28,28 @@ def main():
     cv_pipeline = None   #chưa khởi tạo tìa nguyên nào , dùng None để kiểm tra khi giải phóng TN
     ai_engine = None
     try:
+        defaults = AppController.default_settings()
+        settings_repo = SettingsRepository()
+        settings_load_failed = False
+
+        try:
+            settings = settings_repo.load(defaults)
+        except (OSError, ValueError, TypeError):
+            settings = defaults
+            settings_load_failed = True
+
         cv_pipeline = CVPipeline()
+
         ai_engine = Posture6Classifier(
-            model_path=resource_path("models/posture6.joblib")
+            model_path=resource_path(settings.model_path)
         )
-        window = MainWindow (cv_pipeline, ai_engine)
+
+        window = MainWindow(
+            cv_pipeline,
+            ai_engine,
+            initial_settings=settings,
+            settings_load_failed=settings_load_failed
+        )
 
         if QSystemTrayIcon.isSystemTrayAvailable():
             app.setQuitOnLastWindowClosed(True)
@@ -78,7 +96,7 @@ def main():
             if ai_engine is not None:
                 close_ai = getattr(ai_engine, "close", None,)
                 if callable(close_ai):
-                    close_ai
+                    close_ai()
         finally:
             if cv_pipeline is not None:
                 cv_pipeline.close()

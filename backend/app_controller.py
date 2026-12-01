@@ -21,7 +21,7 @@ class AppController(QObject):
     posture_updated = Signal(object)
     warning_triggered = Signal(str)
 
-    def __init__(self, window, cv_pipeline, ai_engine):
+    def __init__(self, window, cv_pipeline, ai_engine, *, initial_settings = None, settings_load_failed = False):
         super().__init__(window)
 
         self.window = window
@@ -38,14 +38,18 @@ class AppController(QObject):
 
         # Lấy cấu hình mặc định từ AppController
         defaults = self.default_settings()
-        self._settings_load_failed = False
-        try:
-            # Ưu tiên JSON, thiếu thì dùng mặc định
-            self.settings = self.settings_repo.load(defaults)
+        self._settings_load_failed = settings_load_failed
 
-        except (OSError, ValueError, TypeError):
-            self._settings_load_failed = True
-            self.settings = defaults
+        if initial_settings is not None:
+            self.settings = initial_settings
+        else:
+            try:
+                self.settings = self.settings_repo.load(defaults)
+            except (OSError, ValueError, TypeError):
+                self._settings_load_failed = True
+                self.settings = defaults
+
+        if self._settings_load_failed:
             self.window.page_settings.save_message.setText(
                 "Không đọc được cài đặt đã lưu. Đang dùng giá trị mặc định."
             )
