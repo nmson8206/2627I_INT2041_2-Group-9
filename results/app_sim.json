@@ -5,16 +5,16 @@
   "cv": "LeaveOneGroupOut theo người",
   "n_frames": 10095,
   "persons": [
-    "DUC",
+    "p02",
     "p01",
-    "quang",
-    "son"
+    "p03",
+    "p04"
   ],
   "prefix_seconds": 8.0,
   "frame_level_reference": {
     "per_person": [
       {
-        "person": "DUC",
+        "person": "p02",
         "n_frames": 2749,
         "unknown_rate": 0.0,
         "good_bad_accuracy_decided": 0.9079665332848309,
@@ -36,7 +36,7 @@
         "accuracy_5class_all": 0.700603318250377
       },
       {
-        "person": "quang",
+        "person": "p03",
         "n_frames": 4818,
         "unknown_rate": 0.0,
         "good_bad_accuracy_decided": 0.9759236197592362,
@@ -47,7 +47,7 @@
         "accuracy_5class_all": 0.9026567040265671
       },
       {
-        "person": "son",
+        "person": "p04",
         "n_frames": 1202,
         "unknown_rate": 0.0,
         "good_bad_accuracy_decided": 0.8361064891846922,
@@ -93,7 +93,7 @@
     "calib_GOOD": {
       "per_person": [
         {
-          "person": "DUC",
+          "person": "p02",
           "n_frames": 2749,
           "unknown_rate": 0.044379774463441254,
           "good_bad_accuracy_decided": 0.8625808907499048,
@@ -117,7 +117,7 @@
           "frames_still_calibrating": 0
         },
         {
-          "person": "quang",
+          "person": "p03",
           "n_frames": 4818,
           "unknown_rate": 0.0365296803652968,
           "good_bad_accuracy_decided": 0.990090478242137,
@@ -129,7 +129,7 @@
           "frames_still_calibrating": 0
         },
         {
-          "person": "son",
+          "person": "p04",
           "n_frames": 1202,
           "unknown_rate": 0.04658901830282862,
           "good_bad_accuracy_decided": 0.8656195462478184,
@@ -235,7 +235,7 @@
     "calib_FORWARD_HEAD": {
       "per_person": [
         {
-          "person": "DUC",
+          "person": "p02",
           "n_frames": 2749,
           "unknown_rate": 0.04801746089487086,
           "good_bad_accuracy_decided": 0.8410393580435613,
@@ -259,7 +259,7 @@
           "frames_still_calibrating": 0
         },
         {
-          "person": "quang",
+          "person": "p03",
           "n_frames": 4818,
           "unknown_rate": 0.061851390618513906,
           "good_bad_accuracy_decided": 0.897787610619469,
@@ -271,7 +271,7 @@
           "frames_still_calibrating": 0
         },
         {
-          "person": "son",
+          "person": "p04",
           "n_frames": 1202,
           "unknown_rate": 0.23960066555740434,
           "good_bad_accuracy_decided": 0.8905908096280087,
@@ -377,7 +377,7 @@
     "calib_HEAD_TILT": {
       "per_person": [
         {
-          "person": "DUC",
+          "person": "p02",
           "n_frames": 2749,
           "unknown_rate": 0.019643506729719897,
           "good_bad_accuracy_decided": 0.7996289424860853,
@@ -401,7 +401,7 @@
           "frames_still_calibrating": 0
         },
         {
-          "person": "quang",
+          "person": "p03",
           "n_frames": 4818,
           "unknown_rate": 0.055832295558322954,
           "good_bad_accuracy_decided": 0.9830732029017366,
@@ -413,7 +413,7 @@
           "frames_still_calibrating": 0
         },
         {
-          "person": "son",
+          "person": "p04",
           "n_frames": 1202,
           "unknown_rate": 0.14143094841930118,
           "good_bad_accuracy_decided": 0.9418604651162791,
@@ -519,7 +519,7 @@
     "calib_LEAN_SIDE": {
       "per_person": [
         {
-          "person": "DUC",
+          "person": "p02",
           "n_frames": 2749,
           "unknown_rate": 0.019643506729719897,
           "good_bad_accuracy_decided": 0.7996289424860853,
@@ -543,7 +543,7 @@
           "frames_still_calibrating": 0
         },
         {
-          "person": "quang",
+          "person": "p03",
           "n_frames": 4818,
           "unknown_rate": 0.05520963055209631,
           "good_bad_accuracy_decided": 0.9184973637961336,
@@ -555,7 +555,7 @@
           "frames_still_calibrating": 0
         },
         {
-          "person": "son",
+          "person": "p04",
           "n_frames": 1202,
           "unknown_rate": 0.18801996672212978,
           "good_bad_accuracy_decided": 0.9385245901639344,
@@ -661,7 +661,7 @@
     "calib_LEAN_BACK": {
       "per_person": [
         {
-          "person": "DUC",
+          "person": "p02",
           "n_frames": 2749,
           "unknown_rate": 0.03201164059658058,
           "good_bad_accuracy_decided": 0.8105975197294251,
@@ -685,7 +685,7 @@
           "frames_still_calibrating": 0
         },
         {
-          "person": "quang",
+          "person": "p03",
           "n_frames": 4818,
           "unknown_rate": 0.06288916562889166,
           "good_bad_accuracy_decided": 0.7729789590254706,
@@ -697,7 +697,7 @@
           "frames_still_calibrating": 0
         },
         {
-          "person": "son",
+          "person": "p04",
           "n_frames": 1202,
           "unknown_rate": 0.1264559068219634,
           "good_bad_accuracy_decided": 0.8523809523809524,

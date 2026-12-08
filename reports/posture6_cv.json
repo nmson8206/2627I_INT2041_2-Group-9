@@ -8,10 +8,10 @@
   },
   "n_samples": 10095,
   "persons": [
-    "DUC",
+    "p02",
     "p01",
-    "quang",
-    "son"
+    "p03",
+    "p04"
   ],
   "trained_at": "2026-11-25 22:50:06",
   "model_path": "models\\posture6.joblib",

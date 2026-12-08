@@ -1,5 +1,5 @@
 Đánh giá mô phỏng app (2026-12-01 11:22:37), sinh bởi tools/evaluate_app.py
-Dữ liệu: 10095 khung, 4 người (DUC, p01, quang, son); mô hình logistic_regression; để riêng từng người.
+Dữ liệu: 10095 khung, 4 người (p02, p01, p03, p04); mô hình logistic_regression; để riêng từng người.
 Số liệu: trung bình ± độ lệch chuẩn theo người (4 fold). 'decided' = chỉ tính khung app không trả UNKNOWN; 'all' = UNKNOWN tính là sai.
 
 Kịch bản                         UNKNOWN  GOOD/BAD acc   recall GOOD    recall BAD      F1 5 lớp  GOOD/BAD all
@@ -11,10 +11,10 @@ calib_LEAN_SIDE              0.085±0.063   0.833±0.105   0.537±0.357   0.905�
 calib_LEAN_BACK              0.070±0.035   0.746±0.117   0.262±0.426   0.885±0.084   0.482±0.151   0.692±0.104
 
 Theo người, kịch bản calib_GOOD (F1 5 lớp, decided):
-  DUC      0.630  (UNKNOWN 0.044)
+  p02      0.630  (UNKNOWN 0.044)
   p01      0.703  (UNKNOWN 0.023)
-  quang    0.921  (UNKNOWN 0.037)
-  son      0.807  (UNKNOWN 0.047)
+  p03      0.921  (UNKNOWN 0.037)
+  p04      0.807  (UNKNOWN 0.047)
 
 Giới hạn: dữ liệu khoảng 4 khung/giây, 1280x720; app 15 khung/giây, ảnh thu nhỏ 640 px. Chỉ mô phỏng phần sau MediaPipe.
 

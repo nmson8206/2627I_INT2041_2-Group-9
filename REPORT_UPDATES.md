@@ -58,7 +58,7 @@ Bảng (chép từ `results/app_sim.txt`, trước khi sửa hiệu chỉnh):
 
 Ghi chú để người đọc không nhầm: F1 macro 0.766 ở đây là trung bình F1 của 4 người, còn 0.798 ở 3.1 tính gộp mọi khung; hai cách tính khác nhau nên không so trực tiếp. "GOOD/BAD acc" và "F1 5 lớp" chỉ tính trên khung app không trả UNKNOWN.
 
-F1 5 lớp theo người (calib_GOOD): DUC 0.630, p01 0.703, quang 0.921, son 0.807. Nên nêu rõ độ chênh này trong phần hạn chế.
+F1 5 lớp theo người (calib_GOOD): p02 0.630, p01 0.703, p03 0.921, p04 0.807. Nên nêu rõ độ chênh này trong phần hạn chế.
 
 ### 3.3 Cải tiến hiệu chỉnh và kết quả trước/sau (mới)
 

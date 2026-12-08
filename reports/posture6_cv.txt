@@ -1,5 +1,5 @@
 Mô hình tư thế: logistic_regression (2026-11-25 22:50:06)
-Dữ liệu: 10095 mẫu, người: DUC, p01, quang, son
+Dữ liệu: 10095 mẫu, người: p02, p01, p03, p04
 Kiểm định chéo: để riêng từng người
 F1 macro các mô hình: logistic_regression 0.798, svm_rbf 0.699, random_forest 0.665
 
@@ -26,7 +26,7 @@ LEAN_BACK        8          0         11         68       1167
 Nhận xét:
 - Gộp nhãn trước khi train: SHOULDER_LEAN vào LEAN_SIDE ("lệch người") vì mỗi người làm hai
   tư thế này một kiểu; SLOUCH vào FORWARD_HEAD ("cúi / gù người về trước") vì webcam đặt trước
-  mặt chỉ thấy từ vai trở lên: SLOUCH của son và DUC có feature gần như trùng FORWARD_HEAD,
+  mặt chỉ thấy từ vai trở lên: SLOUCH của p04 và p02 có feature gần như trùng FORWARD_HEAD,
   không tách được (trước khi gộp SLOUCH có recall 0 khi để riêng từng người).
 - Phân biệt được gù lưng cần thấy lưng/hông (camera nhìn nghiêng hoặc camera độ sâu): hướng phát triển.
 - Mốc hiệu chỉnh tính theo từng lần thu (file), giống app hiệu chỉnh lại mỗi phiên.
