@@ -100,6 +100,8 @@ Nguồn: `results/data_limits.txt` (`python tools/data_limits.py`) và `results/
 
 Đề xuất câu: "Nhờ hiệu chỉnh theo từng người và mọi đặc trưng đều chia cho độ rộng vai, mô hình không bị ảnh hưởng khi khoảng cách tới camera hoặc tỉ lệ khung thay đổi. Mô hình nhạy khi camera bị xoay, vì các góc nghiêng vai và mắt là góc tuyệt đối, và nhạy khi người dùng dịch chỗ ngồi sau khi đã hiệu chỉnh; khi đó nên hiệu chỉnh lại."
 
+**Đã thử và không giữ: góc nghiêng tương đối so với lúc hiệu chỉnh** (thử ngày 2026-12-08, không có trong code). Ba góc nghiêng (vai, mắt, cổ) được đo so với góc lúc hiệu chỉnh thay vì so với phương ngang của ảnh. Kết quả đánh giá từng khung khá hơn: F1 0.798 → 0.807; khi camera xoay 5 độ, F1 0.675 → 0.809. Nhưng khi mô phỏng đúng quy trình app thì kém đi: F1 5 lớp kịch bản calib_GOOD 0.765 → 0.756; hiệu chỉnh trong lúc đang nghiêng đầu 0.740 → 0.435, đang lệch người 0.727 → 0.446. Lý do là bước kiểm tra mốc không còn nhận ra được mốc lập lúc đang nghiêng (tỉ lệ loại lượt HEAD_TILT giảm từ 0.846 xuống 0.154). Có thể nêu đây là một đánh đổi khi bảo vệ: chịu được camera xoay thì phải đổi lại bằng việc không phát hiện được mốc hiệu chỉnh sai.
+
 **Kiểm chứng ngoài bằng MultiPosture.** Model của app gần như đoán mọi khung là HEAD_TILT (recall GOOD 0.000). Lý do là lệch miền dữ liệu: dataset dùng camera đặt chéo và tọa độ thế giới, nên lúc ngồi thẳng có góc nghiêng vai 9.5° (dữ liệu nhóm 1.9°) và tỉ lệ khoảng cách hai mắt / độ rộng vai 0.056 (dữ liệu nhóm 0.205). Phép thử này vì vậy không đo được độ chính xác trên người lạ. Nên nêu kết quả này như một hạn chế (model phụ thuộc vào cách đặt camera), không nêu như một con số độ chính xác.
 
 ## 4. Mục "Hạn chế" (thêm mới, gom từ `reports/*.txt` và `results/`)
