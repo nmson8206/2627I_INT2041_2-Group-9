@@ -320,6 +320,7 @@ class AppController(QObject):
         self._finish_session()
 
     def _finish_session(self):
+        save_error = None
         self.statistics_timer.stop()
         statistics = self.session_tracker.finish()
 
@@ -335,7 +336,12 @@ class AppController(QObject):
                     "alert_count": statistics.warning_count,
                 })
             except (OSError, sqlite3.Error):
-                self.window.history_notice = "Phiên đã kết thúc nhưng không lưu được lịch sử. Kiểm tra dung lượng và quyền ghi thư mục data."
+                save_error = (
+                    "Phiên theo dõi đã kết thúc nhưng không lưu được "
+                    "dữ liệu vào lịch sử. Cơ sở dữ liệu có thể đang bị "
+                    "khóa hoặc không có quyền ghi."
+                )
+                self.window.history_notice = save_error
                 self.window._load_history()
             else:
                 self.window.history_notice = ""
@@ -347,6 +353,9 @@ class AppController(QObject):
 
         self.window.set_monitoring(False)
         self.window.camera_selector.setEnabled(True)
+
+        if save_error is not None:
+            self.window.show_session_save_error(save_error)
 
     def get_session_history(self):
         return self.session_repo.get_all_sessions()

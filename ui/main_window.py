@@ -318,6 +318,16 @@ class MainWindow(QMainWindow):
         QTimer.singleShot(0, self._fit_appearance_layout)
 
     @Slot(str)
+    def show_session_save_error(self, message: str) -> None:
+        from PySide6.QtWidgets import QMessageBox
+
+        QMessageBox.warning(
+            self,
+            "Không lưu được phiên",
+            message
+        )
+    
+    @Slot(str)
     def show_error(self, message: str) -> None:
         """Hiện thông điệp cho người dùng do backend cung cấp, không tự retry.
 
