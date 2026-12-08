@@ -1,0 +1,57 @@
+\chapter{Bài toán}
+\label{chap:bai-toan}
+
+\section{Bối cảnh: tư thế xấu khi dùng máy tính}
+
+Học sinh, sinh viên và nhân viên văn phòng thường ngồi trước màn hình máy tính trong thời gian dài. Trong lúc tập trung vào công việc, người dùng dễ rơi vào các tư thế như cúi đầu về phía màn hình, đưa đầu ra trước (forward head posture), nghiêng đầu, lệch người sang một bên hoặc khom lưng (slouching). Duy trì các tư thế này trong thời gian dài có thể góp phần gây đau mỏi vai gáy và ảnh hưởng tới sức khoẻ cơ xương khớp.
+% source: README.md mục 1.2; reports/bao_cao1 (3).pdf mục 2
+Các nghiên cứu cơ sinh học cho thấy tải trọng lên cột sống cổ tăng khi góc cúi đầu tăng~\cite{hansraj2014}.
+\todo{Cần bổ sung: một nghiên cứu ergonomic về góc craniovertebral (CVA) / forward head posture đã được nhóm kiểm tra, làm cơ sở cho đặc trưng khoảng cách tai -- vai (gợi ý trong REPORT\_UPDATES.md mục 5).}
+
+Khó khăn chính không nằm ở việc người dùng không biết ngồi thẳng là tốt, mà ở chỗ họ \emph{không nhận ra} mình đang ngồi sai khi đang tập trung làm việc khác. Đây là một bài toán tương tác người máy điển hình: hệ thống phải giúp người dùng nhận biết trạng thái của chính họ (tăng khả năng quan sát trạng thái hệ thống, ở đây là trạng thái cơ thể) mà không làm gián đoạn công việc chính.
+
+\section{Hạn chế của các giải pháp hiện có}
+
+Báo cáo bài tập lớn 1 của nhóm đã nêu hai hạn chế mà PostureAI hướng tới khắc phục:
+% source: reports/bao_cao1 (3).pdf mục 2 "Hạn chế của các giải pháp hiện có"
+\begin{itemize}
+  \item \textbf{Thiếu tiện dụng khi làm việc song song:} nhiều phần mềm yêu cầu mở cửa sổ trực tiếp, chưa tối ưu để chạy nền (background) hoặc thu nhỏ vào khay hệ thống (system tray).
+  \item \textbf{Tốn tài nguyên phần cứng:} ứng dụng thị giác máy tính thường xử lý khung hình liên tục với tần suất cao, gây nóng máy và hao pin trên máy tính xách tay.
+\end{itemize}
+Chương~\ref{chap:lien-quan} so sánh chi tiết hơn các hướng tiếp cận hiện có.
+
+\section{Mục tiêu}
+
+Mục tiêu của đề tài là xây dựng ứng dụng desktop PostureAI với các yêu cầu:
+% source: README.md mục 1.3
+\begin{enumerate}
+  \item Theo dõi tư thế ngồi theo thời gian thực bằng webcam.
+  \item Dùng thị giác máy tính để trích xuất điểm mốc cơ thể và học máy để phân loại tư thế.
+  \item Đưa ra lời nhắc phù hợp với từng loại tư thế, đồng thời hạn chế cảnh báo liên tục gây phiền nhiễu.
+  \item Thống kê quá trình sử dụng theo phiên và lưu lịch sử.
+  \item Tối ưu tài nguyên để ứng dụng có thể hoạt động nền.
+  \item Bảo vệ quyền riêng tư bằng cách xử lý hoàn toàn trên thiết bị, không lưu video.
+\end{enumerate}
+
+Về mặt tương tác người máy, các mục tiêu trên được diễn giải thành ba câu hỏi thiết kế: (i) phản hồi về tư thế nên được trình bày thế nào để người dùng hiểu ngay; (ii) khi nào nên nhắc và nhắc bao nhiêu lần để có ích mà không gây phiền; (iii) làm sao để người dùng luôn kiểm soát được camera và dữ liệu của mình.
+
+\section{Phạm vi}
+
+\paragraph{Trong phạm vi.}
+\begin{itemize}
+  \item Một người ngồi trước webcam đặt phía trước mặt (webcam tích hợp hoặc camera USB), trên Windows 10/11. % source: README.md mục 7.1
+  \item Năm nhãn tư thế: GOOD, FORWARD\_HEAD (cúi hoặc gù người về trước), HEAD\_TILT (nghiêng đầu), LEAN\_SIDE (lệch người) và LEAN\_BACK (ngả ra sau). Ứng dụng quy về ba trạng thái tổng quát GOOD, BAD và UNKNOWN. % source: AI_ML/posture6_service.py (dòng 1-12); README.md mục 2.1, 6.2
+  \item Đánh giá vùng đầu, cổ và vai, vì webcam trước mặt chỉ thấy từ vai trở lên. % source: reports/posture6_cv.txt (phần Nhận xét)
+\end{itemize}
+
+\paragraph{Ngoài phạm vi.}
+\begin{itemize}
+  \item PostureAI là công cụ hỗ trợ hình thành thói quen, \textbf{không} phải thiết bị y tế hay công cụ chẩn đoán. Giao diện ghi rõ điều này ở chân trang. % source: README.md mục 13.1; ui/footer.py (dòng 20-22)
+  \item Không phân biệt gù lưng với đưa đầu ra trước: nhãn SLOUCH được gộp vào FORWARD\_HEAD. % source: reports/posture6_cv.txt; train_posture_model.py
+  \item Không xử lý nhiều người trong khung hình và không đánh giá góc đặt camera khác. % source: IMPROVEMENTS.md mục 3
+  \item Chưa hỗ trợ macOS, Linux (chưa được xác nhận tương thích). % source: README.md mục 7.1
+\end{itemize}
+
+\section{Cấu trúc báo cáo}
+
+Chương~\ref{chap:lien-quan} khảo sát các giải pháp và phương pháp ước lượng tư thế. Chương~\ref{chap:nhu-cau} phân tích người dùng và yêu cầu. Chương~\ref{chap:thiet-ke} trình bày thiết kế tương tác và ánh xạ vào các nguyên tắc HCI. Chương~\ref{chap:kien-truc} và~\ref{chap:trien-khai} mô tả kiến trúc và triển khai. Chương~\ref{chap:thuc-nghiem} báo cáo kết quả thực nghiệm. Chương~\ref{chap:han-che} nêu hạn chế, và Chương~\ref{chap:phan-cong} trình bày phân công và đóng góp thực tế của các thành viên.

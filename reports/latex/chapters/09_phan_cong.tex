@@ -1,0 +1,94 @@
+\chapter{Phân công và đóng góp thực tế}
+\label{chap:phan-cong}
+
+\section{Phân công theo kế hoạch}
+
+Bảng~\ref{tab:phan-cong} chép lại phân công vai trò đã thống nhất trong báo cáo bài tập lớn 1 và tài liệu hướng dẫn môi trường của nhóm.
+
+\begin{table}[H]
+\centering
+\caption{Phân công vai trò theo kế hoạch}
+\label{tab:phan-cong}
+\small
+\begin{tabularx}{\textwidth}{@{}L{3.4cm}L{1.9cm}L{2.8cm}Y@{}}
+\toprule
+\textbf{Thành viên} & \textbf{MSSV} & \textbf{Vai trò} & \textbf{Nhiệm vụ chính} \\
+\midrule
+Nguyễn Minh Sơn & 24021614 & Thị giác máy tính & Thu nhận, tiền xử lý khung hình; pipeline camera OpenCV; tích hợp điểm mốc MediaPipe; kiểm thử dưới các điều kiện ánh sáng, góc quay \\ % source: reports/HUONG_DAN_MOI_TRUONG_VA_PHAN_CONG.md mục 1.1
+Ngô Nguyễn Nhật Minh & 24021566 & AI / Học máy & Thu thập, tiền xử lý dữ liệu; mô hình baseline; huấn luyện, tinh chỉnh bộ phân loại; đánh giá Precision, Recall, F1, sai số điểm mốc \\ % source: reports/HUONG_DAN_MOI_TRUONG_VA_PHAN_CONG.md mục 1.1
+Trịnh Thiên Quang & 24021611 & UI/UX \& Phân tích & Thiết kế, lập trình giao diện PySide6; hiển thị video; luồng điều khiển bật/tắt/tạm dừng; trực quan hoá thống kê; khảo sát trải nghiệm người dùng \\ % source: reports/HUONG_DAN_MOI_TRUONG_VA_PHAN_CONG.md mục 1.1
+Lại Tuấn Đức & 24021414 & Tích hợp \& Backend & Kiến trúc tổng thể; kết nối AI/CV với giao diện; cấu hình và thống kê phiên (SQLite); tối ưu chạy nền; đóng gói, quản trị mã nguồn \\ % source: reports/HUONG_DAN_MOI_TRUONG_VA_PHAN_CONG.md mục 1.1
+\bottomrule
+\end{tabularx}
+\end{table}
+% source: reports/HUONG_DAN_MOI_TRUONG_VA_PHAN_CONG.md mục 1.1; reports/bao_cao1 (3).pdf mục 10
+
+\section{Đóng góp thực tế theo lịch sử Git}
+
+\subsection{Cách tính}
+Số liệu được tính trên toàn bộ các nhánh của repo (\code{--all}) tại commit \code{6cb59ad}, ngày 2026-12-08, bằng hai lệnh: % source: reports/latex/data/git_stats.txt
+\begin{itemize}
+  \item \code{git shortlog -sn --all}: số commit theo tên tác giả, \emph{tính cả} commit merge;
+  \item \code{git log --all --no-merges --numstat}: số commit không phải merge, số dòng thêm/xoá và thư mục được sửa. Cột “trừ dữ liệu” bỏ các tệp trong \file{data/}, \file{models/} và mọi tệp \file{.csv}, \file{.json}, vì tệp dữ liệu điểm mốc có hàng nghìn dòng và làm sai lệch so sánh.
+\end{itemize}
+Tên tác giả trong Git là tên tài khoản (username) do từng người tự đặt, có thể là bí danh. Báo cáo giữ nguyên username và \textbf{không} tự ghép username với họ tên thành viên.
+\todo{Cần bổ sung: nhóm điền họ tên thành viên tương ứng với từng username Git: Minh, copycat, nmson8206, delingzz, TrinhThienQuang, Trịnh Thiên Quang (hai tên cuối có thể là cùng một người hoặc không; nhóm xác nhận).}
+
+\begin{table}[H]
+\centering
+\caption{Số commit và số dòng thay đổi theo tác giả Git (mọi nhánh)}
+\label{tab:git-stats}
+\scriptsize
+\begin{tabular}{@{}lrrrrrrl@{}}
+\toprule
+\multirow{2}{*}{\textbf{Username}} & \textbf{Commit} & \textbf{Commit} & \multicolumn{2}{c}{\textbf{Tất cả tệp}} & \multicolumn{2}{c}{\textbf{Trừ dữ liệu}} & \multirow{2}{*}{\textbf{Thời gian commit}} \\ % source: reports/latex/data/git_stats.txt (git shortlog -sn --all
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & \textbf{(shortlog)} & \textbf{(không merge)} & \textbf{+} & \textbf{$-$} & \textbf{+} & \textbf{$-$} & \\
+\midrule
+Minh              & 48 & 39 & 20,582 & 10,190 & 6,120 & 782   & 2026-10-25 -- 2026-12-08 \\ % source: reports/latex/data/git_stats.txt (git shortlog -sn --all
+copycat           & 32 & 28 & 11,879 & 1,090  & 7,411 & 1,026 & 2026-10-22 -- 2026-12-08 \\ % source: reports/latex/data/git_stats.txt (git shortlog -sn --all
+nmson8206         & 29 & 15 & 3,024  & 79     & 1,818 & 79    & 2026-10-08 -- 2026-11-25 \\ % source: reports/latex/data/git_stats.txt (git shortlog -sn --all
+delingzz          & 25 & 14 & 1,600  & 536    & 1,600 & 536   & 2026-10-27 -- 2026-12-08 \\ % source: reports/latex/data/git_stats.txt (git shortlog -sn --all
+TrinhThienQuang   & 22 & 17 & 9,751  & 993    & 4,923 & 993   & 2026-10-17 -- 2026-11-22 \\ % source: reports/latex/data/git_stats.txt (git shortlog -sn --all
+Trịnh Thiên Quang & 1  & 1  & 0      & 7      & 0     & 0     & 2026-10-20 \\ % source: reports/latex/data/git_stats.txt (git shortlog -sn --all
+\midrule
+\textbf{Tổng}     & \textbf{157} & \textbf{114} & & & & & \\ % source: reports/latex/data/git_stats.txt (git shortlog -sn --all
+\bottomrule
+\end{tabular}
+\end{table}
+% source: reports/latex/data/git_stats.txt (git shortlog -sn --all; git log --all --no-merges --numstat; khoảng thời gian từ git log --all --date=short)
+% source (tổng): git log --all --oneline | wc -l = 157; git log --all --no-merges --oneline | wc -l = 114 (chạy 2026-12-08)
+
+Lưu ý khi đọc Bảng~\ref{tab:git-stats}:
+\begin{itemize}
+  \item Số dòng xoá lớn của Minh chủ yếu đến từ commit ẩn danh dữ liệu (\code{c65b618}), đổi tên các tệp dữ liệu điểm mốc sang mã p02--p04: thao tác đổi tên được Git tính là xoá và thêm lại (riêng commit này có 8,977 dòng thêm và 8,977 dòng xoá). % source: git show --numstat c65b618 (chạy 2026-12-08); git log --all (commit c65b618, tác giả Minh); reports/latex/data/git_stats.txt (Minh | data | 19680)
+  \item Số commit theo \code{shortlog} gồm cả commit merge (ví dụ merge pull request), nên chênh với cột “không merge”.
+  \item Số dòng không phản ánh trực tiếp khối lượng hay chất lượng công việc (ví dụ thu dữ liệu, thiết kế, kiểm thử thủ công, viết báo cáo không thể hiện qua Git).
+\end{itemize}
+
+\subsection{Module chính mỗi tác giả đã sửa}
+
+\begin{table}[H]
+\centering
+\caption{Thư mục có nhiều dòng thay đổi nhất theo tác giả Git (commit không merge, tổng dòng thêm + xoá)}
+\label{tab:git-modules}
+\small
+\begin{tabularx}{\textwidth}{@{}L{3cm}Y@{}}
+\toprule
+\textbf{Username} & \textbf{Thư mục (dòng thêm + xoá)} \\
+\midrule
+Minh & \file{AI\_ML/} (3,525), \file{results/} (2,667), \file{reports/} (2,012), tệp gốc như \file{train\_posture\_model.py}, \file{*.md} (1,539), \file{tests/} (883), \file{tools/} (420); dữ liệu \file{data/} (19,680) \\ % source: reports/latex/data/git_stats.txt (phần "tác giả | thư mục cấp 1 | số lần sửa file | tổng dòng thêm+xoá")
+copycat & \file{backend/} (3,044), \file{benchmarks/} (1,991), \file{tests/} (1,937), tệp gốc (1,147), \file{AI\_ML/} (896), \file{computer\_vision/} (562), \file{reports/} (326), \file{ui/} (237), \file{.github/} (54); dữ liệu \file{data/} (2,752) \\ % source: reports/latex/data/git_stats.txt (phần "tác giả | thư mục cấp 1 | số lần sửa file | tổng dòng thêm+xoá")
+nmson8206 & \file{tests/} (809), \file{computer\_vision/} (423), tệp gốc (270), \file{backend/} (179), \file{docs/} (111), \file{tools/} (77); dữ liệu \file{data/} (1,206) \\ % source: reports/latex/data/git_stats.txt (phần "tác giả | thư mục cấp 1 | số lần sửa file | tổng dòng thêm+xoá")
+delingzz & \file{backend/} (1,257), tệp gốc (877), \file{computer\_vision/} (2) \\ % source: reports/latex/data/git_stats.txt (phần "tác giả | thư mục cấp 1 | số lần sửa file | tổng dòng thêm+xoá")
+TrinhThienQuang & \file{ui/} (4,688), \file{tests/} (845), \file{backend/} (183), \file{docs/} (164), tệp gốc (36); dữ liệu \file{data/} (4,821) \\ % source: reports/latex/data/git_stats.txt (phần "tác giả | thư mục cấp 1 | số lần sửa file | tổng dòng thêm+xoá")
+Trịnh Thiên Quang & \file{.vscode/} (7) \\ % source: reports/latex/data/git_stats.txt (phần "tác giả | thư mục cấp 1 | số lần sửa file | tổng dòng thêm+xoá")
+\bottomrule
+\end{tabularx}
+\end{table}
+% source: reports/latex/data/git_stats.txt (phần "tác giả | thư mục cấp 1 | số lần sửa file | tổng dòng thêm+xoá")
+
+\section{Đối chiếu kế hoạch và thực tế}
+Theo Bảng~\ref{tab:git-modules}, phần lớn thay đổi của mỗi tài khoản tập trung vào một module: \code{TrinhThienQuang} ở \file{ui/}, \code{Minh} ở \file{AI\_ML/} và các kết quả đánh giá, \code{nmson8206} ở \file{computer\_vision/} và test tương ứng, \code{copycat} và \code{delingzz} ở \file{backend/}; \code{copycat} còn đóng góp phần benchmark, CI và nhiều test. % source: reports/latex/data/git_stats.txt
+Việc đối chiếu các tài khoản này với vai trò trong Bảng~\ref{tab:phan-cong} cần nhóm xác nhận, vì báo cáo không suy đoán chủ tài khoản.
+\todo{Cần bổ sung: bảng đối chiếu cuối cùng “Thành viên -- Username -- Vai trò kế hoạch -- Đóng góp thực tế -- Tỷ lệ đóng góp (\%) do nhóm thống nhất”, có xác nhận của các thành viên.}

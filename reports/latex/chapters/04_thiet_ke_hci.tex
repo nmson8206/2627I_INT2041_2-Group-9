@@ -1,0 +1,218 @@
+\chapter{Thiết kế tương tác người máy}
+\label{chap:thiet-ke}
+
+Chương này mô tả giao diện thật của PostureAI dựa trên mã nguồn trong thư mục \file{ui/}, luồng tương tác chính (hiệu chỉnh $\rightarrow$ theo dõi $\rightarrow$ cảnh báo), cơ chế cảnh báo, và đối chiếu từng quyết định thiết kế với các nguyên tắc HCI.
+
+\todo{Cần bổ sung: ảnh chụp màn hình thật của ba trang (Theo dõi, Lịch sử \& Thống kê, Cài đặt) ở chế độ sáng và tối, đặt vào figures/. Repo hiện không có ảnh chụp giao diện nên Hình 4.1 chỉ là phác thảo bố cục dựng lại từ mã nguồn.}
+
+\section{Tổ chức màn hình}
+
+Cửa sổ chính (\code{MainWindow}, kích thước tối thiểu 1040$\times$680, mặc định 1280$\times$820) gồm bốn vùng cố định: % source: ui/main_window.py (dòng 93-94)
+\begin{itemize}
+  \item \textbf{Thanh điều hướng bên trái} (\code{SidebarWidget}): ba nút Theo dõi, Thống kê, Cài đặt, mỗi nút có biểu tượng thường và biểu tượng khi được chọn, có tooltip; thanh có thể thu gọn thành dải biểu tượng bằng nút hamburger. % source: ui/sidebar.py (dòng 95, 133-176)
+  \item \textbf{Đầu trang} (\code{HeaderWidget}): tiêu đề, mô tả ngắn của trang hiện tại và huy hiệu trạng thái camera (ví dụ “Camera chưa kết nối”, “Đang nhận video”). % source: ui/header.py (dòng 49, 56-66); ui/main_window.py (dòng 225-248)
+  \item \textbf{Vùng nội dung} (\code{QStackedWidget}) chứa ba trang. % source: ui/main_window.py (dòng 119-132)
+  \item \textbf{Chân trang}: dòng “Ứng dụng hỗ trợ hình thành thói quen; không thay thế tư vấn y tế.” và số phiên bản. % source: ui/footer.py (dòng 20-27)
+\end{itemize}
+
+\subsection{Trang Theo dõi}
+Trang chia hai cột: bên trái là thẻ video (\code{VideoCardWidget}) chiếm phần lớn chiều rộng, bên phải là thẻ trạng thái (\code{StatusCardWidget}) rộng cố định 290 px. % source: ui/main_window.py (dòng 174-190)
+\begin{itemize}
+  \item \textbf{Thẻ video}: tiêu đề “Hình ảnh camera”, hộp chọn camera, khung hình giữ đúng tỷ lệ (không cắt, không kéo giãn), một nút hành động chính đổi nhãn theo trạng thái (Bắt đầu theo dõi / Tạm dừng / Tiếp tục) và nút “Kết thúc”. % source: ui/video_card.py (dòng 66-130, 174, 209-228)
+  \item \textbf{Thẻ trạng thái}: khối “Trạng thái tư thế” đổi màu nền theo kết quả (xanh lá: phù hợp; vàng: cần điều chỉnh; đỏ: lỗi), tên tư thế, lời khuyên cụ thể, độ tin cậy mô hình; khối “Nhắc nhở”; khối “Phiên theo dõi” (thời gian, tỷ lệ phù hợp, số lần nhắc); và dòng “Camera chỉ hoạt động khi theo dõi. Ứng dụng không lưu video.” % source: ui/status_card.py (dòng 38-99, 111-135); ui/style.qss (dòng 326-345)
+\end{itemize}
+
+\subsection{Trang Lịch sử \& Thống kê}
+Thanh công cụ có bộ lọc khoảng thời gian (Tất cả phiên, Hôm nay, 7 ngày, 30 ngày) và nút “Xuất CSV”; bốn thẻ chỉ số (Số phiên, Thời gian theo dõi, Tỷ lệ phù hợp, Lần nhắc); thẻ “Phân bố thời gian” với ba thanh Phù hợp / Cần điều chỉnh / Chưa đủ dữ liệu; và bảng lịch sử phiên. Đầu trang giải thích rằng tỷ lệ phù hợp tính trên tổng thời gian, kể cả thời gian chưa đủ dữ liệu. % source: ui/analytics_page.py (dòng 64-211); ui/main_window.py (dòng 238-241)
+
+\subsection{Trang Cài đặt}
+Gồm bốn nhóm: Giao diện (chủ đề Sáng/Tối/Theo hệ thống, cỡ chữ Tiêu chuẩn/Lớn), Nhắc nhở (thời gian trước khi nhắc, khoảng cách giữa các lần nhắc, đơn vị giây, từ 1 đến 3600), Kết thúc phiên (xác nhận trước khi thoát) và Khác (khôi phục mặc định, không xoá lịch sử). % source: ui/settings_page.py (dòng 58-112)
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  box/.style={draw,rounded corners=2pt,fill=gray!8},
+  lbl/.style={font=\scriptsize,align=center},
+  btn/.style={draw,rounded corners=2pt,fill=blue!15,font=\scriptsize,minimum height=0.45cm}
+]
+  % Khung cửa sổ
+  \draw[thick] (0,0) rectangle (15,9);
+  % Sidebar
+  \draw[box,fill=gray!20] (0,0) rectangle (2.2,9);
+  \node[lbl] at (1.1,8.5) {\textbf{CỘT SỐNG}\\\textbf{VÀNG}};
+  \node[lbl] at (1.1,7.2) {[icon] Theo dõi};
+  \node[lbl] at (1.1,6.5) {[icon] Thống kê};
+  \node[lbl] at (1.1,1.0) {[icon] Cài đặt};
+  % Header
+  \node[lbl,anchor=west] at (2.5,8.5) {\textbf{Theo dõi tư thế ngồi}};
+  \node[lbl,anchor=west] at (2.5,8.05) {Giữ tư thế thoải mái trong lúc học tập và làm việc.};
+  \draw[rounded corners=6pt,fill=green!15] (11.8,8.25) rectangle (14.7,8.75);
+  \node[lbl] at (13.25,8.5) {Đang nhận video};
+  % Thẻ video
+  \draw[box] (2.5,1.0) rectangle (11.0,7.6);
+  \node[lbl,anchor=west] at (2.7,7.3) {\textbf{Hình ảnh camera}};
+  \draw (8.6,7.1) rectangle (10.8,7.5); \node[lbl] at (9.7,7.3) {Webcam tích hợp $\triangledown$};
+  \draw[fill=gray!30] (2.8,2.0) rectangle (10.7,6.9);
+  \node[lbl] at (6.75,4.45) {Khung hình camera\\(giữ tỷ lệ, tối đa 10 FPS xem trước)};
+  \node[btn,minimum width=2.6cm] at (5.0,1.45) {Tạm dừng};
+  \node[btn,fill=red!12,minimum width=2.0cm] at (8.0,1.45) {Kết thúc};
+  % Thẻ trạng thái
+  \draw[box] (11.3,1.0) rectangle (14.7,7.6);
+  \node[lbl,anchor=west] at (11.5,7.3) {\textbf{Trạng thái tư thế}};
+  \draw[rounded corners=3pt,fill=yellow!20] (11.5,5.4) rectangle (14.5,7.0);
+  \node[lbl] at (13.0,6.2) {\textbf{Cúi / gù người về trước}\\Đầu và người đang cúi...\\{\tiny Độ tin cậy mô hình: ...\%}};
+  \draw[rounded corners=3pt,fill=yellow!10] (11.5,4.1) rectangle (14.5,5.2);
+  \node[lbl] at (13.0,4.65) {\textbf{Đến lúc chỉnh tư thế}\\lời nhắc từ backend};
+  \node[lbl,anchor=west] at (11.5,3.7) {\textbf{Phiên theo dõi}};
+  \node[lbl,anchor=west] at (11.5,3.0) {Thời gian theo dõi ...\\Tỷ lệ phù hợp ...\\Lần nhắc ...};
+  \node[lbl,anchor=west,text width=3.0cm] at (11.5,1.6) {\tiny Camera chỉ hoạt động khi theo dõi. Ứng dụng không lưu video.};
+  % Footer
+  \node[lbl,anchor=west] at (2.5,0.5) {Ứng dụng hỗ trợ hình thành thói quen; không thay thế tư vấn y tế.};
+  \node[lbl,anchor=east] at (14.7,0.5) {v1.0.0};
+\end{tikzpicture}
+\caption[Phác thảo bố cục trang Theo dõi]{Phác thảo bố cục trang Theo dõi, dựng lại từ \file{ui/main\_window.py}, \file{ui/video\_card.py}, \file{ui/status\_card.py} (không phải ảnh chụp màn hình).}
+\label{fig:wireframe}
+\end{figure}
+
+\section{Luồng tương tác: hiệu chỉnh, theo dõi, cảnh báo}
+
+\subsection{Máy trạng thái của phiên theo dõi}
+Bộ điều khiển \code{AppController} quản lý phiên bằng các trạng thái IDLE, STARTING, RUNNING, STOPPING và PAUSED; giao diện chỉ đổi hiển thị khi backend xác nhận trạng thái mới (ví dụ nút chuyển sang “Đang kết nối…” rồi mới thành “Tạm dừng” khi camera đã mở). Nhờ đó người dùng không thể bấm bắt đầu hai lần hay thao tác khi camera đang được giải phóng. % source: backend/app_controller.py (dòng 210-300); ui/video_card.py (dòng 209-228); ui/main_window.py (dòng 289-318)
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.0cm and 1.6cm,
+  st/.style={draw,rounded corners=3pt,fill=blue!8,minimum width=2.3cm,minimum height=0.8cm,font=\small},
+  ar/.style={-{Stealth[length=2.2mm]},thick},
+  el/.style={font=\scriptsize,midway,fill=white,inner sep=1pt}
+]
+  \node[st] (idle) {IDLE};
+  \node[st,right=of idle] (starting) {STARTING};
+  \node[st,right=of starting] (running) {RUNNING};
+  \node[st,below=1.6cm of running] (stopping) {STOPPING};
+  \node[st,below=1.6cm of starting] (paused) {PAUSED};
+  \draw[ar] (idle) -- node[el,above]{Bắt đầu} (starting);
+  \draw[ar] (starting) -- node[el,above]{camera mở} (running);
+  \draw[ar] (running) -- node[el,right]{Tạm dừng / Kết thúc / lỗi} (stopping);
+  \draw[ar] (stopping) -- node[el,below]{luồng dừng (tạm dừng)} (paused);
+  \draw[ar] (paused) -- node[el,left]{Tiếp tục} (starting);
+  \draw[ar] (stopping.south) |- ++(0,-0.6) -| node[el,pos=0.25,below]{luồng dừng (kết thúc): lưu phiên} (idle.south);
+\end{tikzpicture}
+\caption{Máy trạng thái phiên theo dõi trong \file{backend/app\_controller.py}}
+\label{fig:state-machine}
+\end{figure}
+
+\subsection{Luồng hiệu chỉnh, theo dõi và cảnh báo}
+
+Hình~\ref{fig:flow} tóm tắt luồng chính.
+\begin{enumerate}
+  \item \textbf{Hiệu chỉnh.} Khi bắt đầu hoặc tiếp tục phiên, bộ phân loại được đặt lại và lấy 15 khung (tối đa 4 giây) mà luật dự phòng cho là ngồi thẳng để lập mốc cá nhân. Trong lúc này ứng dụng trả UNKNOWN kèm lời nhắc “Đang hiệu chỉnh, hãy ngồi thẳng vài giây.”, không tính vào thống kê GOOD/BAD và không gây cảnh báo. % source: AI_ML/posture6_service.py (dòng 14-24, 79, 83-84)
+  \item \textbf{Kiểm tra mốc.} Nếu xác suất GOOD trung bình của các khung hiệu chỉnh dưới 0.4, mốc bị bỏ và người dùng được nhắc ngồi thẳng để hiệu chỉnh lại; đến lần thứ 3 thì nhận mốc để không bị kẹt. % source: AI_ML/posture6_service.py (dòng 80-81, 89-90, 223-228)
+  \item \textbf{Theo dõi.} Mỗi khung được phân loại, xác suất được lấy trung bình trong 2 giây (tối thiểu 3 mẫu); nếu bên thắng (GOOD so với tổng các tư thế xấu) dưới 0.6 thì trả UNKNOWN thay vì đoán. % source: AI_ML/posture6_service.py (dòng 91-93, 233-253)
+  \item \textbf{Cảnh báo.} Chính sách cảnh báo (Mục~\ref{sec:alert-policy}) quyết định khi nào phát lời nhắc lên thẻ trạng thái và khay hệ thống.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm,
+  pr/.style={draw,rounded corners=3pt,fill=blue!8,text width=4.2cm,align=center,font=\small,minimum height=0.8cm},
+  dc/.style={draw,diamond,aspect=2.4,fill=yellow!15,text width=2.3cm,align=center,font=\scriptsize,inner sep=1pt},
+  ui/.style={draw,rounded corners=3pt,fill=green!10,text width=3.6cm,align=center,font=\scriptsize},
+  ar/.style={-{Stealth[length=2.2mm]},thick}
+]
+  \node[pr] (start) {Bắt đầu / Tiếp tục phiên\\\code{recalibrate()}};
+  \node[pr,below=of start] (calib) {Thu 15 khung “ngồi thẳng” (tối đa 4 s)};
+  \node[dc,below=of calib] (check) {P(GOOD) TB\\$\geq 0.4$ hoặc lần thứ 3?};
+  \node[pr,below=0.7cm of check] (track) {Phân loại từng khung, làm mượt 2 s};
+  \node[dc,below=of track] (conf) {max(P) $\geq 0.6$?};
+  \node[pr,below=0.7cm of conf] (policy) {AlertPolicy: BAD liên tục $\geq T$ và đã qua cooldown?};
+  \node[ui,right=1.3cm of calib] (ui1) {UI: “Đang hiệu chỉnh, hãy ngồi thẳng vài giây.”};
+  \node[ui,right=1.3cm of check] (ui2) {UI: “Chưa nhận ra tư thế ngồi thẳng...” (hiệu chỉnh lại)};
+  \node[ui,right=1.3cm of conf] (ui3) {UI: “Chưa đủ dữ liệu” (UNKNOWN)};
+  \node[ui,right=1.3cm of policy] (ui4) {Thẻ “Đến lúc chỉnh tư thế” + thông báo khay hệ thống};
+  \node[ui,left=1.3cm of track] (ui5) {UI: “Tư thế phù hợp” hoặc tên tư thế + lời khuyên};
+  \draw[ar] (start) -- (calib);
+  \draw[ar] (calib) -- (check);
+  \draw[ar] (check) -- node[right,font=\scriptsize]{có} (track);
+  \draw[ar] (check) -- node[above,font=\scriptsize]{không} (ui2);
+  \draw[ar] (ui2.north) -- (ui2.north |- calib.east) -- (calib.east);
+  \draw[ar,dashed] (calib) -- (ui1);
+  \draw[ar] (track) -- (conf);
+  \draw[ar] (conf) -- node[above,font=\scriptsize]{không} (ui3);
+  \draw[ar] (conf) -- node[right,font=\scriptsize]{có} (policy);
+  \draw[ar,dashed] (track) -- (ui5);
+  \draw[ar] (policy) -- node[above,font=\scriptsize]{có} (ui4);
+\end{tikzpicture}
+\caption{Luồng hiệu chỉnh $\rightarrow$ theo dõi $\rightarrow$ cảnh báo (theo \file{AI\_ML/posture6\_service.py} và \file{backend/alert\_policy.py})}
+\label{fig:flow}
+\end{figure}
+
+\section{Cơ chế cảnh báo (alert policy)}
+\label{sec:alert-policy}
+
+Mục tiêu của cơ chế cảnh báo là nhắc đúng lúc mà không làm phiền. Lớp \code{AlertPolicy} có ba tham số: % source: backend/alert_policy.py
+\begin{itemize}
+  \item \textbf{Thời gian trước khi nhắc} $T$ (mặc định 3 giây): chỉ nhắc khi trạng thái BAD kéo dài liên tục ít nhất $T$. % source: backend/app_controller.py (DEFAULT_ALERT_TIME = 3.0, dòng 19)
+  \item \textbf{Khoảng chờ giữa hai lần nhắc} $C$ (mặc định 10 giây). % source: backend/app_controller.py (DEFAULT_COOLDOWN = 10.0, dòng 20)
+  \item \textbf{Thời gian ân hạn cho UNKNOWN} (1 giây): UNKNOWN ngắn hơn 1 giây chỉ tạm dừng bộ đếm (thời gian UNKNOWN không tính vào thời gian ngồi sai); UNKNOWN từ 1 giây trở lên mới đặt lại bộ đếm. Mất khung camera cũng được tính là UNKNOWN. % source: backend/alert_policy.py (unknown_grace = 1.0, dòng 17, 26-32, 51-64); backend/monitor_worker.py (dòng 156)
+\end{itemize}
+Chỉ cần một khung GOOD là bộ đếm về 0. Khi phát cảnh báo, lời nhắc có dạng “Tư thế cần điều chỉnh đã kéo dài $T$ giây.” kèm lời khuyên riêng cho tư thế đang phát hiện (ví dụ với HEAD\_TILT: “Đầu đang nghiêng sang một bên. Hãy giữ đầu thẳng, hai mắt ngang nhau.”). % source: backend/alert_policy.py (dòng 21-24); backend/monitor_worker.py (dòng 192-199); AI_ML/posture6_service.py (POSTURE_MESSAGES, dòng 69-78)
+Người dùng chỉnh $T$ và $C$ trong trang Cài đặt; giá trị mới được áp dụng ngay cho phiên đang chạy mà không phải khởi động lại. % source: ui/settings_page.py (dòng 73-94); backend/monitor_worker.py (update_alert_settings, dòng 72-111)
+
+Thiết kế này phản ánh cân nhắc giữa hai loại lỗi tương tác: nhắc quá sớm hoặc quá dày (gây phiền, người dùng tắt ứng dụng) và bỏ sót (người dùng ngồi sai lâu không được nhắc). Việc dung thứ UNKNOWN ngắn được bổ sung sau khi đánh giá nội bộ chỉ ra rằng một khung UNKNOWN giữa chuỗi BAD từng làm cảnh báo bị trễ. % source: EVALUATION.md (mục 5, điểm yếu thứ hai); IMPROVEMENTS.md (mục 1, dòng #2)
+\todo{Cần bổ sung: số liệu đo tỷ lệ cảnh báo đúng/sai và độ trễ từ lúc ngồi sai tới lúc có thông báo trên phiên thật (kế hoạch đánh giá trong bao\_cao1 mục 8). Repo chưa có dữ liệu này.}
+
+\section{Ánh xạ thiết kế vào nguyên tắc HCI}
+
+Bảng~\ref{tab:nguyen-tac} đối chiếu từng quyết định thiết kế với nguyên tắc cụ thể. Ký hiệu: N1--N10 là 10 heuristics của Nielsen~\cite{nielsen1994heuristics}; S1--S8 là 8 quy tắc vàng của Shneiderman~\cite{shneiderman2016designing}; G là luật Gestalt~\cite{wagemans2012gestalt}.
+
+\begin{small}
+\begin{longtable}{@{}L{3.4cm}L{6.4cm}L{4.8cm}@{}}
+\caption{Nguyên tắc -- Áp dụng trong phần mềm -- Vị trí trong code/UI}\label{tab:nguyen-tac}\\
+\toprule
+\textbf{Nguyên tắc} & \textbf{Áp dụng trong phần mềm} & \textbf{Vị trí trong code/UI} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Nguyên tắc} & \textbf{Áp dụng trong phần mềm} & \textbf{Vị trí trong code/UI} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+N1. Hiển thị trạng thái hệ thống & Huy hiệu camera ở đầu trang (Đang kết nối / Đang nhận video / Đã tạm dừng / Không thể theo dõi); thẻ trạng thái đổi màu theo GOOD/BAD/UNKNOWN; hiện độ tin cậy mô hình & \file{ui/header.py} \code{set\_connection\_status}; \file{ui/status\_card.py} \code{set\_result}; \file{ui/style.qss} \code{\#statePanel} \\
+N1. Hiển thị trạng thái hệ thống & Trong lúc hiệu chỉnh hiện rõ “Đang hiệu chỉnh...” thay vì để trống & \file{AI\_ML/posture6\_service.py} \code{CALIBRATION\_MESSAGE} \\
+N2. Tương đồng với thế giới thực & Tên tư thế bằng ngôn ngữ đời thường (“Cúi / gù người về trước”, “Đầu nghiêng”, “Ngả người ra sau”); trạng thái “Phù hợp / Cần điều chỉnh / Chưa đủ dữ liệu” thay cho GOOD/BAD/UNKNOWN & \file{ui/status\_card.py} \code{POSTURE\_TITLES}; \file{ui/analytics\_page.py} \\
+N3. Người dùng kiểm soát và tự do & Tạm dừng / tiếp tục / kết thúc bất kỳ lúc nào; chọn camera; tự đặt thời gian nhắc & \file{ui/video\_card.py}; \file{ui/settings\_page.py} \\
+N4. Nhất quán và theo chuẩn & Một nút hành động chính đổi nhãn theo trạng thái ở cùng vị trí; cùng bảng màu trạng thái cho thẻ, huy hiệu và thanh phân bố; dùng biểu tượng khay hệ thống chuẩn của hệ điều hành & \file{ui/video\_card.py} \code{set\_tracking\_state}; \file{ui/style.qss}; \file{main.py} \\
+N5. Phòng tránh lỗi & Vô hiệu nút khi đang chuyển trạng thái để không mở hai phiên; hỏi lại khi thoát lúc phiên chưa kết thúc; giới hạn thời gian nhắc trong 1--3600 giây; bỏ kết quả đến muộn sau khi tạm dừng & \file{ui/video\_card.py} (dòng 225-228); \file{ui/main\_window.py} \code{closeEvent}, \code{show\_result}; \file{ui/settings\_page.py} (dòng 87) \\
+N6. Nhận biết thay vì nhớ lại & Lời nhắc nói rõ phải làm gì (“kéo cằm và đầu về sau, thẳng trên vai”), người dùng không cần nhớ quy tắc ngồi đúng & \file{AI\_ML/posture6\_service.py} \code{POSTURE\_MESSAGES} \\
+N7. Linh hoạt và hiệu quả & Thu nhỏ cửa sổ vẫn theo dõi, có menu khay “Mở PostureAI / Thoát hoàn toàn”; lọc lịch sử theo khoảng thời gian; xuất CSV & \file{main.py} (dòng 54-91); \file{ui/analytics\_page.py} \\
+N8. Thẩm mỹ và tối giản & Trang Theo dõi chỉ có hai thẻ: hình camera và trạng thái; thống kê chi tiết tách sang trang riêng & \file{ui/main\_window.py} \code{\_build\_tracking\_page} \\
+N9. Giúp nhận biết, chẩn đoán và khắc phục lỗi & Lỗi camera nói rõ nguyên nhân và cách xử lý (“Kiểm tra quyền truy cập hoặc đóng ứng dụng khác đang dùng camera”); báo khi không lưu được phiên; báo khi không đọc được lịch sử & \file{backend/monitor\_worker.py} (dòng 135, 159); \file{ui/main\_window.py} \code{show\_session\_save\_error}, \code{\_load\_history} \\
+N10. Trợ giúp và tài liệu & Tooltip cho nút điều hướng và hộp chọn camera; mô tả ngắn dưới mỗi tuỳ chọn cài đặt; dòng giải thích cách tính tỷ lệ phù hợp & \file{ui/sidebar.py} (dòng 95, 151, 162, 176); \file{ui/settings\_page.py} \code{\_row}; \file{ui/main\_window.py} (dòng 239-241) \\
+S3. Phản hồi có thông tin & Mỗi thao tác có phản hồi tức thì (“Đang tạm dừng…”, “Đang chờ hệ thống xác nhận.”) rồi phản hồi xác nhận khi backend hoàn tất & \file{ui/main\_window.py} \code{\_on\_pause}, \code{set\_monitoring} \\
+S4. Hộp thoại khép kín & Phiên có điểm bắt đầu, kết thúc rõ ràng; kết thúc thì lưu phiên và hiện trong lịch sử & \file{backend/app\_controller.py} \code{\_finish\_session} \\
+S5. Ngăn lỗi & Kiểm tra cấu hình (giá trị âm, không hữu hạn) trước khi áp dụng; lưu settings nguyên tử & \file{backend/monitor\_worker.py} \code{update\_alert\_settings}; \file{backend/settings.py} \\
+S6. Cho phép đảo ngược & “Khôi phục mặc định” (có xác nhận, không xoá lịch sử); tạm dừng rồi tiếp tục không mất thống kê phiên & \file{ui/main\_window.py} \code{\_restore\_settings}; \file{backend/session\_tracker.py} \\
+S7. Người dùng làm chủ & Hệ thống chỉ nhắc, không tự khoá máy hay chặn thao tác; camera chỉ bật khi người dùng bắt đầu theo dõi & \file{ui/status\_card.py} (dòng 96) \\
+S8. Giảm tải trí nhớ ngắn hạn & Thống kê phiên hiện liên tục trên thẻ trạng thái, không cần mở trang khác & \file{ui/main\_window.py} \code{show\_statistics} \\
+Thiết kế không gây phiền (calm notification) & Chỉ nhắc khi BAD kéo dài $\geq T$, có cooldown, dung thứ UNKNOWN ngắn & \file{backend/alert\_policy.py} \\
+Khả năng tiếp cận & Cỡ chữ lớn, chế độ tối, theo chủ đề hệ thống; tên truy cập (accessible name) cho hộp chọn camera & \file{ui/settings\_page.py}; \file{ui/appearance.py}; \file{ui/video\_card.py} (dòng 76) \\
+G. Gần nhau (proximity) & Hộp chọn camera, khung hình và nút điều khiển nằm cùng một thẻ; trạng thái, nhắc nhở và thống kê phiên nằm cùng thẻ bên phải & \file{ui/video\_card.py}; \file{ui/status\_card.py} \\
+G. Vùng chung (common region) & Mỗi nhóm thông tin là một thẻ bo góc có viền riêng; cài đặt chia nhóm có tiêu đề & \file{ui/style.qss}; \file{ui/settings\_page.py} \code{\_section} \\
+G. Tương đồng (similarity) & Cùng màu cho cùng ý nghĩa: xanh lá = phù hợp, vàng = cần điều chỉnh, đỏ = lỗi & \file{ui/style.qss} (dòng 332-345) \\
+Quyền riêng tư theo thiết kế & Xử lý cục bộ, không lưu video, thông báo ngay trên giao diện & \file{ui/status\_card.py} (dòng 96); README.md mục 12 \\
+\end{longtable}
+\end{small}
+
+\subsection*{Những điểm thiết kế còn chưa đạt}
+Đối chiếu ngược lại các nguyên tắc cũng cho thấy một số điểm cần cải thiện, ghi nhận từ đánh giá nội bộ: % source: EVALUATION.md mục 5
+\begin{itemize}
+  \item Đóng cửa sổ chính là thoát ứng dụng, chỉ thu nhỏ mới chạy nền; người dùng có thể nhầm với hành vi “đóng vào khay” của nhiều ứng dụng khác (N4). % source: EVALUATION.md mục 5; ui/main_window.py closeEvent
+  \item Tỷ lệ “phù hợp” chia cho tổng thời gian kể cả UNKNOWN; giao diện đã có dòng giải thích nhưng con số vẫn dễ bị hiểu nhầm (N2). % source: ui/analytics_page.py (good_percentage); ui/main_window.py (dòng 239-241)
+  \item Không có cảnh báo âm thanh; người dùng không nhìn màn hình có thể bỏ lỡ lời nhắc. % source: EVALUATION.md mục 5
+  \item Thống kê lịch sử chỉ có GOOD/BAD/UNKNOWN, chưa tách theo loại tư thế. % source: IMPROVEMENTS.md mục 3
+\end{itemize}

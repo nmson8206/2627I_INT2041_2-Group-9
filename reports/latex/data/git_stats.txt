@@ -1,0 +1,73 @@
+# Sinh ngày 2026-12-08 tại commit 6cb59ad
+# git shortlog -sn --all
+    48	Minh
+    32	copycat
+    29	nmson8206
+    25	delingzz
+    22	TrinhThienQuang
+     1	Trịnh Thiên Quang
+
+# Theo commit không phải merge: git log --all --no-merges --numstat (FS=tab)
+# cột: tác giả | số commit | dòng thêm | dòng xoá | dòng thêm (trừ data/, models/, *.csv, *.json) | dòng xoá (như trên) | số lần sửa file nhị phân
+
+# tác giả | thư mục cấp 1 | số lần sửa file | tổng dòng thêm+xoá
+Minh | data | 12 | 19680
+Minh | 39 | 20582 | 10190 | 6120 | 782 | 11
+Minh | AI_ML | 42 | 3525
+Minh | results | 11 | 2667
+Minh | reports | 34 | 2012
+Minh | (root) | 34 | 1539
+Minh | tests | 19 | 883
+Minh | tools | 2 | 420
+Minh | ui | 4 | 20
+Minh | backend | 4 | 18
+Minh | models | 1 | 8
+Minh | thu_6_tu_the.py => AI_ML | 1 | 0
+TrinhThienQuang | data | 3 | 4821
+TrinhThienQuang | ui | 68 | 4688
+TrinhThienQuang | 17 | 9751 | 993 | 4923 | 993 | 0
+TrinhThienQuang | tests | 10 | 845
+TrinhThienQuang | backend | 4 | 183
+TrinhThienQuang | docs | 2 | 164
+TrinhThienQuang | (root) | 6 | 36
+TrinhThienQuang | .vscode | 1 | 7
+Trịnh Thiên Quang | .vscode | 1 | 7
+Trịnh Thiên Quang | 1 | 0 | 7 | 0 | 0 | 0
+copycat | backend | 75 | 3044
+copycat | data | 3 | 2752
+copycat | benchmarks | 9 | 1991
+copycat | tests | 23 | 1937
+copycat | (root) | 24 | 1147
+copycat | 28 | 11879 | 1090 | 7411 | 1026 | 4
+copycat | AI_ML | 19 | 896
+copycat | computer_vision | 14 | 562
+copycat | reports | 8 | 326
+copycat | ui | 16 | 237
+copycat | .github | 2 | 54
+copycat | assets | 1 | 19
+copycat | models | 3 | 4
+delingzz | backend | 7 | 1257
+delingzz | (root) | 5 | 877
+delingzz | 14 | 1600 | 536 | 1600 | 536 | 0
+delingzz | computer_vision | 2 | 2
+nmson8206 | data | 2 | 1206
+nmson8206 | tests | 9 | 809
+nmson8206 | computer_vision | 11 | 423
+nmson8206 | (root) | 7 | 270
+nmson8206 | backend | 2 | 179
+nmson8206 | docs | 1 | 111
+nmson8206 | 15 | 3024 | 79 | 1818 | 79 | 3
+nmson8206 | tools | 1 | 77
+nmson8206 | src | 1 | 20
+nmson8206 | ui | 1 | 8
+nmson8206 | {docs => reports} | 1 | 0
+
+# Khoảng thời gian commit theo tác giả (git log --all, ngày đầu -> ngày cuối)
+Minh | 2026-10-25 -> 2026-12-08
+Trịnh Thiên Quang | 2026-10-20 -> 2026-10-20
+TrinhThienQuang | 2026-10-17 -> 2026-11-22
+nmson8206 | 2026-10-08 -> 2026-11-25
+copycat | 2026-10-22 -> 2026-12-08
+delingzz | 2026-10-27 -> 2026-12-08
+
+# git show --numstat c65b618 (commit ẩn danh dữ liệu, tác giả Minh): 8977 dòng thêm, 8977 dòng xoá

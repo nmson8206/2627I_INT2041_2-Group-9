@@ -1,0 +1,187 @@
+% !TEX program = xelatex
+% =============================================================================
+% Báo cáo bài tập lớn môn Tương tác người máy (INT2041 2), Nhóm 9
+% Đề tài: Hệ thống nhắc nhở và đánh giá tư thế ngồi bằng AI (PostureAI)
+%
+% Biên dịch: latexmk -xelatex main.tex
+%   hoặc:    xelatex main && bibtex main && xelatex main && xelatex main
+%
+% Bố cục trang bìa và phần đầu dựng theo kiểu báo cáo/khoá luận UET
+% (khung viền đôi, ĐHQGHN / Trường ĐH Công nghệ) giống reports/bao_cao1 (3).pdf.
+% Không tải được mã nguồn template "uet-awesome-thesis" nên khung được dựng lại.
+%
+% Quy ước: mọi số liệu có comment "% source: <đường dẫn>" ở ngay cạnh.
+% Đường dẫn tính từ thư mục gốc repo. Dữ liệu còn thiếu đánh dấu bằng \todo.
+% =============================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ---------------------------------------------------------------- Phông chữ
+\usepackage{fontspec}
+% TeX Gyre Termes (giống Times) có sẵn trong TeX Live/MiKTeX và hỗ trợ đủ dấu tiếng Việt.
+% Nếu máy có Times New Roman có thể đổi thành \setmainfont{Times New Roman}.
+% Gọi theo tên tệp để XeLaTeX tìm được font trong cây TeX (TeX Live, MiKTeX, Overleaf).
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic, Scale=0.95]
+
+% ---------------------------------------------------------------- Bố cục trang
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{4pt}
+\usepackage{indentfirst}
+
+% ---------------------------------------------------------------- Gói chung
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc,backgrounds}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+
+% Mọi \todo hiển thị ngay trong dòng (dùng được trong mọi vị trí, không cần lề rộng).
+\usepackage[colorinlistoftodos,color=orange!25]{todonotes}
+\presetkeys{todonotes}{inline}{}
+
+\usepackage[unicode=true,hidelinks,bookmarksnumbered=true]{hyperref}
+
+% ---------------------------------------------------------------- Tiếng Việt cho tên mục
+% Không dùng babel để tránh phụ thuộc gói ngôn ngữ; đổi tên thủ công.
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}
+\renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
+\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\appendixname}{Phụ lục}
+\captionsetup{labelsep=period,font=small}
+
+% ---------------------------------------------------------------- Tiêu đề chương
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\centering\Large}
+  {\MakeUppercase{\chaptertitlename}~\thechapter}{6pt}{\LARGE\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{0.6em}{}
+
+% ---------------------------------------------------------------- Đầu/chân trang
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Báo cáo bài tập lớn -- Tương tác người máy}
+\fancyhead[R]{\small Nhóm 9 -- PostureAI}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------------------------------------------------------------- Lệnh tiện ích
+% Đường dẫn/tên hàm dài được phép xuống dòng sau / _ . , để không tràn lề.
+\ExplSyntaxOn
+\tl_new:N \l__pa_tt_tl
+\cs_new_protected:Npn \pa_breakable_tt:n #1
+  {
+    \tl_set:Nn \l__pa_tt_tl {#1}
+    \tl_replace_all:Nnn \l__pa_tt_tl {/} {/\allowbreak}
+    \tl_replace_all:Nnn \l__pa_tt_tl {\_} {\_\allowbreak}
+    \tl_replace_all:Nnn \l__pa_tt_tl {.} {.\allowbreak}
+    \tl_replace_all:Nnn \l__pa_tt_tl {,} {,\allowbreak}
+    \texttt{\small \l__pa_tt_tl}
+  }
+\NewDocumentCommand{\code}{m}{\pa_breakable_tt:n {#1}}
+\NewDocumentCommand{\file}{m}{\pa_breakable_tt:n {#1}}
+\ExplSyntaxOff
+\setlength{\emergencystretch}{3em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% =============================================================================
+% TRANG BÌA
+% =============================================================================
+\input{chapters/00_cover}
+
+% =============================================================================
+% PHẦN ĐẦU
+% =============================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\chapter*{TÓM TẮT}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+\input{chapters/00_abstract}
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Mục lục}
+\tableofcontents
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục hình vẽ}
+\listoffigures
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục bảng biểu}
+\listoftables
+
+\chapter*{DANH MỤC TỪ VIẾT TẮT}
+\addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
+\input{chapters/00_abbreviations}
+
+% =============================================================================
+% NỘI DUNG CHÍNH (đúng thứ tự 9 chương theo yêu cầu)
+% =============================================================================
+\cleardoublepage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapters/01_bai_toan}
+\input{chapters/02_nghien_cuu_lien_quan}
+\input{chapters/03_phan_tich_nhu_cau}
+\input{chapters/04_thiet_ke_hci}
+\input{chapters/05_kien_truc}
+\input{chapters/06_trien_khai}
+\input{chapters/07_thuc_nghiem}
+\input{chapters/08_han_che}
+\input{chapters/09_phan_cong}
+
+% =============================================================================
+% TÀI LIỆU THAM KHẢO VÀ PHỤ LỤC
+% =============================================================================
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\appendix
+\input{chapters/A_phu_luc}
+
+% Danh sách mọi \todo còn lại, để nhóm rà trước khi nộp.
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh sách nội dung cần bổ sung}
+\listoftodos[Danh sách nội dung cần bổ sung]
+
+\end{document}

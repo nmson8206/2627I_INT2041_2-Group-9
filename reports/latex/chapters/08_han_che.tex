@@ -1,0 +1,48 @@
+\chapter{Hạn chế và hướng phát triển}
+\label{chap:han-che}
+
+\section{Hạn chế}
+
+\subsection{Dữ liệu và khả năng tổng quát hoá}
+\begin{itemize}
+  \item Dữ liệu chỉ có 4 người, đều là thành viên nhóm, tư thế được diễn theo kịch bản (mỗi lượt thu, mọi khung nhận cùng nhãn). Một người chiếm 47.7\% số khung. % source: EVALUATION.md mục 3 (Điểm yếu); results/app_sim.json (p03: 4,818 / 10,095 khung)
+  \item F1 5 lớp theo người khi mô phỏng ứng dụng dao động từ 0.630 đến 0.921, nên khả năng dùng cho người ngoài nhóm chưa được chứng minh. % source: results/app_sim.txt (Theo người, calib_GOOD)
+  \item Độ chính xác tăng theo số người huấn luyện (F1 0.655, 0.746, 0.765 với 1, 2, 3 người) chứ không theo số khung (3 người với 10\% số khung vẫn đạt 0.762); khoảng tin cậy 95\% của F1 0.798 theo người là [0.671, 0.890]. % source: results/data_limits.txt (mục 1, 2)
+  \item Mô hình và ngưỡng kiểm tra mốc (0.4) được chọn trên cùng dữ liệu, không có tập hold-out riêng; F1 0.798 vì vậy là ước lượng lạc quan. % source: EVALUATION.md mục 3; results/calibration_check.txt
+\end{itemize}
+
+\subsection{Khác biệt giữa dữ liệu huấn luyện và điều kiện chạy thật}
+\begin{itemize}
+  \item Dữ liệu huấn luyện được thu ở 1280$\times$720, khoảng 4 khung/giây và đưa nguyên khung vào MediaPipe; còn ứng dụng chạy 15 khung/giây và thu nhỏ ảnh còn cạnh dài 640 px trước MediaPipe. Mô phỏng ứng dụng chỉ phát lại phần sau MediaPipe nên chưa đo được ảnh hưởng của khác biệt khung hình và độ phân giải webcam. % source: results/app_sim.txt (dòng "Giới hạn"); EVALUATION.md mục 2 (Lệch giữa train và app); computer_vision/frame_preprocessor.py (max_side=640)
+  \item Ứng dụng không đặt độ phân giải camera, nên khung hình thực tế phụ thuộc từng webcam. % source: EVALUATION.md mục 2; computer_vision/camera_manager.py
+  \item Chỉ giả định webcam đặt trước mặt. Mô hình không chuyển được sang dữ liệu có camera đặt chéo (MultiPosture: recall GOOD 0.000). Camera xoay 5 độ làm recall GOOD giảm từ 0.883 xuống 0.505, dịch ngang 5\% sau khi hiệu chỉnh làm recall GOOD còn 0.289; xa/gần camera và khung 4:3 thì gần như không ảnh hưởng (Mục~\ref{sec:data-limits}). % source: results/data_limits.txt (mục 3); results/external_multiposture.txt
+\end{itemize}
+
+\subsection{Phương pháp}
+\begin{itemize}
+  \item Không phân biệt được gù lưng với đưa đầu ra trước vì webcam trước mặt không thấy lưng, hông; phạm vi thực tế là tư thế đầu và vai. % source: reports/posture6_cv.txt; IMPROVEMENTS.md mục 5
+  \item Hiệu chỉnh khi đang ngả lưng ra sau vẫn gây hại: recall GOOD chỉ 0.309 sau cải tiến; nếu người dùng ngồi sai suốt 3 lần hiệu chỉnh, mốc sai vẫn được nhận. % source: results/app_sim_after.txt; REPORT_UPDATES.md mục 3.3
+  \item Không xử lý nhiều người trong khung hình (MediaPipe Pose bản đang dùng chỉ theo dõi một người). % source: EVALUATION.md mục 2
+  \item Tiêu chí “tư thế xấu” học từ dữ liệu nhóm tự diễn, chưa gắn với ngưỡng ergonomic định lượng như góc craniovertebral. % source: EVALUATION.md mục 1
+\end{itemize}
+
+\subsection{Sản phẩm và trải nghiệm}
+\begin{itemize}
+  \item Chưa có đánh giá người dùng (SUS, kiểm thử theo nhiệm vụ) và chưa đo tỷ lệ cảnh báo đúng/sai, độ trễ cảnh báo trên phiên thật (Mục~\ref{sec:user-eval}). % source: EVALUATION.md mục 3; IMPROVEMENTS.md mục 3
+  \item Không có cảnh báo âm thanh; đóng cửa sổ là thoát ứng dụng, chỉ thu nhỏ mới chạy nền. % source: EVALUATION.md mục 5
+  \item Thống kê lịch sử chỉ có GOOD/BAD/UNKNOWN, chưa tách theo loại tư thế. % source: IMPROVEMENTS.md mục 3
+  \item Hiệu năng mới đo trên một máy trạm. % source: README.md mục 10.1; IMPROVEMENTS.md mục 5
+  \item CI mới chạy 8 trên 24 tệp test. % source: IMPROVEMENTS.md mục 3; .github/workflows/backend-tests.yml
+\end{itemize}
+
+\section{Hướng phát triển}
+
+Các hướng dưới đây tổng hợp từ kế hoạch cải tiến và danh sách việc còn lại của nhóm: % source: IMPROVEMENT_PLAN.md (mục "Không nằm trong kế hoạch"); IMPROVEMENTS.md mục 4; README.md mục 13.2
+\begin{enumerate}
+  \item \textbf{Mở rộng dữ liệu}: thu thêm dữ liệu từ người ngoài nhóm (kế hoạch nêu 8 đến 10 người), có phiên làm việc tự nhiên được gán nhãn sau, báo cáo trung bình và độ lệch chuẩn theo người. % source: IMPROVEMENT_PLAN.md
+  \item \textbf{Thu hẹp khác biệt train/app}: thu dữ liệu với đúng độ phân giải và bước thu nhỏ 640 px của ứng dụng, hoặc đánh giá ảnh hưởng của chúng; thử các góc đặt camera khác. % source: computer_vision/frame_preprocessor.py (max_side=640); EVALUATION.md mục 2
+  \item \textbf{Đánh giá người dùng}: tổ chức kiểm thử theo nhiệm vụ, think-aloud và SUS như Mục~\ref{sec:user-eval}; đo tỷ lệ cảnh báo đúng/sai và độ trễ cảnh báo trên vài phiên có ghi nhãn, quay video demo. % source: IMPROVEMENTS.md mục 4
+  \item \textbf{Cải thiện tương tác}: hướng dẫn rõ hơn trên giao diện ở bước hiệu chỉnh, cho phép hiệu chỉnh lại thủ công; tuỳ chọn âm thanh; tuỳ chọn đóng vào khay; thống kê theo từng loại tư thế. % source: EVALUATION.md (Đề xuất cải thiện, mục 1); IMPROVEMENTS.md mục 4
+  \item \textbf{Phạm vi kỹ thuật}: xử lý nhiều người trong khung hình; camera nhìn nghiêng hoặc camera độ sâu để phân biệt gù lưng. % source: reports/posture6_cv.txt; IMPROVEMENT_PLAN.md
+  \item \textbf{Kỹ thuật phần mềm}: cho CI chạy toàn bộ test, xoá mã không dùng (\file{computer\_vision/camera.py}), hoàn thiện tương thích đa nền tảng. % source: IMPROVEMENTS.md mục 4; README.md mục 13.2
+\end{enumerate}

@@ -1,0 +1,79 @@
+\chapter{Nghiên cứu liên quan}
+\label{chap:lien-quan}
+
+Chương này khảo sát hai nhóm vấn đề: (i) các hướng giải pháp chống gù lưng, tư thế xấu đang có, nhìn từ góc độ trải nghiệm người dùng; (ii) các phương pháp ước lượng tư thế từ ảnh có thể dùng trên máy tính cá nhân.
+
+\section{Các hướng giải pháp chống tư thế xấu hiện có}
+
+Các giải pháp hỗ trợ tư thế ngồi có thể chia thành bốn nhóm theo cách thu nhận tín hiệu. Bảng~\ref{tab:giai-phap} so sánh định tính các nhóm này theo những tiêu chí liên quan tới tương tác người máy.
+
+\todo{Cần bổ sung: tên và nguồn kiểm chứng (trang chủ, bài báo) của 2--3 sản phẩm cụ thể cho mỗi nhóm trong Bảng 2.1. Nhóm chưa có tài liệu khảo sát sản phẩm trong repo nên báo cáo chỉ so sánh theo nhóm giải pháp.}
+
+\begin{table}[H]
+\centering
+\caption{So sánh định tính các nhóm giải pháp hỗ trợ tư thế ngồi}
+\label{tab:giai-phap}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.9cm}YYYY@{}}
+\toprule
+\textbf{Tiêu chí} & \textbf{Nhắc nhở theo giờ} & \textbf{Cảm biến đeo} & \textbf{Phần mềm webcam (đám mây)} & \textbf{Phần mềm webcam (cục bộ, như PostureAI)} \\
+\midrule
+Thiết bị thêm & Không & Có & Không & Không \\
+Biết tư thế thật & Không & Có (một điểm trên lưng) & Có (từ ảnh) & Có (từ ảnh) \\
+Loại tư thế nhận biết & Không & Chủ yếu cúi/gù lưng & Tuỳ mô hình & Đầu, cổ, vai \\
+Quyền riêng tư & Tốt & Tốt & Ảnh rời khỏi máy & Ảnh không rời khỏi máy \\
+Tài nguyên máy & Rất thấp & Thấp (xử lý trên thiết bị đeo) & Mạng và máy chủ & CPU của máy người dùng \\
+Nguy cơ làm phiền & Nhắc cả khi đang ngồi đúng & Rung trực tiếp trên người & Phụ thuộc chính sách nhắc & Phụ thuộc chính sách nhắc \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nhóm nhắc nhở theo giờ đơn giản nhưng không dựa trên tư thế thật, nên dễ nhắc sai lúc và người dùng nhanh chóng bỏ qua. Cảm biến đeo cho tín hiệu trực tiếp nhưng cần thêm phần cứng và phải đeo suốt buổi. Hướng dùng webcam tận dụng thiết bị sẵn có; điểm khác biệt quan trọng là ảnh có được xử lý cục bộ hay không. PostureAI chọn xử lý hoàn toàn trên máy và không lưu video. % source: README.md mục 12
+
+\section{Phương pháp ước lượng tư thế người}
+
+\subsection{Đặc trưng thủ công: HOG kết hợp SVM}
+Histogram of Oriented Gradients (HOG)~\cite{dalal2005hog} mô tả hình dạng cục bộ bằng phân bố hướng gradient trong từng ô ảnh, thường được dùng cùng bộ phân loại Support Vector Machine (SVM)~\cite{cortes1995svm}. Cách làm này nhẹ, không cần GPU, nhưng nhạy với nền, quần áo, ánh sáng và khung hình. Nhóm đã dùng HOG + SVM (nhân RBF) làm baseline ở giai đoạn đầu, trên tập dữ liệu công khai SPD-YOLO. % source: reports/baseline_hog_svm_eval.txt; README.md mục 6.1; AI_ML/baseline_model.py
+
+\subsection{Ước lượng điểm mốc bằng học sâu}
+\begin{itemize}
+  \item \textbf{OpenPose}~\cite{cao2017openpose}: ước lượng tư thế nhiều người theo hướng bottom-up bằng Part Affinity Fields. Phù hợp với cảnh nhiều người nhưng nặng tính toán, thường cần GPU để chạy thời gian thực.
+  \item \textbf{BlazePose / MediaPipe Pose}~\cite{bazarevsky2020blazepose,lugaresi2019mediapipe}: mô hình nhẹ chạy trên thiết bị (on-device), theo dõi một người và trả về 33 điểm mốc cơ thể, mỗi điểm có toạ độ và độ nhìn thấy (visibility). Đây là thư viện PostureAI sử dụng. % source: PIPELINE_V0_README.md ("33 điểm mốc MediaPipe"); computer_vision/pose_landmark_extractor.py
+\end{itemize}
+
+\subsection{Phân loại tư thế từ điểm mốc}
+Từ điểm mốc, có thể đánh giá tư thế bằng luật ngưỡng (ví dụ góc nghiêng vai, góc nghiêng mắt) hoặc bằng bộ phân loại học máy trên đặc trưng hình học. PostureAI dùng cả hai: luật ngưỡng (bản V0) làm phương án dự phòng và để lọc khung hiệu chỉnh, còn Logistic Regression trong scikit-learn~\cite{pedregosa2011sklearn} làm bộ phân loại chính. % source: AI_ML/model_service.py (RuleBasedPostureClassifier, dòng 116); AI_ML/posture6_service.py
+
+\section{So sánh các phương pháp}
+
+Bảng~\ref{tab:so-sanh-pp} tóm tắt các phương pháp. Số liệu chỉ có cho những phương pháp nhóm đã chạy thực nghiệm; các ô còn lại là nhận xét định tính dựa trên tài liệu gốc.
+
+\begin{table}[H]
+\centering
+\caption{So sánh các phương pháp ước lượng và phân loại tư thế}
+\label{tab:so-sanh-pp}
+\small
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}L{2.4cm}YL{4.2cm}@{}}
+\toprule
+\textbf{Phương pháp} & \textbf{Đầu vào} & \textbf{Ưu / nhược điểm} & \textbf{Kết quả của nhóm} \\
+\midrule
+HOG + SVM~\cite{dalal2005hog,cortes1995svm} & Ảnh toàn khung & Nhẹ; nhạy với nền và khung hình, khó giải thích & SPD-YOLO, 69 mẫu test: accuracy 0.913, F1 macro 0.788, recall GOOD 0.50 \\ % source: reports/baseline_hog_svm_eval.txt
+OpenPose~\cite{cao2017openpose} & Ảnh, nhiều người & Chính xác, nhiều người; nặng, cần GPU & Không thử nghiệm \\
+Luật ngưỡng trên MediaPipe (V0) & 4 điểm mốc mắt, vai & Dễ hiểu; chỉ bắt được nghiêng đầu/vai & F1 0.738, recall BAD 0.492 (dữ liệu GOOD/BAD cũ, 807 mẫu) \\ % source: reports/geometric_posture_cv.txt
+MediaPipe + LR, 5 đặc trưng & 5 đặc trưng hình học & Nhẹ; chưa có mốc theo người & F1 0.839 (làm mượt 2 giây, GOOD/BAD, 807 mẫu) \\ % source: reports/geometric_posture_cv.txt
+\textbf{MediaPipe + LR, 11 đặc trưng (posture6)} & 11 đặc trưng, có mốc theo người & Nhẹ, giải thích được, 5 lớp; phụ thuộc bước hiệu chỉnh & LOPO 4 người, 10,095 khung: F1 macro 0.798 (5 lớp), 0.875 (GOOD/BAD) \\ % source: reports/posture6_cv.txt
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Lưu ý khi đọc Bảng~\ref{tab:so-sanh-pp}: các con số đo trên những tập dữ liệu khác nhau (SPD-YOLO, dữ liệu webcam GOOD/BAD cũ, dữ liệu 5 tư thế), nên chỉ dùng để thấy hướng phát triển của nhóm, không so sánh trực tiếp. Chương~\ref{chap:thuc-nghiem} trình bày chi tiết đánh giá mô hình đang dùng.
+
+\section{Nguyên tắc thiết kế tương tác được sử dụng}
+
+Phần thiết kế (Chương~\ref{chap:thiet-ke}) dựa trên ba nhóm nguyên tắc kinh điển:
+\begin{itemize}
+  \item \textbf{10 heuristics về khả năng sử dụng của Nielsen}~\cite{nielsen1990heuristic,nielsen1994heuristics}, ví dụ: hiển thị trạng thái hệ thống, người dùng kiểm soát và tự do, phòng tránh lỗi, giúp người dùng nhận biết và khắc phục lỗi.
+  \item \textbf{8 quy tắc vàng của Shneiderman}~\cite{shneiderman2016designing}, ví dụ: phản hồi có thông tin, cho phép đảo ngược thao tác, giảm tải trí nhớ ngắn hạn.
+  \item \textbf{Các luật Gestalt về tri giác thị giác}~\cite{wagemans2012gestalt}: gần nhau (proximity), tương đồng (similarity), vùng chung (common region).
+\end{itemize}
+Phương pháp đánh giá khả năng sử dụng dự kiến (Chương~\ref{chap:thuc-nghiem}) dùng thang System Usability Scale (SUS)~\cite{brooke1996sus}.

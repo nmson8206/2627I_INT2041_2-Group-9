@@ -1,0 +1,116 @@
+\chapter{Phương pháp và kiến trúc hệ thống}
+\label{chap:kien-truc}
+
+\section{Kiến trúc tổng thể}
+
+PostureAI được tổ chức thành bốn module theo vai trò: Computer Vision (\file{computer\_vision/}), AI/ML (\file{AI\_ML/}), Backend (\file{backend/}) và giao diện (\file{ui/}). Các module trao đổi dữ liệu qua những cấu trúc chung định nghĩa trong \file{backend/contracts.py}: \code{FramePacket} (khung hình và điểm mốc), \code{PostureResult} (kết quả phân loại), \code{SessionStatistics} và \code{AppSettings}. % source: README.md mục 3.1-3.2; backend/contracts.py
+
+\begin{figure}[H]
+\centering
+\renewcommand{\code}[1]{\texttt{#1}}% cỡ chữ theo nút, không ép \small
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  m/.style={draw,rounded corners=3pt,text width=2.55cm,align=center,font=\scriptsize,minimum height=1.25cm},
+  cv/.style={m,fill=orange!15},
+  ai/.style={m,fill=blue!12},
+  be/.style={m,fill=green!14},
+  ui/.style={m,fill=purple!12},
+  ar/.style={-{Stealth[length=2mm]},thick},
+  grp/.style={draw,dashed,rounded corners=4pt,inner sep=5pt}
+]
+  % Hàng trên: luồng xử lý chính
+  \node[cv] (cam) {\textbf{Camera}\\\code{CameraManager}\\OpenCV \code{VideoCapture}};
+  \node[cv,right=of cam] (pre) {\textbf{Tiền xử lý}\\\code{FramePreprocessor}\\cạnh dài $\leq$ 640 px, BGR$\rightarrow$RGB};
+  \node[cv,right=of pre] (lm) {\textbf{Điểm mốc}\\\code{PoseLandmarkExtractor}\\MediaPipe Pose, 33 điểm};
+  \node[ai,right=of lm] (feat) {\textbf{Đặc trưng hình học}\\\code{posture\_features}\\11 đặc trưng, so với mốc};
+  % Hàng dưới
+  \node[ai,below=1.1cm of feat] (clf) {\textbf{posture6}\\\code{Posture6Classifier}\\LR + làm mượt 2 s};
+  \node[be,left=of clf] (alert) {\textbf{Cảnh báo}\\\code{AlertPolicy}\\$T$, cooldown, UNKNOWN};
+  \node[be,left=of alert] (stat) {\textbf{Thống kê phiên}\\\code{SessionTracker}\\SQLite \code{SessionRepository}};
+  \node[ui,left=of stat] (gui) {\textbf{Giao diện}\\\code{MainWindow}\\PySide6 + khay hệ thống};
+  \draw[ar] (cam) -- (pre);
+  \draw[ar] (pre) -- (lm);
+  \draw[ar] (lm) -- node[above,font=\tiny]{\code{FramePacket}} (feat);
+  \draw[ar] (feat) -- (clf);
+  \draw[ar] (clf) -- node[above,font=\tiny]{\code{PostureResult}} (alert);
+  \draw[ar] (alert) -- (stat);
+  \draw[ar] (stat) -- (gui);
+  \draw[ar,dashed] (cam.south) |- ++(0,-0.55) -| node[pos=0.25,below,font=\tiny]{khung xem trước $\leq$ 10 FPS (\code{frame\_ready})} (gui.north);
+  % Nhóm module
+  \begin{scope}[on background layer]
+    \node[grp,fit=(cam)(pre)(lm),label={[font=\scriptsize]above:computer\_vision/}] {};
+    \node[grp,fit=(feat)(clf),label={[font=\scriptsize]right:AI\_ML/}] {};
+    \node[grp,fit=(alert)(stat),label={[font=\scriptsize]below:backend/ (\code{MonitorWorker}, \code{AppController})}] {};
+    \node[grp,fit=(gui),label={[font=\scriptsize]below:ui/}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Kiến trúc xử lý của PostureAI: camera $\rightarrow$ tiền xử lý $\rightarrow$ điểm mốc $\rightarrow$ đặc trưng hình học $\rightarrow$ posture6 $\rightarrow$ cảnh báo $\rightarrow$ giao diện}
+\label{fig:kien-truc}
+\end{figure}
+% source (giá trị trong hình): computer_vision/frame_preprocessor.py (max_side=640, dòng 10);
+%   AI_ML/posture_features.py (FEATURE_NAMES, 11 phần tử); AI_ML/posture6_service.py (WINDOW_SECONDS = 2.0);
+%   backend/monitor_worker.py (MAX_PREVIEW_FPS = 10, dòng 17); PIPELINE_V0_README.md (33 điểm mốc)
+
+Toàn bộ chuỗi camera, CV và AI chạy trong một luồng nền \code{MonitorWorker} (\code{QThread}), giao tiếp với giao diện bằng tín hiệu Qt (\code{frame\_ready}, \code{posture\_ready}, \code{alert\_triggered}, \code{error\_occurred}). Vòng lặp được giới hạn theo \code{target\_fps} (mặc định 15): sau mỗi khung, luồng chờ phần thời gian còn lại của chu kỳ. % source: backend/monitor_worker.py (dòng 16-24, 49, 201-205); backend/contracts.py (target_fps = 15, dòng 87)
+
+\section{Module Computer Vision}
+
+\paragraph{Camera.} \code{CameraManager} mở camera theo chỉ số qua OpenCV, đọc khung và giải phóng camera; khung rỗng được coi là đọc thất bại. \code{MonitorWorker} báo lỗi cho người dùng khi 10 khung liên tiếp đọc thất bại. % source: computer_vision/camera_manager.py (dòng 20-50); backend/monitor_worker.py (dòng 153-160)
+
+\paragraph{Tiền xử lý.} \code{FramePreprocessor} kiểm tra ảnh hợp lệ (khác rỗng, 3 kênh), thu nhỏ để cạnh dài không quá 640 px bằng nội suy \code{INTER\_AREA}, rồi chuyển BGR sang RGB cho MediaPipe. % source: computer_vision/frame_preprocessor.py (dòng 10, 25-47, 65-113)
+
+\paragraph{Trích xuất điểm mốc.} \code{PoseLandmarkExtractor} dùng MediaPipe Pose với \code{model\_complexity=1}, \code{min\_detection\_confidence=0.5}, ở chế độ video (có theo dõi giữa các khung). Bộ trích xuất trả về các điểm mốc có tên (mắt, tai, vai, \dots) và loại điểm có visibility dưới 0.5 hoặc toạ độ ngoài khung; đồng thời giữ 33 điểm gốc (\code{raw\_landmarks}) để AI lấy thêm mũi và miệng. % source: computer_vision/pose_landmark_extractor.py (dòng 22-27, 48-67, 69-107); PIPELINE_V0_README.md
+\code{CVPipeline} ghép hai bước trên thành \code{FramePacket} gồm mã khung, thời điểm, ảnh và điểm mốc. % source: computer_vision/cv_pipeline.py
+
+\section{Module AI/ML: đặc trưng hình học và mô hình posture6}
+
+\subsection{Đặc trưng hình học}
+Từ các điểm mũi (0), mắt (2, 5), tai (7, 8), miệng (9, 10) và vai (11, 12), hệ thống tính 11 đặc trưng (Bảng~\ref{tab:dac-trung}). Mọi khoảng cách được chia cho độ rộng vai để không phụ thuộc khoảng cách tới camera. Sáu đặc trưng sau được tính so với mốc lúc ngồi thẳng của chính người dùng; mũi, tai, miệng là tuỳ chọn, thiếu thì lấy giá trị mốc. % source: AI_ML/posture_features.py (dòng 1-37, 66-118)
+
+\begin{table}[H]
+\centering
+\caption{11 đặc trưng dùng cho mô hình posture6}
+\label{tab:dac-trung}
+\small
+\begin{tabularx}{\textwidth}{@{}L{0.6cm}L{4.1cm}Y@{}}
+\toprule
+\textbf{\#} & \textbf{Tên} & \textbf{Ý nghĩa} \\
+\midrule
+1 & \code{shoulder\_tilt\_deg} & Góc nghiêng đường nối hai vai \\ % source: AI_ML/posture_features.py (FEATURE_NAMES, dòng 25-37)
+2 & \code{eye\_tilt\_deg} & Góc nghiêng đường nối hai mắt \\ % source: AI_ML/posture_features.py (FEATURE_NAMES, dòng 25-37)
+3 & \code{neck\_lateral\_deg} & Góc lệch ngang của cổ \\ % source: AI_ML/posture_features.py (FEATURE_NAMES, dòng 25-37)
+4 & \code{eye\_height} & Độ cao mắt so với vai \\ % source: AI_ML/posture_features.py (FEATURE_NAMES, dòng 25-37)
+5 & \code{face\_scale} & Khoảng cách hai mắt so với độ rộng vai \\ % source: AI_ML/posture_features.py (FEATURE_NAMES, dòng 25-37)
+6 & \code{rel\_shoulder\_width} & Độ rộng vai so với lúc ngồi thẳng: nhỏ lại khi ngả ra sau \\ % source: AI_ML/posture_features.py (FEATURE_NAMES, dòng 25-37)
+7 & \code{rel\_shoulder\_drop} & Độ tụt của vai so với mốc: tăng khi gù lưng \\ % source: AI_ML/posture_features.py (FEATURE_NAMES, dòng 25-37)
+8 & \code{ear\_shoulder\_height} & Khoảng cách dọc tai -- vai: giảm khi khom, rụt cổ \\ % source: AI_ML/posture_features.py (FEATURE_NAMES, dòng 25-37)
+9 & \code{rel\_shoulder\_shift} & Độ dịch ngang của giữa hai vai so với mốc: tăng khi lệch người \\ % source: AI_ML/posture_features.py (FEATURE_NAMES, dòng 25-37)
+10 & \code{head\_offset} & Độ lệch của mũi khỏi giữa hai vai \\ % source: AI_ML/posture_features.py (FEATURE_NAMES, dòng 25-37)
+11 & \code{mouth\_shoulder\_height} & Khoảng cách dọc miệng -- vai: gần 0 khi gục đầu \\ % source: AI_ML/posture_features.py (FEATURE_NAMES, dòng 25-37)
+\bottomrule
+\end{tabularx}
+\end{table}
+% source: AI_ML/posture_features.py (FEATURE_NAMES, dòng 25-37); REPORT_UPDATES.md mục 2
+
+\subsection{Hiệu chỉnh theo người dùng}
+Mốc cá nhân (\code{Baseline}) là trung vị các đại lượng (độ rộng vai, vị trí vai, khoảng cách tai -- vai, độ lệch mũi, khoảng cách miệng -- vai) trên các khung hiệu chỉnh. Hệ thống thu tối đa 15 khung mà luật dự phòng cho là GOOD; nếu sau 4 giây chưa đủ thì dùng các khung GOOD đã có (khi có ít nhất 5 khung), nếu không thì dùng mọi khung đã thấy. Mốc sau đó được kiểm tra bằng chính mô hình (ngưỡng P(GOOD) 0.4, tối đa 3 lần). % source: AI_ML/posture_features.py (make_baseline, dòng 86-103); AI_ML/posture6_service.py (dòng 83-90, 207-231)
+
+\subsection{Phân loại và làm mượt}
+Mô hình posture6 là pipeline \code{StandardScaler} + \code{LogisticRegression} (\code{class\_weight="balanced"}, \code{max\_iter=5000}) trong scikit-learn, được chọn vì có F1 macro cao nhất trong ba ứng viên khi kiểm định chéo theo người (Mục~\ref{sec:ai-eval}). Mô hình được lưu ở \file{models/posture6.joblib}. % source: train_posture_model.py (dòng 86-94); reports/posture6_cv.txt; README.md mục 6.2
+Năm lớp đầu ra là GOOD, FORWARD\_HEAD, HEAD\_TILT, LEAN\_SIDE, LEAN\_BACK; SHOULDER\_LEAN được gộp vào LEAN\_SIDE và SLOUCH vào FORWARD\_HEAD. Xác suất được lấy trung bình trong cửa sổ 2 giây (tối thiểu 3 mẫu). Quyết định GOOD/BAD dựa trên P(GOOD) so với tổng xác suất các tư thế xấu, để khi xác suất bị chia cho nhiều tư thế xấu gần nhau hệ thống vẫn báo BAD; tư thế chi tiết là tư thế xấu có xác suất cao nhất. Nếu bên thắng dưới 0.6, kết quả là UNKNOWN. % source: AI_ML/posture6_service.py (dòng 1-12, 91-93, 241-257); reports/posture6_cv.txt (Nhận xét)
+Nếu không tải được mô hình, hệ thống chuyển hẳn sang luật dự phòng V0 (nghiêng vai trên 12° hoặc nghiêng mắt trên 15° là BAD). % source: AI_ML/posture6_service.py (dòng 29, 180-183); AI_ML/model_service.py (dòng 116, 141)
+
+\section{Module Backend}
+
+\begin{itemize}
+  \item \code{AppController}: điều phối vòng đời phiên (máy trạng thái ở Hình~\ref{fig:state-machine}), tạo và dừng \code{MonitorWorker}, gọi hiệu chỉnh lại khi bắt đầu/tiếp tục, nhận kết quả để cập nhật thống kê, lưu phiên khi kết thúc. % source: backend/app_controller.py
+  \item \code{MonitorWorker}: luồng nền đọc camera, gọi CV và AI, gửi khung xem trước (tối đa 10 FPS, tắt khi cửa sổ thu nhỏ) và cảnh báo. % source: backend/monitor_worker.py (dòng 17, 113-117, 145-205)
+  \item \code{AlertPolicy}: chính sách cảnh báo (Mục~\ref{sec:alert-policy}).
+  \item \code{SessionTracker}: cộng dồn thời gian GOOD/BAD/UNKNOWN và số lần nhắc, hỗ trợ tạm dừng/tiếp tục. % source: backend/session_tracker.py
+  \item \code{SessionRepository}: lưu phiên vào bảng \code{sessions} của SQLite (thời điểm tạo, tổng thời gian, thời gian GOOD/BAD/UNKNOWN, tỷ lệ phù hợp, số lần nhắc). % source: backend/session_repository.py (dòng 34-47)
+  \item \code{SettingsRepository}: đọc/ghi \file{settings.json} theo cách nguyên tử (ghi tệp tạm rồi thay thế). Khi chạy bản đóng gói, dữ liệu nằm ở \file{\%LOCALAPPDATA\%/PostureAI/data/}. % source: backend/settings.py; backend/paths.py; README.md mục 12
+\end{itemize}
+
+\section{Module giao diện}
+Giao diện dùng PySide6, kiểu dáng tách riêng trong \file{ui/style.qss} và được sinh thêm biến thể tối/chữ lớn ở \file{ui/appearance.py}. Lớp giao diện không tự phân loại hay tự đặt ngưỡng: nó chỉ trình bày \code{PostureResult} và sự kiện cảnh báo mà backend gửi, và bỏ qua kết quả đến muộn sau khi người dùng đã tạm dừng hoặc kết thúc. % source: ui/status_card.py (dòng 111-112, 137-138); ui/main_window.py (dòng 362-384)
+Chi tiết các màn hình đã trình bày ở Chương~\ref{chap:thiet-ke}.

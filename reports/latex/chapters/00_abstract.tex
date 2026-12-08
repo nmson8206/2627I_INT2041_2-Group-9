@@ -1,0 +1,9 @@
+Báo cáo trình bày PostureAI, ứng dụng desktop nhắc nhở và đánh giá tư thế ngồi trước máy tính qua webcam do Nhóm 9 xây dựng trong môn Tương tác người máy. Ứng dụng dùng MediaPipe Pose để lấy điểm mốc cơ thể (pose landmarks), tính 11 đặc trưng hình học vùng đầu và vai so với mốc hiệu chỉnh của từng người, rồi phân loại thành tư thế phù hợp (GOOD) và bốn tư thế cần điều chỉnh bằng Logistic Regression (mô hình \code{posture6}). % source: AI_ML/posture_features.py (FEATURE_NAMES, 11 phần tử); AI_ML/posture6_service.py (dòng 1-5)
+Kết quả được làm mượt trong 2 giây và chỉ dẫn tới lời nhắc khi tư thế cần điều chỉnh kéo dài liên tục, có khoảng chờ giữa hai lần nhắc. % source: AI_ML/posture6_service.py (WINDOW_SECONDS = 2.0); backend/alert_policy.py
+
+Trọng tâm của báo cáo là góc nhìn tương tác người máy: phân tích người dùng và kịch bản sử dụng, thiết kế luồng hiệu chỉnh, theo dõi, cảnh báo, và đối chiếu từng quyết định thiết kế với các nguyên tắc như 10 heuristics của Nielsen, 8 quy tắc vàng của Shneiderman và các luật Gestalt. Phần thực nghiệm gồm kiểm thử tự động (220 test đều qua), % source: reports/latex/data/pytest_output.txt (lệnh pytest tests/ -q, 2026-12-08)
+đánh giá mô hình bằng kiểm định chéo để riêng từng người trên 10,095 khung của 4 người (F1 macro 0.798), % source: reports/posture6_cv.txt
+và đo hiệu năng trên một máy thử (14.89 FPS, độ trễ pipeline trung bình 32.5 ms). % source: README.md mục 10.2; benchmarks/results/pipeline_20261201_233109.csv
+Đánh giá với người dùng (SUS, kiểm thử theo nhiệm vụ) chưa có dữ liệu trong repo nên được để trống và đánh dấu cần bổ sung.
+
+\noindent\textbf{Từ khoá:} tương tác người máy, tư thế ngồi, MediaPipe Pose, cảnh báo, heuristics, PySide6.

@@ -1,0 +1,48 @@
+% Trang bìa theo kiểu UET: khung viền đôi, tên trường, tên đề tài, thông tin nhóm.
+% Thông tin giảng viên, nhóm, họ tên và mã sinh viên lấy nguyên từ:
+% source: reports/bao_cao1 (3).pdf (trang bìa); reports/HUONG_DAN_MOI_TRUONG_VA_PHAN_CONG.md (mục 1.1)
+% Logo trường: repo không có file logo UET nên không chèn (chỉ dùng ảnh có sẵn trong repo).
+% Nếu nhóm có file logo, lưu thành figures/logo_uet.png là trang bìa tự chèn.
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=2pt]
+    ($(current page.north west)+(2.2cm,-1.8cm)$) rectangle
+    ($(current page.south east)+(-1.4cm,1.8cm)$);
+  \draw[line width=0.6pt]
+    ($(current page.north west)+(2.35cm,-1.95cm)$) rectangle
+    ($(current page.south east)+(-1.55cm,1.95cm)$);
+\end{tikzpicture}
+\centering
+\vspace*{0.4cm}
+{\large\bfseries ĐẠI HỌC QUỐC GIA HÀ NỘI\par}
+{\large\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ\par}
+% Logo tự chèn khi có file figures/logo_uet.png; không có thì giữ khoảng trống cũ.
+\IfFileExists{figures/logo_uet.png}%
+  {\vspace{1cm}\includegraphics[width=3.2cm]{figures/logo_uet.png}\par\vspace{1cm}}%
+  {\vspace{2.2cm}}
+
+{\LARGE\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+\vspace{0.4cm}
+{\large\bfseries MÔN HỌC: TƯƠNG TÁC NGƯỜI MÁY (INT2041 2)\par}
+\vspace{1.6cm}
+{\normalsize\bfseries ĐỀ TÀI:\par}
+\vspace{0.3cm}
+{\Large\bfseries HỆ THỐNG NHẮC NHỞ VÀ ĐÁNH GIÁ\\ TƯ THẾ NGỒI BẰNG AI\par}
+\vspace{0.3cm}
+{\itshape AI-Powered Posture Monitoring and Reminder System (PostureAI)\par}
+\vspace{2.2cm}
+
+\begin{tabular}{@{}L{5cm}L{7.2cm}@{}}
+  \textbf{Giảng viên hướng dẫn:} & Ngô Thị Duyên \\[4pt]
+  \textbf{Nhóm thực hiện:}       & Nhóm 9 \\[4pt]
+  \textbf{Sinh viên thực hiện:}  & Nguyễn Minh Sơn -- 24021614 \\
+                                 & Ngô Nguyễn Nhật Minh -- 24021566 \\
+                                 & Trịnh Thiên Quang -- 24021611 \\
+                                 & Lại Tuấn Đức -- 24021414 \\[4pt]
+  \textbf{Lớp môn học:}          & INT2041 2 \\
+\end{tabular}
+
+\vfill
+{\bfseries HÀ NỘI, THÁNG 12/2026\par}
+\vspace*{0.6cm}
+\end{titlepage}
