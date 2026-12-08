@@ -38,6 +38,12 @@ Ngả lưng vẫn là trường hợp yếu: bước kiểm tra chỉ loại đ�
 - Khi lưu phiên vào lịch sử thất bại, app hiện hộp thoại báo lỗi (commit `1a86ade`).
 - Test: ngày 2026-12-08, chạy riêng từng file trong cả 24 file thì **211 test đều qua** (bản chấm có 196 test). Lỗi crash của `tests/test_ui_tracking.py` không còn.
 
+- Phân tích giới hạn dữ liệu, chỉ dùng dữ liệu đã có (`tools/data_limits.py` → `results/data_limits.txt`):
+  - Đường cong học: số người train là yếu tố quyết định. Từ 1 lên 3 người, F1 5 lớp tăng 0.655 → 0.765; 3 người với chỉ 10% số khung vẫn đạt 0.762.
+  - Khoảng tin cậy 95% của F1 0.798 theo người là [0.671, 0.890].
+  - Độ bền: không bị ảnh hưởng khi khoảng cách tới camera hoặc tỉ lệ khung thay đổi; nhạy khi camera xoay 5 độ (recall GOOD 0.505) và khi dịch ghế sau khi hiệu chỉnh. Train kèm dữ liệu tăng cường chỉ giúp được trường hợp dịch ghế (recall GOOD 0.289 → 0.540).
+- Kiểm chứng ngoài trên MultiPosture, 13 người ngoài nhóm (`tools/external_multiposture.py` → `results/external_multiposture.txt`): model của app không chuyển được sang vì camera của dataset đặt chéo. Train lại cùng phương pháp thì F1 4 lớp tăng dần theo số người train (0.282 với 1 người, 0.539 với 12 người).
+
 ## 3. Tóm tắt theo tiêu chí chấm
 
 | Tiêu chí | Điểm khi chấm | Mục đã cải thiện | Còn thiếu |

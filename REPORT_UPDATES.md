@@ -78,7 +78,35 @@ Nguồn trước/sau: `results/app_sim.txt` (trước) và `results/app_sim_afte
 
 Lưu ý khi viết: cải thiện này giả định người dùng đổi sang tư thế của lượt thu sau 8 giây (trong mô phỏng, luồng sau đoạn hiệu chỉnh thường bắt đầu bằng lượt GOOD). Nếu người dùng ngồi sai suốt 3 lần hiệu chỉnh thì mốc vẫn được nhận như trước.
 
+### 3.4 Phân tích giới hạn dữ liệu (mới)
+
+Nguồn: `results/data_limits.txt` (`python tools/data_limits.py`) và `results/external_multiposture.txt` (`python tools/external_multiposture.py --csv data.csv`). Mọi phép đo đều để riêng người test, chạy theo từng khung và chưa làm mượt, nên chỉ dùng để so sánh giữa các dòng.
+
+**Thêm người quan trọng hơn thêm khung.** Train trên 1, 2 rồi 3 người, F1 5 lớp lần lượt là 0.655, 0.746, 0.765. Giữ 3 người nhưng chỉ dùng 10% số khung (756 khung) vẫn đạt 0.762. Trên MultiPosture (13 người ngoài nhóm, train lại cùng phương pháp), F1 4 lớp tăng từ 0.282 (1 người) lên 0.539 (12 người) và chưa bão hoà.
+
+Đề xuất câu: "Độ chính xác bị giới hạn bởi số người hơn là số khung. Để mô hình dùng được cho người dùng mới, cần thu thêm từ nhiều người khác nhau, mỗi người chỉ cần vài phút."
+
+**Khoảng tin cậy 95%** (bootstrap 2000 lần): F1 5 lớp 0.798, KTC theo người [0.671, 0.890], theo lượt [0.726, 0.859]. GOOD/BAD acc 0.914, KTC theo người [0.802, 0.965].
+
+**Độ bền khi camera khác lúc thu** (F1 5 lớp | recall GOOD):
+
+| Kịch bản | Mô hình hiện tại | Train kèm dữ liệu tăng cường |
+|---|---|---|
+| Như lúc thu | 0.798 \| 0.883 | 0.802 \| 0.900 |
+| Xa hơn 20%, gần hơn 25%, khung 4:3 (cả phiên) | 0.797 đến 0.798 \| 0.883 | 0.802 đến 0.803 \| 0.900 |
+| Camera xoay 5 độ | 0.675 \| 0.505 | 0.672 \| 0.489 |
+| Dịch ghế sang ngang 5% sau khi hiệu chỉnh | 0.687 \| 0.289 | 0.757 \| 0.540 |
+| Kéo ghế gần 10% sau khi hiệu chỉnh | 0.742 \| 0.660 | 0.752 \| 0.668 |
+
+Đề xuất câu: "Nhờ hiệu chỉnh theo từng người và mọi đặc trưng đều chia cho độ rộng vai, mô hình không bị ảnh hưởng khi khoảng cách tới camera hoặc tỉ lệ khung thay đổi. Mô hình nhạy khi camera bị xoay, vì các góc nghiêng vai và mắt là góc tuyệt đối, và nhạy khi người dùng dịch chỗ ngồi sau khi đã hiệu chỉnh; khi đó nên hiệu chỉnh lại."
+
+**Kiểm chứng ngoài bằng MultiPosture.** Model của app gần như đoán mọi khung là HEAD_TILT (recall GOOD 0.000). Lý do là lệch miền dữ liệu: dataset dùng camera đặt chéo và tọa độ thế giới, nên lúc ngồi thẳng có góc nghiêng vai 9.5° (dữ liệu nhóm 1.9°) và tỉ lệ khoảng cách hai mắt / độ rộng vai 0.056 (dữ liệu nhóm 0.205). Phép thử này vì vậy không đo được độ chính xác trên người lạ. Nên nêu kết quả này như một hạn chế (model phụ thuộc vào cách đặt camera), không nêu như một con số độ chính xác.
+
 ## 4. Mục "Hạn chế" (thêm mới, gom từ `reports/*.txt` và `results/`)
+
+- Độ chính xác tăng theo số người train (0.655 → 0.746 → 0.765 với 1 → 3 người) chứ không tăng theo số khung, nên 4 người là giới hạn chính (`results/data_limits.txt`).
+- Camera bị xoay 5 độ làm recall GOOD giảm từ 0.883 xuống 0.505. Dịch ghế sang ngang sau khi hiệu chỉnh làm recall GOOD còn 0.289 (`results/data_limits.txt`).
+- Model không chuyển được sang dữ liệu có góc camera khác (MultiPosture, camera đặt chéo) (`results/external_multiposture.txt`).
 
 - Dữ liệu chỉ có 4 người, đều là thành viên nhóm, tư thế diễn theo kịch bản; F1 5 lớp theo người từ 0.630 đến 0.921 (`results/app_sim.txt`).
 - Ngưỡng kiểm tra mốc (0.4) và mô hình được chọn trên cùng dữ liệu, không có tập hold-out riêng.
@@ -93,4 +121,5 @@ Các nguồn sau là có thật và liên quan trực tiếp tới code; nhóm n
 - V. Bazarevsky, I. Grishchenko, K. Raveendran, T. Zhu, F. Zhang, M. Grundmann. "BlazePose: On-device Real-time Body Pose tracking." arXiv:2006.10204, 2020. (mô hình bên trong MediaPipe Pose)
 - C. Lugaresi et al. "MediaPipe: A Framework for Building Perception Pipelines." arXiv:1906.08172, 2019.
 - F. Pedregosa et al. "Scikit-learn: Machine Learning in Python." Journal of Machine Learning Research 12, 2011. (Logistic Regression, SVM, Random Forest, LeaveOneGroupOut)
+- D. Carneros Prado, L. Cabañero Gómez, J. Fontecha, R. Hervás, I. González Díaz, E. Johnson. "MultiPosture: A Dataset of body joints keypoints extracted using MediaPipe for multi-task sitting posture recognition with upper and lower body labels." Zenodo, 2024. doi:10.5281/zenodo.14230872 (CC BY 4.0). Nhóm nên trích kèm bài báo IEEE Access 2024 đi cùng dataset, sau khi kiểm tra tên bài.
 - [Nhóm cần tự tìm và bổ sung] Một nghiên cứu ergonomic về góc craniovertebral (CVA) / forward head posture để làm cơ sở cho đặc trưng khoảng cách tai - vai. Mình không tự điền nguồn để tránh trích dẫn sai.

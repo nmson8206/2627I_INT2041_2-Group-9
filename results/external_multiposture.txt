@@ -1,0 +1,35 @@
+Kiểm chứng ngoài trên MultiPosture (2026-12-08 22:42:32), sinh bởi tools/external_multiposture.py
+Model: models\posture6.joblib (model của app, train trên 4 người của nhóm, không train lại).
+Dữ liệu: 3416 khung, 13 người ngoài nhóm. Nguồn: MultiPosture, Carneros-Prado et al., IEEE Access 2024, doi:10.5281/zenodo.14230872, CC BY 4.0.
+Lưu ý: tọa độ thế giới chiếu lên khung giả (không phối cảnh, không visibility), mốc từ mọi khung TUP
+của mỗi người, không làm mượt; không có HEAD_TILT. Coi là kiểm tra tham khảo, không thay đánh giá trên webcam.
+
+Toàn bộ: GOOD/BAD acc 0.555, recall GOOD 0.000, recall BAD 1.000, F1 4 lớp 0.059
+Theo người (trung bình ± độ lệch chuẩn): acc_gb 0.560 ± 0.102, recall_good 0.000 ± 0.000, recall_bad 1.000 ± 0.000, f1_4 0.053 ± 0.062
+Recall từng tư thế: GOOD 0.000, FORWARD_HEAD 0.094, LEAN_SIDE 0.072, LEAN_BACK 0.000
+
+Ma trận nhầm lẫn (hàng: thật, cột: dự đoán):
+              GOOD  FORWARD_H  LEAN_SIDE  LEAN_BACK  HEAD_TILT
+GOOD             0         56         78          0       1385
+FORWARD_HEAD     0        119         29          0       1120
+LEAN_SIDE        0        140         18          0         92
+LEAN_BACK        0         16         41          0        322
+
+Theo người (GOOD/BAD acc, F1 4 lớp): 1: 0.50/0.08, 2: 0.42/0.03, 3: 0.57/0.15, 4: 0.56/0.04, 5: 0.61/0.03, 6: 0.61/0.00, 7: 0.77/0.00, 8: 0.46/0.04, 9: 0.40/0.00, 10: 0.50/0.00, 11: 0.55/0.14, 12: 0.67/0.00, 13: 0.67/0.18
+
+Vì sao model của app không dùng được trên dataset này: lúc ngồi thẳng, trung vị shoulder_tilt 9.5° (nhóm 1.9°), eye_tilt 10.5° (nhóm 2.1°), khoảng cách hai mắt / độ rộng vai 0.056 (nhóm 0.205).
+Camera của dataset đặt chéo và tọa độ thế giới của vùng mặt khác hẳn ảnh webcam trước mặt, nên các
+góc nghiêng tuyệt đối bị đọc thành HEAD_TILT. Phần A chỉ cho thấy lệch miền dữ liệu, không đo được độ
+chính xác trên người lạ; phần B mới là phép thử phương pháp.
+
+B. Cùng phương pháp, train lại trên MultiPosture, để riêng từng người (13 fold)
+GOOD/BAD acc 0.650, recall GOOD 0.467, recall BAD 0.796, F1 4 lớp 0.609 (theo người 0.539 ± 0.175, thấp nhất 0.167)
+Recall từng tư thế: GOOD 0.467, FORWARD_HEAD 0.595, LEAN_SIDE 0.992, LEAN_BACK 0.544
+Đường cong học (số người train → F1 4 lớp | GOOD/BAD acc trên người để riêng):
+   1 người: 0.282 ± 0.118 | 0.570 ± 0.141
+   2 người: 0.423 ± 0.146 | 0.628 ± 0.137
+   3 người: 0.440 ± 0.141 | 0.626 ± 0.132
+   4 người: 0.482 ± 0.154 | 0.656 ± 0.120
+   6 người: 0.505 ± 0.144 | 0.668 ± 0.111
+   9 người: 0.516 ± 0.169 | 0.662 ± 0.112
+  12 người: 0.539 ± 0.175 | 0.672 ± 0.125

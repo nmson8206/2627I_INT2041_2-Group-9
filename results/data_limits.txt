@@ -1,0 +1,33 @@
+Phân tích giới hạn dữ liệu (2026-12-08 22:36:42), sinh bởi tools/data_limits.py
+Dữ liệu: 10095 khung, 4 người (p01, p02, p03, p04), 86 lượt; mô hình logistic_regression; người test luôn không có trong dữ liệu train.
+Số liệu theo từng khung, mốc hiệu chỉnh từ mọi khung GOOD của file (như train_posture_model.py),
+chưa làm mượt 2 s: so sánh tương đối giữa các dòng, không thay cho results/app_sim_after.txt.
+
+1. Đường cong học (trung bình ± độ lệch chuẩn qua người test và tổ hợp người train)
+Dữ liệu train              số lần  số khung        F1 5 lớp  F1 thấp nhất    GOOD/BAD acc
+1 người                        12      2524    0.655 ± 0.151         0.377    0.801 ± 0.121
+2 người                        12      5048    0.746 ± 0.113         0.501    0.853 ± 0.079
+3 người                         4      7571    0.765 ± 0.112         0.653    0.873 ± 0.089
+3 người, 10% khung             12       756    0.762 ± 0.101         0.632    0.862 ± 0.085
+3 người, 25% khung             12      1892    0.764 ± 0.106         0.656    0.870 ± 0.079
+3 người, 50% khung             12      3785    0.769 ± 0.101         0.655    0.868 ± 0.076
+
+2. Khoảng tin cậy 95% (bootstrap 2000 lần, để riêng từng người)
+F1 5 lớp 0.798: theo người [0.671, 0.890], theo lượt [0.726, 0.859]
+GOOD/BAD acc 0.914: theo người [0.802, 0.965], theo lượt [0.864, 0.959]
+Theo người: chỉ có 4 người nên khoảng này rộng và vẫn lạc quan; theo lượt: hẹp hơn nhưng bỏ qua
+việc các lượt của cùng một người giống nhau.
+Từng người: p01 0.707, p02 0.653, p03 0.911, p04 0.791
+
+3. Độ bền khi camera khác lúc thu (F1 5 lớp | GOOD/BAD acc | recall GOOD)
+Kịch bản                                                    thường               có tăng cường
+như lúc thu (không đổi)                    0.798 | 0.914 | 0.883     0.802 | 0.914 | 0.900
+xa camera hơn 20% (cả phiên)               0.798 | 0.914 | 0.883     0.802 | 0.914 | 0.900
+gần camera hơn 25% (cả phiên)              0.797 | 0.911 | 0.883     0.803 | 0.913 | 0.900
+khung 4:3 thay 16:9 (cả phiên)             0.798 | 0.914 | 0.883     0.802 | 0.914 | 0.900
+camera xoay 5 độ (cả phiên)                0.675 | 0.827 | 0.505     0.672 | 0.819 | 0.489
+nhiễu landmark 3 px                        0.789 | 0.910 | 0.867     0.797 | 0.913 | 0.887
+lùi ghế 10% sau khi hiệu chỉnh             0.730 | 0.911 | 0.816     0.745 | 0.910 | 0.815
+kéo ghế gần 10% sau khi hiệu chỉnh         0.742 | 0.856 | 0.660     0.752 | 0.856 | 0.668
+dịch ngang 5% sau khi hiệu chỉnh           0.687 | 0.823 | 0.289     0.757 | 0.872 | 0.540
+Tăng cường: train thêm bản sao: xa 15%, gần 15%, xoay -3 độ, nhiễu 2 px (cả phiên); lùi 5%, gần 5%, dịch 3% (sau khi hiệu chỉnh). Biến đổi khi test khác biến đổi khi train.
