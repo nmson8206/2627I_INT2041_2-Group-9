@@ -91,6 +91,11 @@ class StatusCardWidget(QFrame):
         session_title.setObjectName("sectionTitle")
         layout.addWidget(session_title)
         layout.addWidget(self.session_summary)
+        self.eye_break_summary = QLabel("Nghỉ mắt: bắt đầu theo dõi để tính thời gian hiện diện.")
+        self.eye_break_summary.setObjectName("sessionSummary")
+        self.eye_break_summary.setWordWrap(True)
+        self.eye_break_summary.setTextFormat(Qt.TextFormat.PlainText)
+        layout.addWidget(self.eye_break_summary)
         layout.addStretch(1)
 
         privacy = QLabel("Camera chỉ hoạt động khi theo dõi. Ứng dụng không lưu video.")

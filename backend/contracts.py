@@ -12,6 +12,18 @@ class PostureLabel(str, Enum):
     BAD = "BAD"
     UNKNOWN = "UNKNOWN"
 
+
+class PresenceState(str, Enum):
+    PRESENT = "PRESENT"
+    ABSENT = "ABSENT"
+    UNKNOWN = "UNKNOWN"
+
+
+@dataclass(frozen=True)
+class PresenceObservation:
+    state: PresenceState
+    timestamp: float  # time.monotonic(), độc lập timestamp ảnh dùng cho AI.
+
 #Các trạng thái của ứng dụng 
 class AppState(str, Enum):
     IDLE = "IDLE"  #Ứng dụng đang chờ (chưa khởi động)
@@ -87,8 +99,15 @@ class AppSettings:
     target_fps: int = 15
     model_path: str = "models/posture6.joblib"
     enable_system_tray: bool = False
+    eye_break_enabled: bool = True
+    eye_break_interval_minutes: int = 20
 
     def __post_init__(self):
+        if type(self.eye_break_enabled) is not bool:
+            raise ValueError("eye_break_enabled must be a boolean")
+        if (type(self.eye_break_interval_minutes) is not int
+                or not 1 <= self.eye_break_interval_minutes <= 120):
+            raise ValueError("eye_break_interval_minutes must be an integer between 1 and 120")
         # 1. Camera phải là số nguyên không âm
         if type(self.camera_index) is not int or self.camera_index < 0:
             raise ValueError(

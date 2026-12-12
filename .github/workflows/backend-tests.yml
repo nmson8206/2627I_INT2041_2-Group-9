@@ -36,6 +36,8 @@ jobs:
             "test_monitor_worker.py",
             "test_setting.py",
             "test_alert_policy.py",
+            "test_eye_break_policy.py",
+            "test_presence.py",
             "test_contracts.py",
             "test_session_tracker.py",
             "test_session_repository.py",

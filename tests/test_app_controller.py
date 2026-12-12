@@ -5,6 +5,7 @@ from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QApplication
 
 from backend.app_controller import AppController
+from backend.contracts import PresenceObservation, PresenceState
 
 
 class FakeWindow(QObject):
@@ -14,6 +15,11 @@ class FakeWindow(QObject):
 
         self.show_result = MagicMock()
         self.show_warning = MagicMock()
+        self.show_eye_break = MagicMock()
+        self.show_eye_break_status = MagicMock()
+        self.close_eye_break = MagicMock()
+        self.eye_break_started = MagicMock()
+        self.eye_break_dismissed = MagicMock()
         self.show_error = MagicMock()
         self.show_statistics = MagicMock()
         self.set_monitoring = MagicMock()
@@ -41,6 +47,7 @@ class FakeWorker(QObject):
     error_occurred = Signal(str)
     finished = Signal()
     alert_triggered = Signal(str)
+    presence_ready = Signal(object)
 
     def __init__(self, **kwargs):
         super().__init__(kwargs.get("parent"))
@@ -95,6 +102,13 @@ class TestAppController(unittest.TestCase):
     def start_running(self):
         self.controller.start_monitoring()
         self.controller.worker.camera_opened.emit()
+
+    def feed_presence(self, start, end, state=PresenceState.PRESENT):
+        with patch('backend.app_controller.time.monotonic') as clock:
+            for now in range(start, end + 1):
+                clock.return_value = now
+                self.controller.worker.presence_ready.emit(PresenceObservation(state, now))
+                self.controller.publish_statistics()
 
     # Trạng thái ban đầu
     def test_initial_state(self):
@@ -220,6 +234,99 @@ class TestAppController(unittest.TestCase):
 
         self.assertFalse(self.controller.shutdown())
         self.assertIs(self.controller.worker, worker)
+
+    def test_eye_break_fires_once_and_repeats_after_dismiss(self):
+        with patch('backend.app_controller.time.monotonic', return_value=0):
+            self.start_running()
+        self.feed_presence(0, 1200)
+        with patch('backend.app_controller.time.monotonic', return_value=1200):
+            self.controller.publish_statistics()
+            self.controller.publish_statistics()
+            self.window.show_eye_break.assert_called_once()
+            self.controller.on_eye_break_started()
+            self.controller.on_worker_alert('Điều chỉnh tư thế')
+            self.window.show_warning.assert_not_called()
+        self.feed_presence(1201, 1220)
+        with patch('backend.app_controller.time.monotonic', return_value=1220):
+            self.controller.on_eye_break_dismissed()
+        self.feed_presence(1221, 2420)
+        self.assertEqual(self.window.show_eye_break.call_count, 2)
+
+    def test_eye_break_excludes_paused_time_and_resets_new_session(self):
+        with patch('backend.app_controller.time.monotonic', return_value=0):
+            self.start_running()
+        self.feed_presence(0, 599)
+        with patch('backend.app_controller.time.monotonic', return_value=600):
+            self.controller.pause_preview()
+            self.controller.worker.finished.emit()
+        with patch('backend.app_controller.time.monotonic', return_value=1800):
+            self.controller.resume_preview()
+            self.controller.worker.camera_opened.emit()
+        self.feed_presence(1800, 2399)
+        self.window.show_eye_break.assert_not_called()
+        self.feed_presence(2400, 2400)
+        with patch('backend.app_controller.time.monotonic', return_value=2400):
+            self.controller.publish_statistics()
+            self.controller.stop_monitoring()
+            self.controller.worker.finished.emit()
+            self.start_running()
+            self.controller.publish_statistics()
+        self.window.show_eye_break.assert_called_once()
+
+    def test_eye_break_settings_apply_live_and_disable_reminders(self):
+        with patch('backend.app_controller.time.monotonic', return_value=0):
+            self.start_running()
+            self.controller.save_eye_break(True, 1)
+        self.feed_presence(0, 60)
+        with patch('backend.app_controller.time.monotonic', return_value=60):
+            self.controller.publish_statistics()
+            self.window.show_eye_break.assert_called_once()
+            self.controller.save_eye_break(False, 1)
+        with patch('backend.app_controller.time.monotonic', return_value=3600):
+            self.controller.publish_statistics()
+        self.window.show_eye_break.assert_called_once()
+        self.assertFalse(self.controller.settings.eye_break_enabled)
+
+    def test_eye_break_save_failure_keeps_policy_and_settings(self):
+        policy = self.controller.eye_break_policy
+        self.settings_repo.return_value.save.side_effect = OSError('read only')
+        self.controller.save_eye_break(False, 5)
+        self.assertTrue(self.controller.settings.eye_break_enabled)
+        self.assertEqual(self.controller.settings.eye_break_interval_minutes, 20)
+        self.assertIs(self.controller.eye_break_policy, policy)
+        self.window.page_settings.set_eye_break.assert_called_with(True, 20)
+        self.window.close_eye_break.assert_not_called()
+
+    def test_no_presence_does_not_count_even_with_camera_open(self):
+        with patch('backend.app_controller.time.monotonic', return_value=0):
+            self.start_running()
+        with patch('backend.app_controller.time.monotonic', return_value=3600):
+            self.controller.publish_statistics()
+        self.assertEqual(self.controller.eye_break_policy.elapsed_seconds, 0)
+        self.window.show_eye_break.assert_not_called()
+
+    def test_long_departure_resets_counter_and_closes_pending_reminder(self):
+        with patch('backend.app_controller.time.monotonic', return_value=0):
+            self.start_running()
+            self.controller.save_eye_break(True, 1)
+        self.feed_presence(0, 60)
+        self.window.show_eye_break.assert_called_once()
+        self.window.close_eye_break.reset_mock()
+        self.feed_presence(61, 121, PresenceState.ABSENT)
+        self.window.close_eye_break.assert_called_once()
+        self.assertEqual(self.controller.eye_break_policy.elapsed_seconds, 0)
+        self.assertFalse(self.controller.eye_break_policy.pending)
+
+    def test_old_worker_cannot_change_presence_after_resume(self):
+        with patch('backend.app_controller.time.monotonic', return_value=0):
+            self.start_running()
+            old_worker = self.controller.worker
+            self.controller.pause_preview()
+            old_worker.finished.emit()
+            self.controller.resume_preview()
+            self.controller.worker.camera_opened.emit()
+            old_worker.presence_ready.emit(PresenceObservation(PresenceState.PRESENT, 0))
+        self.assertEqual(self.controller.eye_break_policy.presence, PresenceState.UNKNOWN)
 
 
 if __name__ == "__main__":

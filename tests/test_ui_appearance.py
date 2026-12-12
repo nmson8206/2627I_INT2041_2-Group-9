@@ -21,7 +21,15 @@ class AppearanceTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.path = temporary.name + '/appearance.ini'
         controller = patch('ui.main_window.AppController')
-        controller.start()
+        mock_cls = controller.start()
+        mock_cls.return_value.default_settings.return_value.warning_after_seconds = 3.0
+        mock_cls.return_value.default_settings.return_value.warning_cooldown_seconds = 10.0
+        mock_cls.return_value.settings.warning_after_seconds = 3.0
+        mock_cls.return_value.settings.warning_cooldown_seconds = 10.0
+        mock_cls.return_value.default_settings.return_value.eye_break_enabled = True
+        mock_cls.return_value.default_settings.return_value.eye_break_interval_minutes = 20
+        mock_cls.return_value.settings.eye_break_enabled = True
+        mock_cls.return_value.settings.eye_break_interval_minutes = 20
         self.addCleanup(controller.stop)
         self.windows = []
 
@@ -57,7 +65,16 @@ class AppearanceTest(unittest.TestCase):
             self.assertTrue(window.property('darkMode'))
         for kind in (QComboBox, QSpinBox, QCheckBox):
             for control in page.findChildren(kind):
-                expected = control in (page.theme_selector, page.font_size_selector, page.confirm_exit_toggle, page.warning_delay, page.warning_cooldown)
+                expected = control in (
+                    page.theme_selector,
+                    page.font_size_selector,
+                    page.reminder_level_selector,
+                    page.confirm_exit_toggle,
+                    page.warning_delay,
+                    page.warning_cooldown,
+                    page.eye_break_toggle,
+                    page.eye_break_interval,
+                )
                 self.assertEqual(control.isEnabled(), expected, control.objectName())
         page.theme_selector.setCurrentIndex(page.theme_selector.findData('light'))
         self.settle()
@@ -97,7 +114,11 @@ class AppearanceTest(unittest.TestCase):
                 window = self.window()
                 window.sidebar.btn_settings.click()
                 self.settle()
-                selectors = (window.page_settings.theme_selector, window.page_settings.font_size_selector)
+                selectors = (
+                    window.page_settings.theme_selector,
+                    window.page_settings.font_size_selector,
+                    window.page_settings.reminder_level_selector,
+                )
                 for selector in selectors:
                     selector.showPopup()
                     self.settle()
@@ -241,6 +262,46 @@ class AppearanceTest(unittest.TestCase):
         self.assertFalse(window.frame_view.pixmap().isNull())
         self.assertEqual(stopped.count(), 0)
         self.assertTrue(window.stop_button.isEnabled())
+
+    def test_reminder_level_preset_and_custom_sync(self):
+        window = self.window()
+        page = window.page_settings
+        emitted = []
+        page.reminders_changed.connect(lambda d, c: emitted.append((d, c)))
+
+        page.set_reminders(3, 10)
+        self.assertEqual(page.reminder_level_selector.currentData(), 'high')
+        page.set_reminders(5, 30)
+        self.assertEqual(page.reminder_level_selector.currentData(), 'balanced')
+        page.set_reminders(10, 60)
+        self.assertEqual(page.reminder_level_selector.currentData(), 'gentle')
+        page.set_reminders(7, 25)
+        self.assertEqual(page.reminder_level_selector.currentData(), 'custom')
+        self.assertEqual(emitted, [])
+
+        page.reminder_level_selector.setCurrentIndex(
+            page.reminder_level_selector.findData('balanced')
+        )
+        self.assertEqual((page.warning_delay.value(), page.warning_cooldown.value()), (5, 30))
+        self.assertEqual(emitted[-1], (5, 30))
+
+        page.reminder_level_selector.setCurrentIndex(
+            page.reminder_level_selector.findData('gentle')
+        )
+        self.assertEqual((page.warning_delay.value(), page.warning_cooldown.value()), (10, 60))
+        self.assertEqual(emitted[-1], (10, 60))
+
+        page.warning_delay.setValue(8)
+        page.warning_cooldown.setValue(45)
+        page.warning_cooldown.editingFinished.emit()
+        self.assertEqual(page.reminder_level_selector.currentData(), 'custom')
+        self.assertEqual(emitted[-1], (8, 45))
+
+        page.warning_delay.setValue(3)
+        page.warning_cooldown.setValue(10)
+        page.warning_delay.editingFinished.emit()
+        self.assertEqual(page.reminder_level_selector.currentData(), 'high')
+        self.assertEqual(emitted[-1], (3, 10))
 
 
 if __name__ == '__main__':

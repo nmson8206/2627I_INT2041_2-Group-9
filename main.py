@@ -87,6 +87,15 @@ def main():
                     5000
                 )
             )
+            window.controller.eye_break_triggered.connect(
+                lambda: tray.showMessage(
+                    "PostureAI - Đến lúc nghỉ mắt",
+                    "Hãy nhìn ra xa khoảng 6 mét ít nhất 20 giây. "
+                    "Mở PostureAI để bắt đầu nghỉ.",
+                    QSystemTrayIcon.MessageIcon.Information,
+                    10000
+                )
+            )
 
             tray.show()
         window.show()

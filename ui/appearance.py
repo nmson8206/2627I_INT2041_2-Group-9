@@ -45,7 +45,7 @@ def build_stylesheet(source: str, dark: bool, large_text: bool) -> str:
             value = re.sub(r'#[0-9a-fA-F]{6}', lambda m: colors.get(m[0].lower(), m[0]), value)
             return f'{prop}:{value};'
         source = re.sub(
-            r'\b(color|background(?:-color)?|border(?:-color|-left|-right)?):([^;{}]+);',
+            r'\b(color|background(?:-color)?|border(?:-color|-left|-right|-top|-bottom)?):([^;{}]+);',
             recolor, source,
         )
         source = source.replace('/chevron_down.svg', '/chevron_down_dark.svg')

@@ -55,7 +55,9 @@ class SettingsRepositoryTests(unittest.TestCase):
         updated = replace(
             self.defaults,
             warning_after_seconds=8,
-            warning_cooldown_seconds=20
+            warning_cooldown_seconds=20,
+            eye_break_enabled=False,
+            eye_break_interval_minutes=30
         )
 
         self.repo.save(updated)
@@ -63,6 +65,12 @@ class SettingsRepositoryTests(unittest.TestCase):
         loaded = self.repo.load(self.defaults)
 
         self.assertEqual(loaded, updated)
+
+    def test_legacy_settings_get_eye_break_defaults(self):
+        self.path.write_text('{"warning_after_seconds": 7}', encoding='utf-8')
+        loaded = self.repo.load(self.defaults)
+        self.assertTrue(loaded.eye_break_enabled)
+        self.assertEqual(loaded.eye_break_interval_minutes, 20)
     
     def test_default_model_path(self):
         from backend.contracts import AppSettings

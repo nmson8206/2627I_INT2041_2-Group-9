@@ -106,5 +106,17 @@ class TestMain(unittest.TestCase):
             settings_load_failed=True
         )
 
+    def test_eye_break_notification_is_connected_to_system_tray(self):
+        self.QSystemTrayIcon.isSystemTrayAvailable.return_value = True
+        with patch('main.QMenu'):
+            main.main()
+        signal = self.MainWindow.return_value.controller.eye_break_triggered
+        callback = signal.connect.call_args.args[0]
+        callback()
+        self.assertEqual(
+            self.QSystemTrayIcon.return_value.showMessage.call_args.args[0],
+            'PostureAI - Đến lúc nghỉ mắt'
+        )
+
 if __name__ == "__main__":
     unittest.main()

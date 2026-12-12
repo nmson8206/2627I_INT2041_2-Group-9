@@ -21,10 +21,18 @@ from PySide6.QtWidgets import (
 from .combo_box import StyledComboBox
 
 
+REMINDER_PRESETS = (
+    ("high", "Nhạy (nhắc sớm)", 3, 10),
+    ("balanced", "Cân bằng", 5, 30),
+    ("gentle", "Ít làm phiền", 10, 60),
+)
+
+
 class SettingsPage(QWidget):
     """Thay đổi chủ đề/cỡ chữ ngay; không phát lệnh camera hay backend."""
 
     reminders_changed = Signal(int, int)
+    eye_break_changed = Signal(bool, int)
     appearance_changed = Signal(str, str)
     restore_settings_requested = Signal()
     confirm_exit_changed = Signal(bool)
@@ -71,15 +79,31 @@ class SettingsPage(QWidget):
         self._row(appearance, "Cỡ chữ", "Chọn kích thước chữ phù hợp để dễ đọc hơn.", self.font_size_selector)
 
         reminders = self._section("Nhắc nhở")
+        self.reminder_level_selector = self._combo(
+            "reminderLevelSelector",
+            [label for _, label, _, _ in REMINDER_PRESETS] + ["Tùy chỉnh"],
+        )
+        for index, (key, _, _, _) in enumerate(REMINDER_PRESETS):
+            self.reminder_level_selector.setItemData(index, key)
+        self.reminder_level_selector.setItemData(len(REMINDER_PRESETS), "custom")
+        self.reminder_level_selector.setEnabled(True)
+        self.reminder_level_selector.setToolTip("")
+        self.reminder_level_selector.currentIndexChanged.connect(self._reminder_level_changed)
+        self._row(
+            reminders,
+            "Mức độ nhắc",
+            "Chọn nhanh độ nhạy nhắc nhở hoặc tùy chỉnh số giây bên dưới.",
+            self.reminder_level_selector,
+        )
         self.warning_delay = self._seconds("warningDelay")
         self.warning_cooldown = self._seconds("warningCooldown")
-        def seconds_control(field):
+        def time_control(field, unit_text):
             control = QWidget()
             row = QHBoxLayout(control)
             row.setContentsMargins(0, 0, 0, 0)
             row.setSpacing(8)
             row.addWidget(field)
-            unit = QLabel("giây")
+            unit = QLabel(unit_text)
             unit.setObjectName("settingsUnit")
             row.addWidget(unit)
             return control
@@ -89,13 +113,35 @@ class SettingsPage(QWidget):
             field.setEnabled(True)
             field.editingFinished.connect(self._reminders_changed)
         self._row(reminders, "Thời gian trước khi nhắc",
-                  "Nhắc khi tư thế cần điều chỉnh kéo dài liên tục.", seconds_control(self.warning_delay))
+                  "Nhắc khi tư thế cần điều chỉnh kéo dài liên tục.", time_control(self.warning_delay, "giây"))
         self._row(reminders, "Khoảng cách giữa các lần nhắc",
-                  "Thời gian tối thiểu giữa hai lời nhắc liên tiếp.", seconds_control(self.warning_cooldown))
+                  "Thời gian tối thiểu giữa hai lời nhắc liên tiếp.", time_control(self.warning_cooldown, "giây"))
         self.save_message = QLabel()
         self.save_message.setWordWrap(True)
         self.save_message.setObjectName("settingsDescription")
         reminders.addWidget(self.save_message)
+
+        eye_break = self._section("Nghỉ mắt")
+        self.eye_break_toggle = self._toggle("eyeBreakToggle")
+        self.eye_break_toggle.setEnabled(True)
+        self.eye_break_toggle.setChecked(True)
+        self._row(eye_break, "Nhắc nghỉ mắt",
+                  "Nhắc bạn nghỉ mắt khi ngồi lâu trước màn hình.",
+                  self.eye_break_toggle)
+        self.eye_break_interval = self._seconds("eyeBreakInterval")
+        self.eye_break_interval.setRange(1, 120)
+        self.eye_break_interval.setSpecialValueText("")
+        self.eye_break_interval.setValue(20)
+        self.eye_break_interval.setEnabled(True)
+        self._row(eye_break, "Nhắc sau mỗi",
+                  "Thời gian làm việc trước mỗi lần nhắc nghỉ mắt.",
+                  time_control(self.eye_break_interval, "phút"))
+        self.eye_break_save_message = QLabel()
+        self.eye_break_save_message.setObjectName("settingsDescription")
+        self.eye_break_save_message.setWordWrap(True)
+        eye_break.addWidget(self.eye_break_save_message)
+        self.eye_break_toggle.toggled.connect(self._eye_break_changed)
+        self.eye_break_interval.valueChanged.connect(self._eye_break_changed)
 
         background = self._section("Kết thúc phiên")
         self.confirm_exit_toggle = self._toggle("confirmExitToggle")
@@ -112,14 +158,57 @@ class SettingsPage(QWidget):
         self._row(general, "Đặt lại cài đặt", "Không xóa lịch sử phiên.", self.restore_settings_button)
         self.sections.addStretch(1)
 
+    def _sync_reminder_level(self, delay, cooldown) -> None:
+        pair = (round(delay), round(cooldown))
+        key = next(
+            (preset_key for preset_key, _, d, c in REMINDER_PRESETS if (d, c) == pair),
+            "custom",
+        )
+        blocker = QSignalBlocker(self.reminder_level_selector)
+        self.reminder_level_selector.setCurrentIndex(
+            self.reminder_level_selector.findData(key)
+        )
+        del blocker
+
+    def set_eye_break(self, enabled: bool, minutes: int) -> None:
+        blockers = [QSignalBlocker(self.eye_break_toggle), QSignalBlocker(self.eye_break_interval)]
+        self.eye_break_toggle.setChecked(enabled)
+        self.eye_break_interval.setValue(minutes)
+        self.eye_break_interval.setEnabled(enabled)
+        del blockers
+
+    def _eye_break_changed(self) -> None:
+        enabled = self.eye_break_toggle.isChecked()
+        self.eye_break_interval.setEnabled(enabled)
+        self.eye_break_changed.emit(enabled, self.eye_break_interval.value())
+
     def set_reminders(self, delay, cooldown):
         for field, value in ((self.warning_delay, delay), (self.warning_cooldown, cooldown)):
             blocker = QSignalBlocker(field)
             field.setValue(round(value))
             del blocker
+        self._sync_reminder_level(delay, cooldown)
+
+    def _reminder_level_changed(self) -> None:
+        key = self.reminder_level_selector.currentData()
+        match = next(
+            ((delay, cooldown) for preset_key, _, delay, cooldown in REMINDER_PRESETS if preset_key == key),
+            None,
+        )
+        if match is None:
+            return
+        delay, cooldown = match
+        for field, value in ((self.warning_delay, delay), (self.warning_cooldown, cooldown)):
+            blocker = QSignalBlocker(field)
+            field.setValue(value)
+            del blocker
+        self.reminders_changed.emit(delay, cooldown)
 
     def _reminders_changed(self):
-        self.reminders_changed.emit(self.warning_delay.value(), self.warning_cooldown.value())
+        delay = self.warning_delay.value()
+        cooldown = self.warning_cooldown.value()
+        self._sync_reminder_level(delay, cooldown)
+        self.reminders_changed.emit(delay, cooldown)
 
     def set_appearance(self, theme: str, font_size: str) -> None:
         """Đồng bộ lựa chọn đã lưu mà không phát tín hiệu thay đổi."""

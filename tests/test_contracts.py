@@ -102,6 +102,16 @@ class TestAppSettings(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.make_settings(enable_system_tray=value)
 
+    def test_eye_break_defaults_and_validation(self):
+        self.assertTrue(self.make_settings().eye_break_enabled)
+        self.assertEqual(self.make_settings().eye_break_interval_minutes, 20)
+        for value in (0, 121, 1.5, True, '20', None):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.make_settings(eye_break_interval_minutes=value)
+        for value in (0, 1, 'True', None):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.make_settings(eye_break_enabled=value)
+
 
 if __name__ == "__main__":
     unittest.main()

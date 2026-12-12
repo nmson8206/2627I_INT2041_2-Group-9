@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QApplication
 from backend.monitor_worker import MonitorWorker
 from dataclasses import replace
 from backend.contracts import AppSettings
-from backend.contracts import PostureLabel, PostureResult
+from backend.contracts import FramePacket, Landmark, PoseLandmarks, PostureLabel, PostureResult, PresenceState
 
 class MonitorWorkerTests(unittest.TestCase):
     @classmethod
@@ -325,6 +325,47 @@ class MonitorWorkerTests(unittest.TestCase):
         cv_pipeline.process.assert_called_once()
         ai_engine.analyze.assert_called_once()
         camera.release.assert_called_once_with()
+
+    @patch("backend.monitor_worker.CameraManager")
+    def test_presence_is_independent_of_unknown_posture_and_hidden_preview(self, camera_class):
+        camera = camera_class.return_value
+        camera.open.return_value = True
+        gradient = np.tile(np.arange(64, dtype=np.uint8) * 3, (48, 1))
+        frame = np.repeat(gradient[:, :, None], 3, axis=2)
+        camera.read.return_value = (True, frame)
+        point = Landmark(0.5, 0.5)
+        pipeline = Mock()
+        pipeline.process.return_value = FramePacket(
+            0, 0, frame, PoseLandmarks(left_shoulder=point, right_shoulder=point)
+        )
+        engine = Mock()
+        engine.analyze.return_value = PostureResult(0, 0, PostureLabel.UNKNOWN, 0)
+        worker = MonitorWorker(settings=self.settings, cv_pipeline=pipeline, ai_engine=engine)
+        worker.set_preview_enabled(False)
+        observations, errors = [], []
+        worker.presence_ready.connect(observations.append)
+        worker.error_occurred.connect(errors.append)
+        worker.posture_ready.connect(lambda result: worker.stop())
+        worker.run()
+        self.assertEqual(errors, [])
+        self.assertEqual([sample.state for sample in observations], [PresenceState.PRESENT])
+        pipeline.process.assert_called_once_with(frame)
+        engine.analyze.assert_called_once_with(pipeline.process.return_value)
+
+    @patch("backend.monitor_worker.CameraManager")
+    def test_camera_read_failure_emits_unknown_presence_not_absence(self, camera_class):
+        camera_class.return_value.open.return_value = True
+        camera_class.return_value.read.return_value = (False, None)
+        worker = MonitorWorker(settings=self.settings)
+        observations = []
+
+        def receive(observation):
+            observations.append(observation)
+            worker.stop()
+
+        worker.presence_ready.connect(receive)
+        worker.run()
+        self.assertEqual([sample.state for sample in observations], [PresenceState.UNKNOWN])
 
 if __name__ == "__main__":
     unittest.main()

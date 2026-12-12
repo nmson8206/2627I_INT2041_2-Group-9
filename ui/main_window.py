@@ -32,6 +32,7 @@ from backend.contracts import PostureResult, SessionStatistics
 from .analytics_page import AnalyticsPage, duration, format_percentage, good_percentage
 from .appearance import build_stylesheet
 from .confirmation_dialog import ConfirmationDialog
+from .eye_break_dialog import EyeBreakDialog
 from .footer import FooterWidget
 from .header import HeaderWidget
 from .settings_page import SettingsPage
@@ -62,6 +63,8 @@ class MainWindow(QMainWindow):
     resume_requested = Signal()
     stop_requested = Signal()
     camera_changed = Signal(int)
+    eye_break_started = Signal()
+    eye_break_dismissed = Signal()
 
     def __init__(
         self,
@@ -88,6 +91,7 @@ class MainWindow(QMainWindow):
         self.history_notice = ""
         self._last_error: str | None = None
         self._last_result_frame_id = -1
+        self.eye_break_dialog = None
 
         self.setWindowTitle("Hệ thống theo dõi tư thế ngồi")
         self.setMinimumSize(1040, 680)
@@ -235,9 +239,9 @@ class MainWindow(QMainWindow):
             self.header.connection_badge.show()
         elif index == 1:
             self._load_history()
-            self.header.page_title.setText("Lịch sử & Thống kê")
+            self.header.page_title.setText("Thói quen ngồi của bạn")
             self.header.page_subtitle.setText(
-                "Tỷ lệ phù hợp tính trên tổng thời gian theo dõi, kể cả thời gian chưa đủ dữ liệu."
+                "Xem lại tư thế và các phiên theo dõi của bạn."
             )
             self.header.connection_badge.hide()
         elif index == 2:
@@ -392,6 +396,34 @@ class MainWindow(QMainWindow):
         self._appearance_settings.sync()
         QTimer.singleShot(0, self._fit_appearance_layout)
 
+    @Slot()
+    def show_eye_break(self) -> None:
+        if self.eye_break_dialog is not None or not self.video_card.accepts_updates:
+            return
+        dialog = EyeBreakDialog(self)
+        self.eye_break_dialog = dialog
+        dialog.rest_started.connect(self.eye_break_started)
+        dialog.rest_started.connect(self.status_card.clear_warning)
+        dialog.finished.connect(self._eye_break_finished)
+        dialog.show()
+        dialog.raise_()
+        QApplication.alert(self, 5000)
+
+    @Slot(str)
+    def show_eye_break_status(self, message: str) -> None:
+        self.status_card.eye_break_summary.setText(message)
+
+    def _eye_break_finished(self, _result) -> None:
+        dialog = self.eye_break_dialog
+        self.eye_break_dialog = None
+        self.eye_break_dismissed.emit()
+        if dialog is not None:
+            dialog.deleteLater()
+
+    def close_eye_break(self) -> None:
+        if self.eye_break_dialog is not None:
+            self.eye_break_dialog.reject()
+
     @Slot(bool)
     def _change_confirm_exit(self, enabled: bool) -> None:
         self._confirm_exit = enabled
@@ -429,6 +461,13 @@ class MainWindow(QMainWindow):
                 self.controller.settings.warning_after_seconds,
                 self.controller.settings.warning_cooldown_seconds
             )
+            self.controller.save_eye_break(
+                defaults.eye_break_enabled, defaults.eye_break_interval_minutes
+            )
+            self.page_settings.set_eye_break(
+                self.controller.settings.eye_break_enabled,
+                self.controller.settings.eye_break_interval_minutes
+            )
 
     def _system_theme_changed(self, _scheme) -> None:
         if self._theme == "system":
@@ -440,6 +479,7 @@ class MainWindow(QMainWindow):
             and QApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark
         )
         self.setStyleSheet(build_stylesheet(load_stylesheet(), dark, self._font_size == "large"))
+        self.page_analytics.set_dark_mode(dark)
         self.sidebar.set_dark_mode(dark)
         self.setProperty("darkMode", dark)
         self.setProperty("largeText", self._font_size == "large")
@@ -484,6 +524,8 @@ class MainWindow(QMainWindow):
 
     def _build_analytics_page(self):
         page = AnalyticsPage()
+        page.reload_requested.connect(self._load_history)
+        page.tracking_requested.connect(self.sidebar.btn_tracking.click)
         self.history_table = page.table
         return page
 
@@ -493,7 +535,7 @@ class MainWindow(QMainWindow):
                 self.controller.get_session_history(), notice=self.history_notice
             )
         except (OSError, ValueError, sqlite3.Error):
-            self.page_analytics.show_error("Không đọc được lịch sử phiên. Hãy kiểm tra quyền truy cập thư mục data.")
+            self.page_analytics.show_error("Không thể mở lịch sử lúc này. Hãy thử tải lại.")
 
     def show_statistics(self, statistics: SessionStatistics) -> None:
         percentage = format_percentage(good_percentage(

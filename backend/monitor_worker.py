@@ -4,7 +4,8 @@
 import time
 
 from backend.alert_policy import AlertPolicy
-from backend.contracts import AppSettings
+from backend.contracts import AppSettings, PresenceObservation, PresenceState
+from backend.presence import classify_presence
 
 
 from computer_vision.camera_manager import CameraManager
@@ -22,6 +23,7 @@ class MonitorWorker(QThread):
     #cho điều phối kết quả
     posture_ready = Signal(object) 
     alert_triggered = Signal(str)
+    presence_ready = Signal(object)
     def __init__(
         self,
         *,
@@ -154,6 +156,7 @@ class MonitorWorker(QThread):
                     #ghi sổ
                     consecutive_failures += 1
                     self.alert_policy.mark_unknown()
+                    self.presence_ready.emit(PresenceObservation(PresenceState.UNKNOWN, time.monotonic()))
                     #sai nhiều quá thì mách dev
                     if consecutive_failures >= 10:
                         self.error_occurred.emit("Mất hình ảnh camera. Kiểm tra kết nối và thử bắt đầu lại.")
@@ -178,10 +181,17 @@ class MonitorWorker(QThread):
                     #cv pipeline xử lí các điểm trên ảnh
                     #ai engine đoán xem người đó ngồi đúng tư thế chưa
                     
-                    if self.cv_pipeline is not None and self.ai_engine is not None:
+                    if self.cv_pipeline is not None:
                         packet = self.cv_pipeline.process(frame)
                         if self.stop_event.is_set():
                             break
+                        self.presence_ready.emit(PresenceObservation(
+                            classify_presence(packet), time.monotonic()
+                        ))
+                    else:
+                        self.presence_ready.emit(PresenceObservation(PresenceState.UNKNOWN, time.monotonic()))
+
+                    if self.cv_pipeline is not None and self.ai_engine is not None:
                         result = self.ai_engine.analyze(packet)
                         if self.stop_event.is_set():
                             break

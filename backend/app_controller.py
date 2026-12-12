@@ -12,7 +12,8 @@ from backend.monitor_worker import MonitorWorker
 from backend.session_tracker import SessionTracker
 from backend.session_repository import SessionRepository
 from backend.settings import SettingsRepository
-from backend.contracts import AppSettings
+from backend.contracts import AppSettings, PresenceState
+from backend.eye_break_policy import EyeBreakPolicy
 
 
 class AppController(QObject):                                                                                                                                       
@@ -20,6 +21,7 @@ class AppController(QObject):
     DEFAULT_COOLDOWN = 10.0
     posture_updated = Signal(object)
     warning_triggered = Signal(str)
+    eye_break_triggered = Signal()
 
     def __init__(self, window, cv_pipeline, ai_engine, *, initial_settings = None, settings_load_failed = False):
         super().__init__(window)
@@ -55,6 +57,11 @@ class AppController(QObject):
             )
         self.session_repo = SessionRepository()
         self.session_tracker = SessionTracker()
+        self.eye_break_policy = EyeBreakPolicy(self.settings.eye_break_interval_minutes)
+        self._eye_break_resting = False
+        self.eye_break_triggered.connect(self.window.show_eye_break)
+        self.window.eye_break_started.connect(self.on_eye_break_started)
+        self.window.eye_break_dismissed.connect(self.on_eye_break_dismissed)
 
         #khởi tạo các giá trị trạng thái
         self.window.start_requested.connect(self.start_monitoring)
@@ -65,6 +72,10 @@ class AppController(QObject):
 
         self.window.page_settings.set_reminders(self.settings.warning_after_seconds, self.settings.warning_cooldown_seconds)
         self.window.page_settings.reminders_changed.connect(self.save_reminders)
+        self.window.page_settings.set_eye_break(
+            self.settings.eye_break_enabled, self.settings.eye_break_interval_minutes
+        )
+        self.window.page_settings.eye_break_changed.connect(self.save_eye_break)
         selector = self.window.camera_selector
         if sys.platform.startswith("linux"):
             devices = []
@@ -99,10 +110,105 @@ class AppController(QObject):
         self.statistics_timer = QTimer(self)
         self.statistics_timer.setInterval(1000)
         self.statistics_timer.timeout.connect(self.publish_statistics)
+        self._publish_eye_break_status()
 
     def publish_statistics(self):
         if self.session_tracker.active:
             self.window.show_statistics(self.session_tracker.snapshot())
+        if self.state == "RUNNING" and not self.stopping and self.settings.eye_break_enabled:
+            pending = self.eye_break_policy.pending
+            due = self.eye_break_policy.tick(time.monotonic())
+            if pending and not self.eye_break_policy.pending:
+                self.window.close_eye_break()
+            if due:
+                self.eye_break_triggered.emit()
+        self._publish_eye_break_status()
+
+    @Slot(object)
+    def on_presence_observation(self, observation):
+        if self.state != "RUNNING" or self.stopping or not self.settings.eye_break_enabled:
+            return
+        sender = self.sender()
+        if sender is not None and sender is not self.worker:
+            return
+        pending = self.eye_break_policy.pending
+        self.eye_break_policy.observe(observation, time.monotonic())
+        if pending and not self.eye_break_policy.pending:
+            self.window.close_eye_break()
+
+    def _publish_eye_break_status(self):
+        if not self.settings.eye_break_enabled:
+            message = "Nhắc nghỉ mắt đang tắt."
+        elif self.state == "IDLE":
+            message = "Nghỉ mắt: bắt đầu theo dõi để tính thời gian hiện diện."
+        elif self.state == "STARTING":
+            message = "Nghỉ mắt: đang chờ camera và nhận diện người."
+        else:
+            seconds = int(self.eye_break_policy.elapsed_seconds)
+            progress = f"Nghỉ mắt  {seconds // 60:02d}:{seconds % 60:02d} / {self.settings.eye_break_interval_minutes:02d}:00"
+            if self.state != "RUNNING" or self.stopping:
+                detail = "Đã tạm dừng."
+            elif self._eye_break_resting:
+                detail = "Đang nghỉ mắt 20 giây."
+            elif self.eye_break_policy.presence == PresenceState.ABSENT:
+                detail = (
+                    "Đã ghi nhận khoảng rời chỗ; chờ bạn quay lại."
+                    if self.eye_break_policy.away_break_detected
+                    else "Không thấy người; giữ chu kỳ và chờ bạn quay lại."
+                )
+            elif self.eye_break_policy.presence == PresenceState.UNKNOWN:
+                detail = "Tạm ngừng tính: chưa đủ dữ liệu camera."
+            elif self.eye_break_policy.pending:
+                detail = "Đến lúc nghỉ mắt."
+            else:
+                detail = "Đang tính thời gian có người trước camera."
+            message = progress + "\n" + detail
+        self.window.show_eye_break_status(message)
+
+    @Slot(bool, int)
+    def save_eye_break(self, enabled, minutes):
+        updated = replace(self.settings, eye_break_enabled=enabled,
+                          eye_break_interval_minutes=minutes)
+        page = self.window.page_settings
+        if updated == self.settings and not self._settings_load_failed:
+            page.eye_break_save_message.clear()
+            return
+        try:
+            self.settings_repo.save(updated)
+        except OSError:
+            page.set_eye_break(self.settings.eye_break_enabled,
+                               self.settings.eye_break_interval_minutes)
+            page.eye_break_save_message.setText(
+                "Không lưu được cài đặt nghỉ mắt. Giá trị đang áp dụng được giữ nguyên."
+            )
+            return
+        self.settings = updated
+        self._settings_load_failed = False
+        self.window.close_eye_break()
+        self._eye_break_resting = False
+        self.eye_break_policy = EyeBreakPolicy(minutes)
+        if enabled and self.state == "RUNNING" and not self.stopping:
+            self.eye_break_policy.resume(time.monotonic())
+        page.eye_break_save_message.clear()
+        self._publish_eye_break_status()
+
+    @Slot()
+    def on_eye_break_started(self):
+        if self.state == "RUNNING" and self.eye_break_policy.pending:
+            self._eye_break_resting = True
+            self._publish_eye_break_status()
+
+    @Slot()
+    def on_eye_break_dismissed(self):
+        self._eye_break_resting = False
+        self.eye_break_policy.dismiss(time.monotonic())
+        self._publish_eye_break_status()
+
+    def _suspend_eye_break(self):
+        self.eye_break_policy.pause(time.monotonic())
+        self.window.close_eye_break()
+        self._eye_break_resting = False
+        self._publish_eye_break_status()
 
     @Slot(int)
     def change_camera(self, index):
@@ -192,6 +298,7 @@ class AppController(QObject):
         worker.error_occurred.connect(self.on_camera_error)
         worker.finished.connect(self.on_worker_finished)
         worker.alert_triggered.connect(self.on_worker_alert)
+        worker.presence_ready.connect(self.on_presence_observation)
 
         self.worker = worker
         if not self._preview_enabled:
@@ -200,7 +307,7 @@ class AppController(QObject):
 
     @Slot(str)
     def on_worker_alert(self, message):
-        if self.state != "RUNNING" or self.stopping:
+        if self.state != "RUNNING" or self.stopping or self._eye_break_resting:
             return
 
         self.session_tracker.add_warning()
@@ -214,11 +321,13 @@ class AppController(QObject):
         self.stopping = False
         self.pending_action = None
 
+        self.eye_break_policy.reset()
         self.session_tracker.start()
         self.publish_statistics()
         self.statistics_timer.start()
 
         self.state = "STARTING"
+        self._publish_eye_break_status()
         self._recalibrate_ai()
         self._create_worker()
 
@@ -228,7 +337,10 @@ class AppController(QObject):
             return
 
         self.state = "RUNNING"
+        if self.settings.eye_break_enabled:
+            self.eye_break_policy.resume(time.monotonic())
         self.window.set_monitoring(True)
+        self._publish_eye_break_status()
 
     @Slot(object)
     def on_posture_result(self, result):
@@ -247,6 +359,7 @@ class AppController(QObject):
         self.state = "STOPPING"
         self.stopping = True
         self.pending_action = "PAUSE"
+        self._suspend_eye_break()
         self.session_tracker.pause()
         self.worker.stop()
 
@@ -263,6 +376,7 @@ class AppController(QObject):
         self.statistics_timer.start()
 
         self.state = "STARTING"
+        self._publish_eye_break_status()
         self._recalibrate_ai()
         self._create_worker()
 
@@ -278,6 +392,7 @@ class AppController(QObject):
         self.state = "STOPPING"
         self.stopping = True
         self.pending_action = "STOP"
+        self._suspend_eye_break()
         self.session_tracker.pause()
         if self.worker is not None:
             self.worker.stop()
@@ -291,6 +406,7 @@ class AppController(QObject):
         self.stopping = True
         self.state = "STOPPING"
         self.pending_action = "STOP"
+        self._suspend_eye_break()
         self.session_tracker.pause()
         if self.worker is not None:
             self.worker.stop()
@@ -330,6 +446,8 @@ class AppController(QObject):
 
     def _finish_session(self):
         save_error = None
+        self._suspend_eye_break()
+        self.eye_break_policy.reset()
         self.statistics_timer.stop()
         statistics = self.session_tracker.finish()
 
@@ -362,6 +480,7 @@ class AppController(QObject):
 
         self.window.set_monitoring(False)
         self.window.camera_selector.setEnabled(True)
+        self._publish_eye_break_status()
 
         if save_error is not None:
             self.window.show_session_save_error(save_error)
