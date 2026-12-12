@@ -129,41 +129,6 @@ bao gồm lựa chọn camera và thời gian cảnh báo.
 Các thiết lập được lưu trữ cục bộ để có thể sử dụng lại
 trong những lần khởi động tiếp theo.
 
-#### Nhắc nghỉ mắt theo thời gian hiện diện và quy tắc 20–20–20
-
-Trong **Cài đặt → Nghỉ mắt**, có thể bật/tắt lời nhắc và chọn chu kỳ
-từ **1 đến 120 phút** (mặc định **20 phút**). Thay đổi được lưu cục bộ,
-áp dụng ngay và bắt đầu một chu kỳ mới sau khi lưu thành công.
-
-Mặc định dựa trên [khuyến nghị của American Optometric Association (AOA)](https://www.aoa.org/healthy-eyes/eye-and-vision-conditions/computer-vision-syndrome):
-mỗi 20 phút dùng màn hình, nhìn một vật ở xa khoảng **6 mét (20 feet)**
-trong **ít nhất 20 giây**. Đây là khuyến nghị nghỉ mắt, không phải giới hạn
-thời gian nhìn màn hình an toàn tuyệt đối cho mọi người.
-
-- Ước lượng thời gian có người trước camera khi phiên đang theo dõi, kể cả
-  khi thu nhỏ hoặc chuyển trang. Tận dụng điểm mốc đầu/vai từ MediaPipe,
-  không chạy thêm mô hình theo dõi ánh nhìn. Trạng thái tư thế `UNKNOWN`
-  (ví dụ khi hiệu chỉnh) độc lập với trạng thái hiện diện.
-- Nếu không thấy người, cho phép gián đoạn ngắn tối đa **3 giây**, sau đó
-  ngừng cộng thời gian và giữ bộ đếm. Vắng mặt liên tục **60 giây** trên
-  luồng ảnh còn cập nhật được coi là khoảng rời chỗ ước lượng: đặt lại chu kỳ,
-  đóng lời nhắc đang chờ và chờ người quay lại mới tính tiếp.
-- 3 giây/60 giây là ngưỡng kỹ thuật để hạn chế nhận diện chập chờn,
-  không phải ngưỡng y khoa. Rời chỗ chưa xác nhận người dùng thực sự nghỉ mắt.
-- Chờ camera, tạm dừng thủ công, hình ảnh không đủ chất lượng và lỗi đọc ảnh
-  không được tính là đã nghỉ. Nếu không có quan sát mới trong **2 giây**,
-  tự ngừng cộng; khoảng mất dữ liệu không tự đặt lại chu kỳ.
-- Đến hạn, hiển thị hộp nhắc không chặn ứng dụng và thông báo khay hệ thống
-  nếu môi trường hỗ trợ khay hệ thống.
-- Bấm **Bắt đầu nghỉ 20 giây**, sau đó nhìn ra xa; hộp nhắc tự đóng khi hết
-  thời gian. Không cần nhìn bộ đếm. Cảnh báo tư thế tạm ngừng trong lúc nghỉ;
-  camera và thống kê phiên vẫn tiếp tục hoạt động.
-- **Bỏ qua lần này** hoặc đóng hộp nhắc sẽ bắt đầu chu kỳ tiếp theo.
-  Tạm dừng/kết thúc phiên sẽ đóng hộp nhắc; phiên mới tính lại từ đầu.
-- Thẻ trạng thái hiển thị tiến độ và lý do ngừng tính. Bộ đếm chưa xác định
-  được ánh nhìn, phân biệt mọi trường hợp che camera hoặc xác nhận nghỉ mắt.
-  File cài đặt cũ tự nhận các giá trị mặc định mới.
-
 ### 2.6 Hoạt động nền và tối ưu tài nguyên
 
 Quá trình thu nhận hình ảnh và phân tích tư thế được
