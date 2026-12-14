@@ -1,66 +1,103 @@
 \chapter{Phân tích nhu cầu người dùng}
 \label{chap:nhu-cau}
 
+Chương này là mắt xích đầu của chuỗi lập luận tương tác người máy (HCI) trong báo cáo: từ người dùng và kịch bản rút ra \emph{nhu cầu} có mã số (NC), mỗi nhu cầu dẫn tới \emph{yêu cầu} (FR, NFR). Chương~\ref{chap:thiet-ke} nối tiếp từ yêu cầu sang quyết định thiết kế, nguyên tắc HCI và cách đánh giá (Bảng~\ref{tab:truy-vet}).
+
 \section{Nhóm người dùng mục tiêu}
 
-Theo báo cáo bài tập lớn 1, PostureAI hướng tới ba nhóm người dùng: % source: reports/bao_cao1 (3).pdf mục 3
-\begin{itemize}
-  \item học sinh, sinh viên học trực tuyến hoặc làm bài trên máy tính trong thời gian dài;
-  \item nhân viên văn phòng và người làm việc thường xuyên trước màn hình;
-  \item người muốn theo dõi thói quen tư thế và nhận nhắc nhở trong khi học tập, làm việc.
-\end{itemize}
+Theo báo cáo bài tập lớn 1, PostureAI hướng tới ba nhóm: (i) học sinh, sinh viên học trực tuyến hoặc làm bài trên máy tính trong thời gian dài; (ii) nhân viên văn phòng và người làm việc thường xuyên trước màn hình; (iii) người muốn theo dõi thói quen tư thế. % source: reports/bao_cao1 (3).pdf mục 3
 
 \section{Persona}
 
 Các persona dưới đây là \emph{giả định thiết kế} được nhóm xây dựng từ ba nhóm người dùng mục tiêu ở trên, không phải kết quả phỏng vấn người dùng thật. Persona không gắn tên riêng để tránh nhầm với người thật.
-\todo{Cần bổ sung: nếu nhóm có phỏng vấn hoặc khảo sát người dùng, ghi số người, cách chọn người và trích dẫn ý kiến để kiểm chứng các persona này. Repo hiện không có dữ liệu khảo sát.}
+Nhóm chưa phỏng vấn người dùng trước khi thiết kế. Khảo sát 10 người sau khi có ứng dụng (Mục~\ref{sec:user-eval}) hỏi cảm nhận về chức năng, không hỏi nghề nghiệp hay thói quen, nên không kiểm chứng được persona. % source: reports/latex/data/khao_sat_form.csv
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Ba persona đại diện cho người dùng mục tiêu}
 \label{tab:persona}
-\small
+\footnotesize
 \begin{tabularx}{\textwidth}{@{}L{2.6cm}YYY@{}}
 \toprule
  & \textbf{P1. Sinh viên học trực tuyến} & \textbf{P2. Nhân viên văn phòng} & \textbf{P3. Người muốn theo dõi thói quen} \\
 \midrule
-Bối cảnh & Học, làm bài trên laptop nhiều giờ liền, thường ở phòng ký túc hoặc ở nhà & Làm việc cả ngày trên máy tính bàn hoặc laptop, nhiều cuộc họp trực tuyến & Đã có biểu hiện mỏi vai gáy, muốn biết mình ngồi sai bao lâu \\
+Bối cảnh & Học, làm bài trên laptop nhiều giờ liền, thường ở phòng ký túc hoặc ở nhà; hay quên nghỉ mắt & Làm việc cả ngày trên máy tính bàn hoặc laptop, nhiều cuộc họp trực tuyến & Đã có biểu hiện mỏi vai gáy, muốn biết mình ngồi sai bao lâu \\
 Mục tiêu & Được nhắc khi cúi sát màn hình mà không bị phân tâm khi học & Ứng dụng chạy nền, ít tốn máy, không làm phiền lúc họp & Xem lại thống kê theo phiên và theo ngày \\
-Mối lo & Laptop nóng, hao pin; thông báo dồn dập & Camera bị ứng dụng chiếm khi cần họp; quyền riêng tư nơi công sở & Số liệu không đáng tin, không biết “tỷ lệ phù hợp” tính thế nào \\
+Mối lo & Laptop nóng, hao pin; thông báo dồn dập & Camera bị ứng dụng chiếm khi cần họp; quyền riêng tư nơi công sở & Số liệu không đáng tin, không biết tỷ lệ ngồi đúng tính thế nào \\
 Kỹ năng & Thành thạo máy tính & Trung bình, không muốn cấu hình nhiều & Trung bình \\
-Hành vi chính & Bật theo dõi, thu nhỏ cửa sổ, làm việc khác & Tạm dừng khi họp, tiếp tục sau đó & Mở trang thống kê, lọc theo khoảng thời gian, xuất CSV \\
+Hành vi chính & Bật theo dõi, thu nhỏ cửa sổ, làm việc khác & Tạm dừng khi họp, tiếp tục sau đó & Mở trang thống kê, lọc theo khoảng thời gian, xem chi tiết phiên, xuất CSV \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{Kịch bản sử dụng}
 
-\subsection*{Kịch bản 1 (P1): Một buổi học bình thường}
-\begin{enumerate}
-  \item Mở PostureAI, chọn camera (webcam tích hợp hoặc webcam ngoài) và bấm “Bắt đầu theo dõi”. % source: ui/video_card.py (dòng 73, 123)
-  \item Thẻ trạng thái hiện lời nhắc “Đang hiệu chỉnh, hãy ngồi thẳng vài giây.” trong lúc hệ thống lập mốc. % source: AI_ML/posture6_service.py (CALIBRATION_MESSAGE, dòng 79)
-  \item Sau khi hiệu chỉnh xong, thẻ trạng thái chuyển sang “Tư thế phù hợp” hoặc “Cần điều chỉnh” kèm tên tư thế. % source: ui/status_card.py (dòng 111-135)
-  \item Người dùng thu nhỏ cửa sổ và làm bài. Ứng dụng tắt hình xem trước nhưng vẫn phân tích, thống kê và nhắc. % source: ui/main_window.py (changeEvent, dòng 461-468); README.md mục 2.6
-  \item Khi người dùng cúi về màn hình liên tục quá thời gian đặt trước, một thông báo khay hệ thống hiện lời nhắc cụ thể. % source: main.py (dòng 82-89); backend/monitor_worker.py (dòng 192-199)
-\end{enumerate}
+\paragraph{Kịch bản 1 (P1): Một buổi học bình thường.}
+(1) Mở PostureAI, chọn camera (webcam tích hợp hoặc webcam ngoài) và bấm “Bắt đầu theo dõi”. % source: ui/video_card.py (dòng 73, 123)
+(2) Thẻ trạng thái hiện lời nhắc “Đang hiệu chỉnh, hãy ngồi thẳng vài giây.” trong lúc hệ thống lập mốc. % source: AI_ML/posture6_service.py (CALIBRATION_MESSAGE, dòng 79)
+(3) Sau khi hiệu chỉnh xong, thẻ trạng thái chuyển sang “Tư thế phù hợp” hoặc “Cần điều chỉnh” kèm tên tư thế. % source: ui/status_card.py (set_result, dòng 116-140)
+(4) Người dùng thu nhỏ cửa sổ và làm bài. Ứng dụng tắt hình xem trước nhưng vẫn phân tích, thống kê và nhắc. % source: ui/main_window.py (changeEvent, dòng 501-508); README.md mục 2.6
+(5) Khi người dùng cúi về màn hình liên tục quá thời gian đặt trước, một thông báo khay hệ thống hiện lời nhắc cụ thể. % source: main.py (dòng 82-89); backend/monitor_worker.py (dòng 202-209)
 
-\subsection*{Kịch bản 2 (P2): Tạm dừng khi họp}
-\begin{enumerate}
-  \item Đang theo dõi thì có cuộc họp trực tuyến cần dùng camera; người dùng bấm “Tạm dừng”. Camera được giải phóng. % source: ui/video_card.py (dòng 209-228); backend/app_controller.py (pause_preview)
-  \item Họp xong, bấm “Tiếp tục”. Hệ thống hiệu chỉnh lại vì người dùng có thể đã đổi chỗ ngồi. % source: backend/app_controller.py (_recalibrate_ai, dòng 174-179, gọi ở dòng 266)
-  \item Cuối ngày bấm “Kết thúc”; phiên được lưu vào lịch sử. % source: backend/app_controller.py (_finish_session, dòng 331)
-\end{enumerate}
 
-\subsection*{Kịch bản 3 (P3): Xem lại thói quen}
-\begin{enumerate}
-  \item Mở trang “Lịch sử \& Thống kê”, chọn “7 ngày gần đây”. % source: ui/analytics_page.py (dòng 211)
-  \item Xem số phiên, tổng thời gian, tỷ lệ phù hợp, số lần nhắc và phân bố thời gian Phù hợp / Cần điều chỉnh / Chưa đủ dữ liệu. % source: ui/analytics_page.py (dòng 90-150)
-  \item Bấm “Xuất CSV” để lưu lịch sử ra tệp. % source: ui/analytics_page.py (dòng 78, export_csv)
-\end{enumerate}
+\paragraph{Kịch bản 2 (P2): Tạm dừng khi họp.}
+(1) Đang theo dõi thì có cuộc họp trực tuyến cần dùng camera; người dùng bấm “Tạm dừng”. Camera được giải phóng. % source: ui/video_card.py (dòng 209-228); backend/app_controller.py (pause_preview)
+(2) Họp xong, bấm “Tiếp tục”. Hệ thống hiệu chỉnh lại vì người dùng có thể đã đổi chỗ ngồi. % source: backend/app_controller.py (_recalibrate_ai, dòng 280-285, gọi ở dòng 331 và 380)
+(3) Cuối ngày bấm “Kết thúc”; phiên được lưu vào lịch sử. % source: backend/app_controller.py (_finish_session, dòng 447)
+
+
+\paragraph{Kịch bản 3 (P3): Xem lại thói quen.}
+(1) Mở trang “Thói quen ngồi của bạn” từ thanh điều hướng, chọn “7 ngày gần đây”. % source: ui/main_window.py (dòng 240-246); ui/analytics_page.py (dòng 554)
+(2) Nhìn thẻ “Tổng quan tư thế” để biết tỷ lệ ngồi đúng và thời lượng Ngồi đúng / Cần điều chỉnh / Chưa ghi nhận; nhìn thẻ bên cạnh để biết tổng thời gian, số phiên và số lần nhắc. % source: ui/analytics_page.py (dòng 34-38, 153-213, 389-428)
+(3) Bấm “Mở rộng” ở mục “Lịch sử theo dõi”, chọn một phiên để xem “Chi tiết phiên”. % source: ui/analytics_page.py (dòng 303-340, 528-530, 694)
+(4) Bấm “Xuất lịch sử” để lưu các phiên đang lọc ra tệp CSV. % source: ui/analytics_page.py (dòng 381, 713-738)
+
+
+\paragraph{Kịch bản 4 (P1): Nghỉ mắt khi học lâu.}
+(1) Trong lúc theo dõi, ứng dụng cộng dồn thời gian ước lượng có người trước camera và hiện tiến độ trên thẻ trạng thái, ví dụ “Nghỉ mắt 12:30 / 20:00”. % source: backend/app_controller.py (_publish_eye_break_status, dòng 139-166); con số trong ví dụ chỉ minh hoạ định dạng
+(2) Người dùng đi lấy nước. Vắng liên tục 60 giây thì ứng dụng coi là một lần rời chỗ và bắt đầu lại chu kỳ, nên không nhắc nghỉ ngay khi họ vừa quay lại. % source: backend/eye_break_policy.py (AWAY_BREAK_SECONDS = 60, dòng 85-89)
+(3) Đủ 20 phút có mặt, hộp thoại “Đến lúc nghỉ mắt” hiện lên cùng thông báo ở khay hệ thống. Hộp thoại không khoá ứng dụng. % source: backend/contracts.py (eye_break_interval_minutes = 20); ui/eye_break_dialog.py (dòng 19, 25-26); main.py (dòng 90-98)
+(4) Người dùng bấm “Bắt đầu nghỉ 20 giây” và nhìn ra xa, hoặc bấm “Bỏ qua lần này” nếu đang dở việc. Trong lúc nghỉ, lời nhắc tư thế tạm ngừng. % source: ui/eye_break_dialog.py (dòng 23, 28); backend/app_controller.py (on_worker_alert, dòng 309-314)
+
+
+\section{Nhu cầu người dùng}
+\label{sec:nhu-cau}
+
+Bảng~\ref{tab:nhu-cau} tổng hợp nhu cầu rút ra từ persona và kịch bản. Vì persona là giả định, các nhu cầu này cũng là \emph{giả định của nhóm}, mới được đối chiếu một phần qua khảo sát (Mục~\ref{sec:user-eval}). Cột cuối cho thấy NC10 chưa có yêu cầu nào đáp ứng, còn NC11 mới được đáp ứng một phần bằng tạm dừng thủ công.
+
+{\footnotesize\let\small\footnotesize
+
+\begin{longtable}{@{}L{0.9cm}L{6.9cm}L{3.4cm}L{3.9cm}@{}}
+\caption{Nhu cầu người dùng (giả định) và yêu cầu tương ứng}\label{tab:nhu-cau}\\
+\toprule
+\textbf{Mã} & \textbf{Nhu cầu} & \textbf{Xuất phát từ} & \textbf{Yêu cầu} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Nhu cầu} & \textbf{Xuất phát từ} & \textbf{Yêu cầu} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+NC1 & Nhận ra mình đang ngồi sai, kể cả khi đang tập trung việc khác & P1, P2; kịch bản 1 & FR4, FR5, FR6, FR8, NFR1 \\
+NC2 & Biết cụ thể phải sửa thế nào & P1; kịch bản 1 & FR4, FR7 \\
+NC3 & Không bị nhắc dồn dập, tự chỉnh được mức nhắc & P1, P2 & FR6, FR11, NFR5 \\
+NC4 & Đánh giá phù hợp với vóc dáng và chỗ ngồi của riêng mình & P1, P3; kịch bản 1, 2 & FR3 \\
+NC5 & Làm chủ camera và yên tâm về riêng tư & P2; kịch bản 2 & FR1, FR2, NFR4 \\
+NC6 & Ứng dụng chạy nền, không làm nặng máy & P1, P2; kịch bản 1 & FR8, NFR2, NFR3 \\
+NC7 & Nhìn lại thói quen và hiểu đúng con số & P3; kịch bản 3 & FR9, FR10 \\
+NC8 & Được nhắc nghỉ mắt đúng lúc, có quyền bỏ qua & P1; kịch bản 4 & FR14 \\
+NC9 & Dùng được ngay, dễ đọc, khó làm hỏng & P2, P3 & FR12, FR13, NFR6, NFR7, NFR8 \\
+NC10 & Biết mình hay sai \emph{kiểu nào} và có tiến bộ theo thời gian không & P3; kịch bản 3 & Chưa có (lịch sử chỉ lưu ba nhãn GOOD, BAD, UNKNOWN) \\ % source: backend/session_repository.py (dòng 34-47)
+NC11 & Không bị nhắc khi đang họp hay trình chiếu mà không phải nhớ bấm tạm dừng & P2; kịch bản 2 & Chưa có (chỉ có tạm dừng thủ công, FR1) \\ % source: backend/app_controller.py (pause_preview)
+\end{longtable}
+}
 
 \section{Yêu cầu chức năng}
+Bảng~\ref{tab:yc-chuc-nang} liệt kê 14 yêu cầu chức năng và nơi hiện thực của từng yêu cầu.
 
-\begin{longtable}{@{}L{1.2cm}L{8.2cm}L{5.2cm}@{}}
+{\footnotesize\let\small\footnotesize
+\begin{longtable}{@{}L{0.9cm}L{8.5cm}L{6.2cm}@{}}
 \caption{Yêu cầu chức năng và nơi hiện thực trong mã nguồn}\label{tab:yc-chuc-nang}\\
 \toprule
 \textbf{Mã} & \textbf{Yêu cầu} & \textbf{Hiện thực} \\
@@ -77,18 +114,20 @@ FR4 & Phân loại tư thế mỗi khung, trả GOOD / BAD / UNKNOWN và loại 
 FR5 & Hiển thị hình camera và trạng thái tư thế theo thời gian thực & \file{ui/video\_card.py}, \file{ui/status\_card.py} \\
 FR6 & Nhắc khi tư thế BAD kéo dài quá ngưỡng, có thời gian chờ giữa hai lần nhắc & \file{backend/alert\_policy.py} \\
 FR7 & Lời nhắc cụ thể theo loại tư thế & \file{AI\_ML/posture6\_service.py} (\code{POSTURE\_MESSAGES}) \\
-FR8 & Thông báo ở khay hệ thống khi cửa sổ thu nhỏ & \file{main.py} (\code{QSystemTrayIcon}) \\
+FR8 & Thông báo ở khay hệ thống, kể cả khi cửa sổ đã thu nhỏ & \file{main.py} (\code{QSystemTrayIcon}) \\
 FR9 & Thống kê phiên (thời gian GOOD/BAD/UNKNOWN, tỷ lệ phù hợp, số lần nhắc) & \file{backend/session\_tracker.py} \\
-FR10 & Lưu và xem lịch sử phiên, lọc theo thời gian, xuất CSV & \file{backend/session\_repository.py}, \file{ui/analytics\_page.py} \\
-FR11 & Cấu hình thời gian trước khi nhắc và khoảng cách giữa các lần nhắc & \file{ui/settings\_page.py}, \file{backend/settings.py} \\
+FR10 & Lưu lịch sử phiên, xem tổng quan và chi tiết từng phiên, lọc theo thời gian, xuất CSV & \file{backend/session\_repository.py}, \file{ui/analytics\_page.py} \\
+FR11 & Chọn nhanh mức độ nhắc (Nhạy, Cân bằng, Ít làm phiền) hoặc tự đặt thời gian trước khi nhắc và khoảng cách giữa các lần nhắc & \file{ui/settings\_page.py}, \file{backend/settings.py} \\
 FR12 & Tuỳ chỉnh giao diện sáng/tối/theo hệ thống, cỡ chữ & \file{ui/settings\_page.py}, \file{ui/appearance.py} \\
 FR13 & Xác nhận trước khi thoát khi phiên chưa kết thúc; khôi phục cài đặt mặc định & \file{ui/main\_window.py}, \file{ui/confirmation\_dialog.py} \\
+FR14 & Nhắc nghỉ mắt theo thời gian có mặt ước lượng; bật/tắt, đổi chu kỳ 1--120 phút; bắt đầu nghỉ hoặc bỏ qua & \file{backend/eye\_break\_policy.py}, \file{backend/presence.py}, \file{ui/eye\_break\_dialog.py} \\ % source: backend/contracts.py (dòng 102-110)
 \bottomrule
-\end{longtable}
+\end{longtable}}
 
 \section{Yêu cầu phi chức năng}
 
-\begin{longtable}{@{}L{1.2cm}L{6.4cm}L{7cm}@{}}
+{\footnotesize\let\small\footnotesize
+\begin{longtable}{@{}L{1cm}L{6.1cm}L{8.5cm}@{}}
 \caption{Yêu cầu phi chức năng và cách kiểm chứng}\label{tab:yc-phi-chuc-nang}\\
 \toprule
 \textbf{Mã} & \textbf{Yêu cầu} & \textbf{Hiện thực / bằng chứng} \\
@@ -98,13 +137,13 @@ FR13 & Xác nhận trước khi thoát khi phiên chưa kết thúc; khôi phụ
 \textbf{Mã} & \textbf{Yêu cầu} & \textbf{Hiện thực / bằng chứng} \\
 \midrule
 \endhead
-NFR1 & Thời gian thực: xử lý mục tiêu 15 FPS & \code{AppSettings.target\_fps = 15}; đo được 14.89 FPS (Mục~\ref{sec:hieu-nang}) \\ % source: backend/contracts.py (dòng 87); README.md mục 10.2
+NFR1 & Thời gian thực: xử lý mục tiêu 15 FPS & \code{AppSettings.target\_fps = 15}; đo được 14.89 FPS (Mục~\ref{sec:hieu-nang}) \\ % source: backend/contracts.py (target_fps, dòng 99); README.md mục 10.2
 NFR2 & Nhẹ, chạy nền được & CPU trung bình 3.11\% khi theo dõi, 2.96\% khi thu nhỏ (Mục~\ref{sec:hieu-nang}) \\ % source: README.md mục 10.3; benchmarks/results/foreground_20261201_224815.csv, background_20261201_225022.csv
-NFR3 & Giao diện không bị treo khi xử lý ảnh & Camera, CV và AI chạy trong \code{MonitorWorker} (\code{QThread}) riêng \\ % source: backend/monitor_worker.py (dòng 16)
-NFR4 & Quyền riêng tư: xử lý cục bộ, không lưu video & Chỉ lưu cấu hình và thống kê; UI ghi “Ứng dụng không lưu video.” \\ % source: README.md mục 12; ui/status_card.py (dòng 96)
-NFR5 & Không làm phiền: không nhắc dồn dập & Mặc định 3 giây BAD trước khi nhắc, cách nhau tối thiểu 10 giây \\ % source: backend/app_controller.py (dòng 19-20)
-NFR6 & Chịu lỗi: mất camera không làm sập ứng dụng & Báo lỗi sau 10 khung đọc thất bại liên tiếp \\ % source: backend/monitor_worker.py (dòng 158-160)
+NFR3 & Giao diện không bị treo khi xử lý ảnh & Camera, CV và AI chạy trong \code{MonitorWorker} (\code{QThread}) riêng \\ % source: backend/monitor_worker.py (dòng 17)
+NFR4 & Quyền riêng tư: xử lý cục bộ, không lưu video & Chỉ lưu cấu hình và thống kê; UI ghi “Ứng dụng không lưu video.” \\ % source: README.md mục 12; ui/status_card.py (dòng 101)
+NFR5 & Không làm phiền: không nhắc dồn dập & Mặc định 3 giây BAD trước khi nhắc, cách nhau tối thiểu 10 giây \\ % source: backend/app_controller.py (dòng 20-21)
+NFR6 & Chịu lỗi: mất camera không làm sập ứng dụng & Báo lỗi sau 10 khung đọc thất bại liên tiếp \\ % source: backend/monitor_worker.py (dòng 161-163)
 NFR7 & Dễ cài đặt: chạy không cần Python & Đóng gói bằng PyInstaller (\file{PostureAI.spec}, \file{build.ps1}) \\ % source: PostureAI.spec; build.ps1; README.md mục 11
-NFR8 & Dễ đọc: hỗ trợ cỡ chữ lớn và chế độ tối & \file{ui/settings\_page.py} (dòng 59-71) \\ % source: ui/settings_page.py (dòng 59-71)
+NFR8 & Dễ đọc: hỗ trợ cỡ chữ lớn và chế độ tối & \file{ui/settings\_page.py} (dòng 67-79) \\ % source: ui/settings_page.py (dòng 67-79)
 \bottomrule
-\end{longtable}
+\end{longtable}}

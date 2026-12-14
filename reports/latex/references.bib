@@ -1,6 +1,6 @@
 % Tài liệu tham khảo.
-% Chỉ gồm công trình có thật. Mục nào còn chưa chắc về chi tiết (số trang, số tập,
-% lần xuất bản) được đánh dấu "% [uncertain]" ngay trên mục đó để nhóm kiểm tra lại.
+% Chỉ gồm công trình có thật. Mục nào chưa chắc về chi tiết thì đánh dấu "% [uncertain]"
+% ngay trên mục đó. Các mục thêm ngày 2026-12-13 đã đối chiếu qua tìm kiếm web.
 
 @misc{bazarevsky2020blazepose,
   author       = {Bazarevsky, Valentin and Grishchenko, Ivan and Raveendran, Karthik and Zhu, Tyler and Zhang, Fan and Grundmann, Matthias},
@@ -74,13 +74,14 @@
   year      = {1994}
 }
 
-% [uncertain] Sách có thật; cần kiểm tra lại năm của lần xuất bản thứ 6 (2016 hay 2017).
+% Đã đối chiếu 2026-12-13 với trang Pearson và WorldCat: ấn bản thứ 6, bản quyền 2017.
+% Một số bản in (Global Edition, 2018) ghi thêm tác giả Diakopoulos.
 @book{shneiderman2016designing,
   author    = {Shneiderman, Ben and Plaisant, Catherine and Cohen, Maxine and Jacobs, Steven and Elmqvist, Niklas and Diakopoulos, Nicholas},
   title     = {Designing the User Interface: Strategies for Effective Human-Computer Interaction},
   edition   = {6th},
   publisher = {Pearson},
-  year      = {2016}
+  year      = {2017}
 }
 
 @incollection{brooke1996sus,
@@ -94,7 +95,7 @@
   year      = {1996}
 }
 
-% [uncertain] Công trình có thật; cần kiểm tra lại số trang và số tập.
+% Đã đối chiếu 2026-12-13 với PubMed (PMID 22845751).
 @article{wagemans2012gestalt,
   author  = {Wagemans, Johan and Elder, James H. and Kubovy, Michael and Palmer, Stephen E. and Peterson, Mary A. and Singh, Manish and von der Heydt, R{\"u}diger},
   title   = {A Century of {G}estalt Psychology in Visual Perception: {I}. Perceptual Grouping and Figure--Ground Organization},
@@ -105,7 +106,7 @@
   year    = {2012}
 }
 
-% [uncertain] Công trình có thật; cần kiểm tra lại tên tạp chí, số tập và số trang.
+% Đã đối chiếu 2026-12-13 với PubMed (PMID 25393825).
 @article{hansraj2014,
   author  = {Hansraj, Kenneth K.},
   title   = {Assessment of Stresses in the Cervical Spine Caused by Posture and Position of the Head},
@@ -115,6 +116,14 @@
   year    = {2014}
 }
 
+% Trang Kaggle mở được ngày 2026-12-14; giấy phép MIT theo mô tả trên trang.
+@misc{spdyolo,
+  author       = {xiaokonglong},
+  title        = {{SPD\_YOLO} (tập dữ liệu trên Kaggle)},
+  howpublished = {\url{https://www.kaggle.com/datasets/xiaokonglong80/spd-yolo}},
+  note         = {Giấy phép MIT. Truy cập 14/12/2026}
+}
+
 @misc{carneros2024multiposture,
   author       = {Carneros Prado, David and Cabañero Gómez, Luis and Fontecha, Jesús and Hervás, Ramón and González Díaz, Iván and Johnson, Esperanza},
   title        = {{MultiPosture}: A Dataset of body joints keypoints extracted using {MediaPipe} for multi-task sitting posture recognition with upper and lower body labels},
@@ -122,4 +131,74 @@
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.14230872},
   note         = {Giấy phép CC BY 4.0}
+}
+
+@article{mahmoud2019fhp,
+  author  = {Mahmoud, Nesreen Fawzy and Hassan, Karima A. and Abdelmajeed, Salwa F. and Moustafa, Ibraheem M. and Silva, Anabela G.},
+  title   = {The Relationship Between Forward Head Posture and Neck Pain: A Systematic Review and Meta-Analysis},
+  journal = {Current Reviews in Musculoskeletal Medicine},
+  volume  = {12},
+  pages   = {562--577},
+  year    = {2019},
+  doi     = {10.1007/s12178-019-09594-y}
+}
+
+@article{talens2023breaks,
+  author  = {Talens-Estarelles, Cristian and Cerviño, Alejandro and García-Lázaro, Santiago and Fogelton, Andrej and Sheppard, Amy and Wolffsohn, James S.},
+  title   = {The Effects of Breaks on Digital Eye Strain, Dry Eye and Binocular Vision: Testing the 20-20-20 Rule},
+  journal = {Contact Lens and Anterior Eye},
+  volume  = {46},
+  number  = {2},
+  pages   = {101744},
+  year    = {2023}
+}
+
+% Tờ thông tin chính thức của AOA. Mã nguồn (backend/eye_break_policy.py) dẫn trang "Computer vision syndrome" cùng tổ chức.
+@misc{aoa_eyestrain,
+  author       = {{American Optometric Association}},
+  title        = {Digital Eye Strain (tờ thông tin cho người bệnh)},
+  howpublished = {\url{https://www.aoa.org/AOA/Documents/Practice%20Management/Patient%20and%20Community%20Education%20Downloads/Q23_DigitalEyeStrain_Flyer_Flat.pdf}},
+  note         = {Truy cập 13/12/2026}
+}
+
+@misc{stretchly,
+  author       = {{Stretchly}},
+  title        = {Stretchly: The break time reminder app},
+  howpublished = {\url{https://github.com/hovancik/stretchly}},
+  note         = {Truy cập 13/12/2026}
+}
+
+@misc{uprightgo,
+  author       = {{Upright}},
+  title        = {How UPRIGHT Works},
+  howpublished = {\url{https://www.uprightpose.com/how-it-works/}},
+  note         = {Truy cập 13/12/2026}
+}
+
+@misc{zen_techcrunch,
+  author       = {{TechCrunch}},
+  title        = {Back pain? This app uses your webcam to detect bad posture},
+  howpublished = {\url{https://techcrunch.com/2022/04/29/zen-pre-seed-posture-correction/}},
+  year         = {2022},
+  note         = {Truy cập 13/12/2026}
+}
+
+@misc{posturescan,
+  author       = {{PostureScan}},
+  title        = {Privacy Policy},
+  howpublished = {\url{https://posturescan.app/privacy}},
+  year         = {2026},
+  note         = {Cập nhật 02/2026. Truy cập 13/12/2026}
+}
+
+% Đã đối chiếu 2026-12-14 qua tìm kiếm web.
+@article{davis1989tam,
+  author  = {Davis, Fred D.},
+  title   = {Perceived Usefulness, Perceived Ease of Use, and User Acceptance of Information Technology},
+  journal = {MIS Quarterly},
+  volume  = {13},
+  number  = {3},
+  pages   = {319--340},
+  year    = {1989},
+  doi     = {10.2307/249008}
 }

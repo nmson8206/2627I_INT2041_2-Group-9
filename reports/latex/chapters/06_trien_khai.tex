@@ -2,41 +2,37 @@
 \label{chap:trien-khai}
 
 \section{Công nghệ sử dụng}
+Bảng~\ref{tab:cong-nghe} liệt kê công nghệ và phiên bản.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Công nghệ và phiên bản sử dụng}
 \label{tab:cong-nghe}
-\small
-\begin{tabularx}{\textwidth}{@{}L{3.2cm}L{2.6cm}Y@{}}
+\footnotesize\let\small\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{1.8cm}L{1.6cm}YL{2.1cm}L{2.0cm}Y@{}}
 \toprule
-\textbf{Công nghệ} & \textbf{Phiên bản} & \textbf{Vai trò} \\
+\textbf{Công nghệ} & \textbf{Phiên bản} & \textbf{Vai trò} & \textbf{Công nghệ} & \textbf{Phiên bản} & \textbf{Vai trò} \\
 \midrule
-Python & 3.11 (khuyến nghị) & Ngôn ngữ chính \\ % source: README.md mục 7.1
-OpenCV & 4.11.0.86 & Kết nối camera, xử lý ảnh \\ % source: requirements.txt (phiên bản các gói)
-MediaPipe & 0.10.21 & Trích xuất điểm mốc cơ thể (Pose) \\ % source: requirements.txt (phiên bản các gói)
-NumPy & 1.26.4 & Tính toán số \\ % source: requirements.txt (phiên bản các gói)
-pandas & 3.0.6 & Xử lý dữ liệu huấn luyện \\ % source: requirements.txt (phiên bản các gói)
-scikit-learn & 1.9.1 & Huấn luyện và suy luận Logistic Regression \\ % source: requirements.txt (phiên bản các gói)
-joblib & 1.6.0 & Lưu và tải mô hình \\ % source: requirements.txt (phiên bản các gói)
-PySide6 & 6.12.0 & Giao diện desktop, đa luồng (\code{QThread}), khay hệ thống \\ % source: requirements.txt (phiên bản các gói)
-SQLite & (thư viện chuẩn Python) & Lưu lịch sử phiên \\
-pytest & 9.1.1 & Kiểm thử tự động \\ % source: requirements.txt (phiên bản các gói)
-PyInstaller & (cài trong \file{build.ps1}) & Đóng gói ứng dụng Windows \\
-GitHub Actions & -- & Chạy kiểm thử backend tự động \\
+Python & 3.11 & Ngôn ngữ chính & joblib & 1.6.0 & Lưu, tải mô hình \\ % source: README.md mục 7.1; requirements.txt
+OpenCV & 4.11.0.86 & Camera, xử lý ảnh & PySide6 & 6.12.1 & Giao diện, đa luồng, khay \\ % source: requirements.txt
+MediaPipe & 0.10.21 & Điểm mốc cơ thể & SQLite & theo Python & Lưu lịch sử phiên \\ % source: requirements.txt
+NumPy & 1.26.4 & Tính toán số & pytest & 9.1.1 & Kiểm thử tự động \\ % source: requirements.txt
+pandas & 3.0.6 & Dữ liệu huấn luyện & PyInstaller & qua \file{build.ps1} & Đóng gói Windows \\ % source: requirements.txt; build.ps1
+scikit-learn & 1.9.1 & Logistic Regression & GitHub Actions & -- & Test backend tự động \\ % source: requirements.txt
 \bottomrule
 \end{tabularx}
 \end{table}
 % source: requirements.txt (phiên bản các gói); README.md mục 4, 7.1; build.ps1; .github/workflows/backend-tests.yml
-Các phiên bản được ghim (pin) chính xác trong \file{requirements.txt}. Lần chạy kiểm thử trong báo cáo này dùng môi trường ảo \file{venv} trên máy của nhóm với Python 3.12.10. % source: requirements.txt; lệnh "venv\Scripts\python.exe --version" chạy ngày 2026-12-08
+Các phiên bản được ghim (pin) chính xác trong \file{requirements.txt}. Lần chạy kiểm thử trong báo cáo này dùng môi trường ảo \file{venv} trên máy của nhóm với Python 3.12.10 và PySide6 6.12.0. Máy này chưa cập nhật lên bản 6.12.1 mà \file{requirements.txt} yêu cầu để tránh một lỗi phát tín hiệu của 6.12.0 trên Python 3.10/3.11. % source: requirements.txt; README.md mục 4; lệnh in PySide6.__version__ và sys.version trong venv, chạy ngày 2026-12-13
 
 \section{Cấu trúc thư mục}
+Bảng~\ref{tab:thu-muc} tóm tắt các thư mục chính.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Cấu trúc thư mục chính của repo}
 \label{tab:thu-muc}
-\small
+\footnotesize\let\small\footnotesize
 \begin{tabularx}{\textwidth}{@{}L{4.4cm}Y@{}}
 \toprule
 \textbf{Thư mục / tệp} & \textbf{Nội dung} \\
@@ -44,34 +40,30 @@ Các phiên bản được ghim (pin) chính xác trong \file{requirements.txt}.
 \file{main.py} & Điểm khởi chạy: tạo \code{CVPipeline}, \code{Posture6Classifier}, \code{MainWindow}, biểu tượng khay hệ thống \\
 \file{computer\_vision/} & \code{CameraManager}, \code{FramePreprocessor}, \code{PoseLandmarkExtractor}, \code{CVPipeline} \\
 \file{AI\_ML/} & Đặc trưng (\file{posture\_features.py}, \file{feature\_builder.py}), bộ phân loại (\file{posture6\_service.py}, \file{model\_service.py}), baseline HOG+SVM, công cụ thu dữ liệu và đánh giá \\
-\file{backend/} & \file{contracts.py}, \file{app\_controller.py}, \file{monitor\_worker.py}, \file{alert\_policy.py}, \file{session\_tracker.py}, \file{session\_repository.py}, \file{settings.py}, \file{paths.py} \\
-\file{ui/} & Cửa sổ chính, sidebar, header, footer, thẻ video, thẻ trạng thái, trang thống kê, trang cài đặt, hộp thoại xác nhận, \file{style.qss}, biểu tượng SVG \\
+\file{backend/} & Cấu trúc dữ liệu chung, điều khiển phiên, luồng xử lý, chính sách nhắc tư thế và nghỉ mắt, thống kê, lưu trữ, cài đặt \\
+\file{ui/} & Cửa sổ chính, sidebar, header, footer, thẻ video, thẻ trạng thái, trang thống kê, trang cài đặt, hộp thoại xác nhận, hộp thoại nghỉ mắt, \file{style.qss}, biểu tượng SVG \\
 \file{models/} & \file{posture6.joblib} (mô hình đang dùng) và các mô hình cũ \\
-\file{data/} & Dữ liệu điểm mốc đã ẩn danh (\file{posture\_landmarks\_6/}, mã người p01--p04), \file{sessions.db} \\ % source: git ls-files (2026-12-08, commit 6cb59ad)
-\file{train\_posture\_model.py} & Huấn luyện và kiểm định chéo mô hình posture6 \\ % source: git ls-files (2026-12-08, commit 6cb59ad)
-\file{tools/} & \file{evaluate\_app.py} (mô phỏng app), \file{calibration\_check.py}, \file{cv\_benchmark.py} \\
+\file{data/} & Dữ liệu điểm mốc đã ẩn danh (\file{posture\_landmarks\_6/}, mã người p01--p04), \file{sessions.db} \\ % source: git ls-files (2026-12-13, commit 949e7eb)
+\file{train\_posture\_model.py} & Huấn luyện và kiểm định chéo mô hình posture6 \\ % source: git ls-files (2026-12-13, commit 949e7eb)
+\file{tools/} & \file{evaluate\_app.py} (mô phỏng app), \file{calibration\_check.py}, \file{data\_limits.py}, \file{external\_multiposture.py}, \file{cv\_benchmark.py} \\
 \file{benchmarks/} & \file{benchmark\_pipeline.py}, \file{benchmark\_resources.py} và kết quả CSV \\
-\file{tests/} & 24 tệp kiểm thử \\ % source: thư mục tests/ (24 tệp test_*.py); pytest --collect-only 2026-12-08
+\file{tests/} & 27 tệp kiểm thử \\ % source: thư mục tests/ (27 tệp test_*.py); pytest --collect-only 2026-12-13
 \file{reports/}, \file{results/} & Báo cáo đánh giá (\file{*.txt}, \file{*.json}) và ma trận nhầm lẫn (\file{*.png}) \\
 \file{PostureAI.spec}, \file{build.ps1} & Cấu hình và script đóng gói \\
 \bottomrule
 \end{tabularx}
 \end{table}
-% source: git ls-files (2026-12-08, commit 6cb59ad); README.md mục 5; số tệp test: reports/latex/data/pytest_output.txt và thư mục tests/
+% source: git ls-files (2026-12-13, commit 949e7eb); README.md mục 5; số tệp test: reports/latex/data/pytest_output.txt và thư mục tests/
 
 \section{Luồng khởi động ứng dụng}
-\file{main.py} lần lượt: tạo \code{QApplication} và biểu tượng; đọc cấu hình bằng \code{SettingsRepository} (lỗi thì dùng mặc định và báo cho người dùng); tạo \code{CVPipeline} và \code{Posture6Classifier} theo \code{settings.model\_path}; tạo \code{MainWindow}; nếu hệ điều hành hỗ trợ thì tạo biểu tượng khay hệ thống với menu “Mở PostureAI” và “Thoát hoàn toàn”, nối tín hiệu cảnh báo với \code{tray.showMessage} (hiện 5 giây). Khi thoát, AI engine và CV pipeline được đóng trong khối \code{try/finally}. % source: main.py (dòng 20-102)
+\file{main.py} lần lượt: tạo \code{QApplication} và biểu tượng; đọc cấu hình đã lưu bằng \code{SettingsRepository} (lỗi thì dùng mặc định và báo cho người dùng); tạo \code{CVPipeline} và \code{Posture6Classifier} theo \code{settings.model\_path}; tạo \code{MainWindow}; nếu hệ điều hành hỗ trợ thì tạo biểu tượng khay hệ thống với menu “Mở PostureAI” và “Thoát hoàn toàn”, nối tín hiệu cảnh báo với \code{tray.showMessage} (cảnh báo tư thế hiện 5 giây, nhắc nghỉ mắt 10 giây). Khi thoát, AI engine và CV pipeline được đóng trong khối \code{try/finally}. % source: main.py (dòng 20-111)
 
 \section{Đóng gói}
 
-Ứng dụng được đóng gói cho Windows bằng PyInstaller ở chế độ thư mục (\code{COLLECT}):
-\begin{itemize}
-  \item \file{PostureAI.spec} gom toàn bộ dữ liệu và thư viện của \code{mediapipe} bằng \code{collect\_all}, kèm thư mục \file{assets}, \file{models}, \file{ui/icons} và \file{ui/style.qss}; khai báo hidden import cho các module scikit-learn; tạo \file{PostureAI.exe} không có cửa sổ console (\code{console=False}), không dùng UPX, biểu tượng \file{assets/app.ico}. % source: PostureAI.spec
-  \item \file{build.ps1} kiểm tra môi trường ảo \file{.venv}, cài PyInstaller, chạy \code{PyInstaller --clean --noconfirm PostureAI.spec} và dừng ngay khi có lỗi. Kết quả nằm ở \file{dist/PostureAI/PostureAI.exe}. % source: build.ps1
-  \item Khi phân phối, nhóm nén cả thư mục \file{dist/PostureAI/} (bao gồm \file{\_internal}); máy người dùng không cần cài Python. % source: README.md mục 11.4
-  \item Đường dẫn tài nguyên được giải qua \code{resource\_path}, còn dữ liệu người dùng của bản đóng gói nằm ở \file{\%LOCALAPPDATA\%/PostureAI/data/}. % source: backend/paths.py
-\end{itemize}
-\todo{Cần bổ sung: kích thước thư mục dist/PostureAI, thời gian khởi động bản .exe và kết quả chạy thử trên một máy không cài Python. Repo không lưu các số liệu này và build.ps1 không được chạy khi viết báo cáo.}
+Ứng dụng được đóng gói cho Windows bằng PyInstaller ở chế độ thư mục. \file{PostureAI.spec} gom thư viện \code{mediapipe}, mô hình, biểu tượng và kiểu dáng, tạo \file{PostureAI.exe} không có cửa sổ console. \file{build.ps1} kiểm tra môi trường ảo \file{.venv}, cài PyInstaller, chạy đóng gói và dừng ngay khi có lỗi. Khi phân phối, nhóm nén cả thư mục \file{dist/PostureAI/}; máy người dùng không cần cài Python, dữ liệu của họ nằm ở \file{\%LOCALAPPDATA\%/PostureAI/data/}. % source: PostureAI.spec; build.ps1; README.md mục 11.4; backend/paths.py
+
+Nhóm đóng gói thử ngày 13/12/2026 trên HP Victus 16 (AMD Ryzen 5 5600H, Windows 11). Thư mục \file{dist/PostureAI/} nặng 764.7 MiB, nén ZIP còn 299.5 MiB; phần lớn là thư viện, riêng \code{jaxlib} đi kèm MediaPipe chiếm khoảng 210 MiB. Khi chép thư mục này ra ngoài repo và bỏ Python khỏi \code{PATH}, cửa sổ chính xuất hiện sau 7.68 giây ở lần mở đầu tiên và trung vị 3.67 giây ở năm lần sau. Cả sáu lần ứng dụng mở và đóng bình thường. % source: reports/latex/data/exe_build.txt
+Phép thử này chạy trên máy phát triển và chưa bắt đầu phiên theo dõi bằng webcam trong bản \file{.exe}, nên NFR7 mới được kiểm chứng một phần: còn phải chạy trên một máy chưa từng cài Python. Dung lượng lớn và vài giây chờ không có màn hình báo đang mở cũng là điểm trừ với người dùng mới (NC9). % CHUA CO DU LIEU: máy không cài Python; source: main.py (không có QSplashScreen)
 
 \section{Tích hợp liên tục}
-Workflow \file{.github/workflows/backend-tests.yml} chạy trên \code{windows-latest} với Python 3.11 khi push lên \code{main}, \code{duc} hoặc khi mở pull request vào \code{main}; workflow cài \file{requirements.txt} và chạy 8 tệp test backend (\file{test\_monitor\_worker.py}, \file{test\_setting.py}, \file{test\_alert\_policy.py}, \file{test\_contracts.py}, \file{test\_session\_tracker.py}, \file{test\_session\_repository.py}, \file{test\_app\_controller.py}, \file{test\_main.py}) với \code{QT\_QPA\_PLATFORM=offscreen}. % source: .github/workflows/backend-tests.yml
+Workflow \file{.github/workflows/backend-tests.yml} chạy trên \code{windows-latest} với Python 3.11 khi push lên \code{main}, \code{duc} hoặc khi mở pull request vào \code{main}; workflow cài \file{requirements.txt} và chạy 10 tệp test backend với \code{QT\_QPA\_PLATFORM=offscreen}. % source: .github/workflows/backend-tests.yml

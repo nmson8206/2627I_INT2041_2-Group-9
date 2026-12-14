@@ -1,0 +1,40 @@
+Sinh bởi reports/latex/data/alert_replay.py; 86 đoạn, 4 người
+
+[Nhạy T=3 C=10]
+BAD: 69 đoạn, có nhắc 66 (95.7%); trễ trung vị 3.92s, P90 4.45s, lớn nhất 16.00s; nhắc lần đầu đúng kiểu 56/66
+GOOD: 17 đoạn, 7.26 phút; có nhắc sai 4 đoạn, tổng 10 lần
+   FORWARD_HEAD  có nhắc 15/17, trễ trung vị 3.92s
+   HEAD_TILT     có nhắc 12/13, trễ trung vị 3.91s
+   LEAN_BACK     có nhắc 11/11, trễ trung vị 3.89s
+   LEAN_SIDE     có nhắc 28/28, trễ trung vị 4.09s
+   p01: BAD có nhắc 5/7; GOOD nhắc sai 0/3, 0 lần trong 1.09 phút
+   p02: BAD có nhắc 21/21; GOOD nhắc sai 4/5, 10 lần trong 2.22 phút
+   p03: BAD có nhắc 34/34; GOOD nhắc sai 0/7, 0 lần trong 3.09 phút
+   p04: BAD có nhắc 6/7; GOOD nhắc sai 0/2, 0 lần trong 0.86 phút
+   Đoạn BAD có nhắc, trung bình theo người: 89.3%; nhắc sai 1.38 lần/phút ngồi đúng; tổng lời nhắc: 196 khi BAD, 10 khi GOOD
+
+[Cân bằng T=5 C=30]
+BAD: 69 đoạn, có nhắc 66 (95.7%); trễ trung vị 5.92s, P90 6.48s, lớn nhất 18.05s; nhắc lần đầu đúng kiểu 56/66
+GOOD: 17 đoạn, 7.26 phút; có nhắc sai 3 đoạn, tổng 3 lần
+   FORWARD_HEAD  có nhắc 15/17, trễ trung vị 5.92s
+   HEAD_TILT     có nhắc 12/13, trễ trung vị 5.85s
+   LEAN_BACK     có nhắc 11/11, trễ trung vị 5.88s
+   LEAN_SIDE     có nhắc 28/28, trễ trung vị 5.99s
+   p01: BAD có nhắc 5/7; GOOD nhắc sai 0/3, 0 lần trong 1.09 phút
+   p02: BAD có nhắc 21/21; GOOD nhắc sai 3/5, 3 lần trong 2.22 phút
+   p03: BAD có nhắc 34/34; GOOD nhắc sai 0/7, 0 lần trong 3.09 phút
+   p04: BAD có nhắc 6/7; GOOD nhắc sai 0/2, 0 lần trong 0.86 phút
+   Đoạn BAD có nhắc, trung bình theo người: 89.3%; nhắc sai 0.41 lần/phút ngồi đúng; tổng lời nhắc: 66 khi BAD, 3 khi GOOD
+
+[Ít làm phiền T=10 C=60]
+BAD: 69 đoạn, có nhắc 64 (92.8%); trễ trung vị 10.97s, P90 11.46s, lớn nhất 18.06s; nhắc lần đầu đúng kiểu 51/64
+GOOD: 17 đoạn, 7.26 phút; có nhắc sai 3 đoạn, tổng 3 lần
+   FORWARD_HEAD  có nhắc 15/17, trễ trung vị 10.94s
+   HEAD_TILT     có nhắc 12/13, trễ trung vị 10.96s
+   LEAN_BACK     có nhắc 11/11, trễ trung vị 11.09s
+   LEAN_SIDE     có nhắc 26/28, trễ trung vị 11.06s
+   p01: BAD có nhắc 5/7; GOOD nhắc sai 0/3, 0 lần trong 1.09 phút
+   p02: BAD có nhắc 21/21; GOOD nhắc sai 3/5, 3 lần trong 2.22 phút
+   p03: BAD có nhắc 33/34; GOOD nhắc sai 0/7, 0 lần trong 3.09 phút
+   p04: BAD có nhắc 5/7; GOOD nhắc sai 0/2, 0 lần trong 0.86 phút
+   Đoạn BAD có nhắc, trung bình theo người: 85.0%; nhắc sai 0.41 lần/phút ngồi đúng; tổng lời nhắc: 64 khi BAD, 3 khi GOOD

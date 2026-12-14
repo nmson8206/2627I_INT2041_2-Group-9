@@ -1,0 +1,12 @@
+Sinh bởi reports/latex/data/baseline_same_data.py; 10095 khung, 10 tệp (buổi thu), 86 lượt, 4 người; BAD chiếm 0.797
+
+Phương pháp                 acc  F1 G/B  R GOOD   R BAD  F1 5 lớp
+Luôn đoán BAD             0.797   0.443   0.000   1.000         -
+Luật V0                   0.515   0.509   0.999   0.392         -
+LR, 5 đặc trưng           0.840   0.773   0.724   0.870     0.613
+LR, 11 đặc trưng          0.914   0.875   0.883   0.922     0.798
+
+Người có dữ liệu theo ánh sáng:
+   ban_ngay: p03 (1383 khung)
+   den_tran: p01, p02, p03, p04 (5996 khung)
+   toi: p02, p03 (2716 khung)

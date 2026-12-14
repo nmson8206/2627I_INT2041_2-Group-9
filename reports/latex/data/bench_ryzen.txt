@@ -1,0 +1,6 @@
+Sinh bởi reports/latex/data/ui_capture.py bench; HP Victus 16-e0xxx, AMD Ryzen 5 5600H
+632 khung, 50 ảnh tĩnh 640x480 (mỗi ảnh lặp 15 khung), bỏ 5 giây đầu
+FPS 12.63 (mục tiêu 15)
+CV trung bình 26.73 ms
+AI trung bình 0.95 ms
+CV+AI trung bình 27.68 ms, P95 29.37 ms, lớn nhất 33.49 ms

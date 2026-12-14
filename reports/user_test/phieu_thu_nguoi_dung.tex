@@ -1,0 +1,113 @@
+% !TEX program = xelatex
+% Phiếu thử với người dùng: nhiệm vụ T1-T5 theo reports/latex/chapters/07_thuc_nghiem.tex
+% (mục Đánh giá với người dùng), T6 thêm cho tính năng nghỉ mắt. In mỗi người một bản trang 2 và 3.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{array,tabularx,enumitem,amssymb}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=2pt,leftmargin=*}
+\renewcommand{\arraystretch}{1.35}
+\newcommand{\hop}{$\square$}
+\newcommand{\dong}{\rule{0pt}{16pt}\dotfill}
+\newcommand{\tieude}[1]{{\Large\bfseries #1}\par\vspace{4pt}}
+\pagestyle{plain}
+\begin{document}
+
+\tieude{1. Hướng dẫn cho người quan sát (không đưa cho người thử)}
+
+\textbf{Chuẩn bị (một lần)}
+\begin{itemize}
+  \item Nên có 3 đến 5 người, ưu tiên người ngoài nhóm và chưa dùng app. Nhóm viên thì ghi rõ là nhóm viên.
+  \item Mở app, webcam đặt trước mặt, thấy rõ đầu và hai vai. Chuẩn bị đồng hồ bấm giờ.
+  \item Có sẵn vài phiên trong lịch sử để làm T5.
+\end{itemize}
+
+\textbf{Trước mỗi người}
+\begin{itemize}
+  \item Cài đặt $\rightarrow$ Khôi phục mặc định, rồi đặt Nhắc nghỉ mắt về 20 phút.
+  \item Nói: ``Tôi thử ứng dụng, không thử bạn. Bạn nghĩ gì thì nói ra thành tiếng. Bạn có thể dừng bất cứ lúc nào.''
+  \item Hỏi ý kiến trước khi quay màn hình hoặc quay mặt. Ghi mã N1, N2\ldots{} thay cho tên thật.
+\end{itemize}
+
+\textbf{Trong lúc thử}
+\begin{itemize}
+  \item Đọc đúng câu nhiệm vụ rồi bấm giờ. Không chỉ nút, không gợi ý.
+  \item Dừng giờ khi người thử nói ``xong''. Quá 3 phút chưa xong thì chuyển nhiệm vụ, ghi \textbf{Không}.
+  \item \textbf{Có}: tự làm xong. \textbf{Cần giúp}: xong sau khi được gợi ý. \textbf{Không}: không xong.
+  \item \textbf{Lỗi}: mỗi lần bấm nhầm chỗ, vào nhầm trang hoặc phải làm lại là một lỗi.
+  \item Trước T6, người quan sát đặt ``Nhắc sau mỗi'' thành 1 phút và bắt đầu một phiên.
+\end{itemize}
+
+\textbf{Sau khi thử}
+\begin{itemize}
+  \item Cho điền SUS ngay, trước khi trò chuyện về app. Không bình luận trong lúc họ điền.
+  \item Nhập số liệu vào \texttt{ket\_qua\_nhiem\_vu.csv} và \texttt{ket\_qua\_sus.csv}. Ghi đúng những gì xảy ra, kể cả kết quả xấu.
+\end{itemize}
+
+\textbf{Tính điểm SUS:} câu lẻ lấy (điểm $-$ 1), câu chẵn lấy (5 $-$ điểm), cộng 10 câu rồi nhân 2{,}5. Kết quả từ 0 đến 100.
+
+\newpage
+\tieude{2. Phiếu ghi kết quả (người quan sát điền)}
+Mã người thử: N\,\rule{1.5cm}{.4pt}\hfill Ngày: \rule{3cm}{.4pt}\hfill Người quan sát: \rule{4cm}{.4pt}
+
+Tuổi: \rule{1.5cm}{.4pt}\quad Thành viên nhóm: \hop\ Có\ \ \hop\ Không\quad Giờ dùng máy tính mỗi ngày: \rule{1.5cm}{.4pt}
+
+Máy và webcam: \dotfill\quad Đồng ý quay màn hình: \hop\ Có\ \ \hop\ Không
+
+\vspace{4pt}
+\begin{tabularx}{\textwidth}{|c|X|>{\raggedright\arraybackslash}p{2.6cm}|p{1.5cm}|p{1cm}|}
+\hline
+ & \textbf{Nhiệm vụ (đọc nguyên văn)} & \textbf{Hoàn thành} & \textbf{Giây} & \textbf{Lỗi} \\ \hline
+T1 & ``Hãy cho ứng dụng bắt đầu theo dõi tư thế, tới khi bạn thấy nó đã đánh giá được tư thế của bạn.'' & \hop\ Có \newline \hop\ Cần giúp \newline \hop\ Không & & \\ \hline
+T2 & ``Bạn phải nghe điện thoại. Hãy cho ứng dụng tạm ngừng, rồi cho chạy tiếp.'' & \hop\ Có \newline \hop\ Cần giúp \newline \hop\ Không & & \\ \hline
+T3 & ``Bạn thấy ứng dụng nhắc quá sớm. Hãy chỉnh để ngồi sai 5 giây thì mới nhắc.'' & \hop\ Có \newline \hop\ Cần giúp \newline \hop\ Không & & \\ \hline
+T4 & ``Hãy thu nhỏ ứng dụng và làm việc khác. Cố tình ngồi lệch, khi được nhắc thì làm theo lời nhắc.'' & \hop\ Có \newline \hop\ Cần giúp \newline \hop\ Không & & \\ \hline
+T5 & ``Hãy kết thúc phiên. Trong 7 ngày gần đây, bạn ngồi phù hợp bao nhiêu phần trăm? Sau đó lưu dữ liệu đó ra tệp.'' & \hop\ Có \newline \hop\ Cần giúp \newline \hop\ Không & & \\ \hline
+T6 & ``Bạn cứ dùng máy bình thường. Khi ứng dụng nhắc nghỉ mắt, hãy làm theo.'' & \hop\ Có \newline \hop\ Cần giúp \newline \hop\ Không & & \\ \hline
+\end{tabularx}
+
+\textbf{T4:} có nhận ra lời nhắc không? \hop\ Có\ \ \hop\ Không\hfill \textbf{T5:} số phần trăm đọc được: \rule{1.5cm}{.4pt}\ \ \hop\ Đúng\ \ \hop\ Sai
+
+\textbf{Chỗ lúng túng, câu nói đáng chú ý} (nhất là lúc hiệu chỉnh và khi thấy ``Chưa đủ dữ liệu''):
+
+\dong\par\dong\par\dong\par\dong
+
+\textbf{App nhắc sai} khi đang ngồi đúng: \rule{1cm}{.4pt} lần\hfill \textbf{App không nhắc} khi đang ngồi sai: \rule{1cm}{.4pt} lần
+
+\newpage
+\tieude{3. Phiếu đánh giá (người thử tự điền)}
+Mã: N\,\rule{1.5cm}{.4pt}
+
+Khoanh một số cho mỗi câu, theo cảm nhận đầu tiên. Không có câu trả lời đúng hay sai.
+
+\textbf{1 = Hoàn toàn không đồng ý \hfill 5 = Hoàn toàn đồng ý}
+
+\renewcommand{\arraystretch}{1.6}
+\newcommand{\thang}{1 & 2 & 3 & 4 & 5 \\ \hline}
+\begin{tabularx}{\textwidth}{|c|X|c|c|c|c|c|}
+\hline
+1 & Tôi nghĩ mình sẽ muốn dùng ứng dụng này thường xuyên. & \thang
+2 & Tôi thấy ứng dụng phức tạp một cách không cần thiết. & \thang
+3 & Tôi thấy ứng dụng dễ sử dụng. & \thang
+4 & Tôi nghĩ mình cần người rành kỹ thuật hỗ trợ mới dùng được ứng dụng này. & \thang
+5 & Tôi thấy các chức năng trong ứng dụng được kết hợp tốt với nhau. & \thang
+6 & Tôi thấy ứng dụng có quá nhiều chỗ không nhất quán. & \thang
+7 & Tôi nghĩ hầu hết mọi người sẽ học cách dùng ứng dụng này rất nhanh. & \thang
+8 & Tôi thấy ứng dụng rất rườm rà khi sử dụng. & \thang
+9 & Tôi cảm thấy tự tin khi dùng ứng dụng. & \thang
+10 & Tôi cần học nhiều thứ trước khi có thể dùng được ứng dụng. & \thang
+\end{tabularx}
+
+\vspace{8pt}
+\textbf{Số lần nhắc nhở:}\quad \hop\ Quá ít\quad \hop\ Vừa phải\quad \hop\ Quá nhiều
+
+\textbf{Bạn thích nhất điều gì?}\par\dong\par\dong
+
+\textbf{Điều gì làm bạn khó chịu hoặc khó hiểu?}\par\dong\par\dong
+
+\vfill
+{\footnotesize Thang SUS: J. Brooke, ``SUS: A quick and dirty usability scale'', 1996. Bản tiếng Việt do nhóm tự dịch, chưa được chuẩn hoá.}
+\end{document}

@@ -1,101 +1,198 @@
 \chapter{Thực nghiệm và kết quả}
 \label{chap:thuc-nghiem}
 
-Chương này gồm ba phần: kiểm thử chức năng tự động, đánh giá với người dùng và đánh giá thành phần AI (độ chính xác và hiệu năng). Mọi số liệu lấy từ tệp kết quả trong repo hoặc từ lệnh chạy khi viết báo cáo; nguồn được ghi bằng comment trong mã nguồn \LaTeX.
+Chương này gồm ba phần: kiểm thử chức năng tự động, đánh giá với người dùng và đánh giá thành phần AI (độ chính xác và hiệu năng). Ba loại đánh giá trả lời ba câu hỏi khác nhau và \textbf{không thay thế cho nhau} (Bảng~\ref{tab:ba-loai}): test tự động đều qua không chứng minh ứng dụng dễ dùng hay mô hình chính xác; F1 cao trên dữ liệu đã thu không chứng minh người dùng nhận được lời nhắc đúng lúc. Mọi số liệu lấy từ tệp kết quả trong repo hoặc từ lệnh chạy khi viết báo cáo; nguồn được ghi bằng comment trong mã nguồn \LaTeX.
+
+\begin{table}[!htb]
+\centering
+\caption{Ba loại đánh giá và điều chúng có thể, không thể kết luận}
+\label{tab:ba-loai}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.7cm}YYL{2.6cm}@{}}
+\toprule
+\textbf{Loại} & \textbf{Trả lời câu hỏi} & \textbf{Không kết luận được} & \textbf{Tình trạng} \\
+\midrule
+Kiểm thử chức năng (Mục~\ref{sec:kiem-thu}) & Mã có chạy đúng như thiết kế không? & Ứng dụng có dễ dùng, mô hình có đúng không & Có kết quả \\
+Đánh giá với người dùng (Mục~\ref{sec:user-eval}) & Người dùng có làm được việc, có thấy phiền không? & Mô hình đúng bao nhiêu phần trăm & Có khảo sát 10 phiếu; chưa có thử theo nhiệm vụ \\
+Đánh giá thành phần AI (Mục~\ref{sec:ai-eval}) & Mô hình phân loại đúng đến đâu, chạy nhanh đến đâu? & Lời nhắc có ích, có đúng lúc với người dùng không & Có kết quả trên dữ liệu 4 người \\ % source: reports/posture6_cv.txt
+\bottomrule
+\end{tabularx}
+\end{table}
 
 % =============================================================================
 \section{Kiểm thử chức năng}
 \label{sec:kiem-thu}
 
 \subsection{Phương pháp}
-Bộ kiểm thử tự động nằm trong \file{tests/} (24 tệp), viết bằng \code{unittest} và chạy bằng pytest. Các test giao diện và bộ điều khiển dùng đối tượng giả (mock) thay cho camera và MediaPipe nên chạy được không cần webcam; Qt chạy ở chế độ không hiển thị (\code{QT\_QPA\_PLATFORM=offscreen}). % source: tests/ (24 tệp); EVALUATION.md mục 4
-Lệnh đã chạy ngày 2026-12-08 trên commit \code{6cb59ad}: % source: reports/latex/data/pytest_output.txt; git rev-parse --short HEAD = 6cb59ad
-\begin{center}
-\code{\$env:QT\_QPA\_PLATFORM="offscreen"; venv\textbackslash Scripts\textbackslash python.exe -m pytest tests/ -q}
-\end{center}
+Bộ kiểm thử tự động nằm trong \file{tests/} (27 tệp), viết bằng \code{unittest} và chạy bằng pytest. Các test giao diện và bộ điều khiển dùng đối tượng giả (mock) thay cho camera và MediaPipe nên chạy được không cần webcam; Qt chạy ở chế độ không hiển thị (\code{QT\_QPA\_PLATFORM=offscreen}). % source: tests/ (27 tệp); EVALUATION.md mục 4
+Toàn bộ bộ test được chạy bằng \code{pytest tests/ -q} ngày 2026-12-13 trên commit \code{949e7eb}. % source: reports/latex/data/pytest_output.txt; git rev-parse --short HEAD = 949e7eb
 
 \subsection{Kết quả}
-Kết quả: \textbf{220 test đều qua (220 passed, 0 failed)}, kèm 80 subtest qua và 2 cảnh báo DeprecationWarning từ thư viện protobuf, thời gian 25.14 giây. % source: reports/latex/data/pytest_output.txt ("220 passed, 2 warnings, 80 subtests passed in 25.14s")
-Con số này khác với 211 test ghi trong \file{IMPROVEMENTS.md} vì tài liệu đó chạy riêng từng tệp trước khi có thêm test; báo cáo dùng số của lần chạy mới nhất. % source: IMPROVEMENTS.md mục 2 ("211 test đều qua"); reports/latex/data/pytest_output.txt
+Kết quả: \textbf{264 test đều qua (264 passed, 0 failed)}, kèm 101 subtest qua và 2 cảnh báo DeprecationWarning từ thư viện protobuf, thời gian 15.34 giây. % source: reports/latex/data/pytest_output.txt ("264 passed, 2 warnings, 101 subtests passed in 15.34s")
 Bảng~\ref{tab:test-module} nhóm số test theo module (đếm bằng \code{pytest --collect-only}).
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
-\caption{Số test tự động theo module (pytest, 2026-12-08)}
+\caption{Số test tự động theo module (pytest, 2026-12-13)}
 \label{tab:test-module}
-\small
+\footnotesize
 \begin{tabularx}{\textwidth}{@{}L{2.6cm}YL{1.4cm}L{1.6cm}@{}}
 \toprule
 \textbf{Module} & \textbf{Tệp test (số test)} & \textbf{Số test} & \textbf{Kết quả} \\
 \midrule
-Backend & \file{test\_alert\_policy} (13), \file{test\_app\_controller} (10), \file{test\_contracts} (8), \file{test\_monitor\_worker} (9), \file{test\_session\_repository} (8), \file{test\_session\_tracker} (9), \file{test\_setting} (8), \file{test\_main} (6) & 71 & 71 qua \\ % source: pytest tests/ -q --collect-only (2026-12-08, commit 6cb59ad), đếm theo tệp
-Computer Vision & \file{test\_camera\_manager} (14), \file{test\_cv\_pipeline} (9), \file{test\_frame\_preprocessor} (11), \file{test\_pose\_landmark\_extractor} (8), \file{test\_raw\_landmarks} (9), \file{test\_inference\_resize} (8) & 59 & 59 qua \\ % source: pytest tests/ -q --collect-only (2026-12-08, commit 6cb59ad), đếm theo tệp
-AI/ML & \file{test\_posture6\_service} (21), \file{test\_model\_service} (14), \file{test\_geometric\_features} (9), \file{test\_evaluate\_webcam} (5), \file{test\_landmark\_annotator} (6), \file{test\_landmark\_stability} (5) & 60 & 60 qua \\ % source: pytest tests/ -q --collect-only (2026-12-08, commit 6cb59ad), đếm theo tệp
-Giao diện & \file{test\_ui\_tracking} (15), \file{test\_ui\_appearance} (10), \file{test\_ui\_analytics} (2) & 27 & 27 qua \\ % source: pytest tests/ -q --collect-only (2026-12-08, commit 6cb59ad), đếm theo tệp
-Tích hợp V0 & \file{test\_pipeline\_v0} (3) & 3 & 3 qua \\ % source: pytest tests/ -q --collect-only (2026-12-08, commit 6cb59ad), đếm theo tệp
+Backend & \file{test\_alert\_policy} (13), \file{test\_app\_controller} (17), \file{test\_contracts} (9), \file{test\_eye\_break\_policy} (14), \file{test\_presence} (4), \file{test\_monitor\_worker} (11), \file{test\_session\_repository} (8), \file{test\_session\_tracker} (9), \file{test\_setting} (9), \file{test\_main} (7) & 101 & 101 qua \\ % source: pytest tests/ -q --collect-only (2026-12-13, commit 949e7eb), đếm theo tệp
+Computer Vision & \file{test\_camera\_manager} (14), \file{test\_cv\_pipeline} (9), \file{test\_frame\_preprocessor} (11), \file{test\_pose\_landmark\_extractor} (8), \file{test\_raw\_landmarks} (9), \file{test\_inference\_resize} (8) & 59 & 59 qua \\ % source: pytest tests/ -q --collect-only (2026-12-13, commit 949e7eb), đếm theo tệp
+AI/ML & \file{test\_posture6\_service} (21), \file{test\_model\_service} (14), \file{test\_geometric\_features} (9), \file{test\_evaluate\_webcam} (5), \file{test\_landmark\_annotator} (6), \file{test\_landmark\_stability} (5) & 60 & 60 qua \\ % source: pytest tests/ -q --collect-only (2026-12-13, commit 949e7eb), đếm theo tệp
+Giao diện & \file{test\_ui\_tracking} (15), \file{test\_ui\_appearance} (11), \file{test\_ui\_analytics} (8), \file{test\_ui\_eye\_break} (7) & 41 & 41 qua \\ % source: pytest tests/ -q --collect-only (2026-12-13, commit 949e7eb), đếm theo tệp
+Tích hợp V0 & \file{test\_pipeline\_v0} (3) & 3 & 3 qua \\ % source: pytest tests/ -q --collect-only (2026-12-13, commit 949e7eb), đếm theo tệp
 \midrule
-\textbf{Tổng} & 24 tệp & \textbf{220} & \textbf{220 qua} \\ % source: pytest tests/ -q --collect-only (2026-12-08, commit 6cb59ad), đếm theo tệp
+\textbf{Tổng} & 27 tệp & \textbf{264} & \textbf{264 qua} \\ % source: pytest tests/ -q --collect-only (2026-12-13, commit 949e7eb), đếm theo tệp
 \bottomrule
 \end{tabularx}
 \end{table}
-% source: pytest tests/ -q --collect-only (2026-12-08, commit 6cb59ad), đếm theo tệp; tổng khớp reports/latex/data/pytest_output.txt
+% source: pytest tests/ -q --collect-only (2026-12-13, commit 949e7eb), đếm theo tệp; tổng khớp reports/latex/data/pytest_output.txt
 
-Một số hành vi tương tác quan trọng được kiểm thử trực tiếp: chính sách cảnh báo với chuỗi nhãn tổng hợp có đáp án biết trước (bao gồm UNKNOWN ngắn và dài), vòng đời luồng camera, việc tắt khung xem trước khi thu nhỏ, đóng tài nguyên khi thoát. % source: IMPROVEMENTS.md mục 1 (dòng #1, #2); README.md mục 9.2
-Hạn chế: CI trên GitHub Actions mới chạy 8 trong 24 tệp test, và kiểm thử tự động không thay thế kiểm thử với webcam và giao diện thật. % source: IMPROVEMENTS.md mục 3; .github/workflows/backend-tests.yml; README.md mục 9.2
+Một số hành vi tương tác quan trọng được kiểm thử trực tiếp: chính sách cảnh báo với chuỗi nhãn tổng hợp có đáp án biết trước (bao gồm UNKNOWN ngắn và dài), vòng đời luồng camera, việc tắt khung xem trước khi thu nhỏ, đóng tài nguyên khi thoát. Với các tính năng mới, test kiểm tra rằng lời nhắc nghỉ mắt chỉ phát một lần mỗi chu kỳ, thời gian tạm dừng hoặc vắng mặt không bị tính, bỏ qua thì bắt đầu chu kỳ mới; và trang Thống kê phân biệt “0\% ngồi đúng” với “chưa ghi nhận được tư thế”. % source: IMPROVEMENTS.md mục 1 (dòng #1, #2); tests/test_eye_break_policy.py; tests/test_app_controller.py; tests/test_ui_eye_break.py; tests/test_ui_analytics.py (test_zero_good_time_differs_from_no_posture_recorded)
+Hạn chế: tích hợp liên tục (CI) trên GitHub Actions mới chạy 10 trong 27 tệp test, không gồm test giao diện. Test dùng dữ liệu giả nên không cho biết ước lượng hiện diện đúng đến đâu với webcam thật, và không thay thế việc thử trên thiết bị thật. % source: .github/workflows/backend-tests.yml; README.md mục 9.2
 
 % =============================================================================
 \section{Đánh giá với người dùng}
 \label{sec:user-eval}
 
-\subsection{Phương pháp dự kiến}
+\subsection{Phương pháp}
 Kế hoạch đánh giá trong báo cáo bài tập lớn 1 có hạng mục “khảo sát định lượng về mức độ thân thiện của giao diện và tần suất thông báo”. % source: reports/bao_cao1 (3).pdf mục 8; reports/HUONG_DAN_MOI_TRUONG_VA_PHAN_CONG.md mục 1.3
-Để thực hiện hạng mục này, nhóm đề xuất ba phương pháp bổ trợ nhau:
+Nhóm dùng hai công cụ: một khảo sát trực tuyến đã có kết quả và một phiếu thử theo nhiệm vụ chưa thực hiện.
+
+\paragraph{Khảo sát trực tuyến.} Biểu mẫu Google gồm 16 nhận định chấm từ 1 (rất không đồng ý) đến 5 (rất đồng ý), một câu về ý định dùng tiếp và một câu mở. Tám nhận định đầu (A1--A8) hỏi trải nghiệm chung, tám nhận định sau (B1--B8) hỏi từng chức năng. Đây là bộ câu hỏi nhóm tự soạn, không phải thang SUS, nên kết quả không quy ra điểm SUS. % source: Google Form "Khảo sát trải nghiệm người dùng ứng dụng PostureAI"; reports/latex/data/khao_sat_form.csv
+
+\paragraph{Phiếu thử theo nhiệm vụ.} Nhóm đã soạn phiếu thử ở \file{reports/user\_test/phieu\_thu\_nguoi\_dung.pdf}, kết hợp ba phương pháp: % source: reports/user_test/phieu_thu_nguoi_dung.tex
 \begin{enumerate}
-  \item \textbf{Kiểm thử theo nhiệm vụ (task-based testing).} Mỗi người tham gia thực hiện các nhiệm vụ: (T1) bắt đầu theo dõi và hoàn thành hiệu chỉnh; (T2) tạm dừng rồi tiếp tục; (T3) đổi thời gian trước khi nhắc; (T4) thu nhỏ cửa sổ và phản ứng với một lời nhắc; (T5) tìm tỷ lệ phù hợp của 7 ngày gần đây và xuất CSV. Ghi nhận tỷ lệ hoàn thành, thời gian và số lỗi thao tác.
-  \item \textbf{Nói to suy nghĩ (think-aloud).} Người tham gia nói ra điều họ đang nghĩ khi làm nhiệm vụ; người quan sát ghi lại chỗ lúng túng, đặc biệt ở bước hiệu chỉnh và ý nghĩa của “Chưa đủ dữ liệu”.
-  \item \textbf{Thang SUS}~\cite{brooke1996sus} sau buổi thử: 10 câu, thang 5 mức, quy đổi về điểm 0--100. % source: references.bib (brooke1996sus): cấu trúc chuẩn của thang SUS
+  \item \textbf{Kiểm thử theo nhiệm vụ.} Người thử làm sáu nhiệm vụ T1--T6 (Bảng~\ref{tab:nhiem-vu}). Người quan sát đọc nguyên văn nhiệm vụ, không gợi ý, ghi mức hoàn thành (Có / Cần giúp / Không), thời gian và số lỗi. Quá 3 phút thì tính là không hoàn thành. % source: reports/user_test/phieu_thu_nguoi_dung.tex (mục 1)
+  \item \textbf{Nói to suy nghĩ (think-aloud).} Người thử nói ra điều đang nghĩ; người quan sát ghi chỗ lúng túng, nhất là lúc hiệu chỉnh và khi thấy “Chưa đủ dữ liệu”. Đồng thời đếm số lần ứng dụng nhắc sai khi đang ngồi đúng và số lần không nhắc khi đang ngồi sai.
+  \item \textbf{Thang SUS}~\cite{brooke1996sus} điền ngay sau khi thử: 10 câu, thang 5 mức. Với $x_i$ là điểm câu $i$, điểm SUS từ 0 đến 100 là
+  \[ \mathrm{SUS} = 2{,}5\Bigl(\sum_{i\ \text{lẻ}} (x_i - 1) + \sum_{i\ \text{chẵn}} (5 - x_i)\Bigr). \] % source: reports/user_test/phieu_thu_nguoi_dung.tex (Tính điểm SUS)
+  Kèm theo là câu hỏi về số lần nhắc (quá ít / vừa phải / quá nhiều) và hai câu hỏi mở. Bản tiếng Việt do nhóm tự dịch, chưa được chuẩn hoá.
 \end{enumerate}
 
-\subsection{Người tham gia và kết quả}
-Repo hiện \textbf{không có} dữ liệu khảo sát người dùng, điểm SUS, biên bản think-aloud hay kết quả kiểm thử theo nhiệm vụ (đã tìm trong mọi tệp \file{.md}, \file{.txt}, \file{.json} của repo). Đánh giá nội bộ cũng ghi nhận repo chưa có bằng chứng thực hiện khảo sát người dùng. Vì vậy mục này chưa có số liệu. % source: EVALUATION.md mục 3 ("khảo sát người dùng ... repo không có bằng chứng thực hiện"); tìm kiếm "SUS|think-aloud|khảo sát|survey|người tham gia" trong repo ngày 2026-12-08
-\todo{Cần bổ sung: số người tham gia đánh giá người dùng, cách tuyển chọn (có phải thành viên nhóm không), thiết bị và bối cảnh thử.}
-\todo{Cần bổ sung: điểm SUS trung bình và độ lệch chuẩn, kèm bảng điểm từng người.}
-\todo{Cần bổ sung: kết quả kiểm thử theo nhiệm vụ T1--T5 (tỷ lệ hoàn thành, thời gian, số lỗi).}
-\todo{Cần bổ sung: các vấn đề khả năng sử dụng rút ra từ think-aloud và thay đổi thiết kế tương ứng.}
+\begin{table}[!htb]
+\centering
+\caption{Sáu nhiệm vụ trong phiếu thử và nhu cầu được kiểm tra}
+\label{tab:nhiem-vu}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{0.8cm}YL{1.9cm}L{5.2cm}@{}}
+\toprule
+\textbf{Mã} & \textbf{Nhiệm vụ (tóm tắt)} & \textbf{Nhu cầu} & \textbf{Dấu hiệu cần quan sát} \\
+\midrule
+T1 & Bắt đầu theo dõi tới khi ứng dụng đánh giá được tư thế & NC1, NC4, NC9 & Có hiểu phải ngồi thẳng lúc hiệu chỉnh không \\
+T2 & Tạm ngừng rồi cho chạy tiếp & NC5 & Có phân biệt Tạm dừng với Kết thúc không \\
+T3 & Chỉnh để ngồi sai 5 giây mới nhắc & NC3 & Dùng mức dựng sẵn hay sửa số giây \\
+T4 & Thu nhỏ, cố tình ngồi lệch, làm theo lời nhắc & NC1, NC2, NC6 & Có nhận ra và hiểu lời nhắc không \\
+T5 & Kết thúc phiên, đọc phần trăm 7 ngày gần đây, lưu ra tệp & NC7 & Đọc đúng con số không, có tìm được nút xuất không \\
+T6 & Dùng máy bình thường, khi được nhắc nghỉ mắt thì làm theo (đặt chu kỳ 1 phút) & NC8 & Bấm bắt đầu hay bỏ qua, có thấy phiền không \\
+\bottomrule
+\end{tabularx}
+\end{table}
+% source (T1-T6): reports/user_test/phieu_thu_nguoi_dung.tex (mục 2); cột nhu cầu: Bảng tab:nhu-cau
+
+\paragraph{Người tham gia và đạo đức.} Phiếu đặt mục tiêu 3 đến 5 người, ưu tiên người ngoài nhóm chưa dùng ứng dụng. Người thử được ghi bằng mã (N1, N2, \dots), được hỏi ý kiến trước khi quay và có thể dừng bất cứ lúc nào. % source: reports/user_test/phieu_thu_nguoi_dung.tex (mục 1)
+
+\paragraph{Cách phân tích.} Với khảo sát, nhóm báo cáo trung bình, trung vị và số người chọn mức 4--5, không kiểm định thống kê và không suy rộng. Với phiếu thử, nhóm sẽ báo cáo số người hoàn thành, trung vị thời gian và điểm SUS từng người.
+
+\subsection{Kết quả}
+\paragraph{Người trả lời.} Khảo sát nhận 10 câu trả lời, đều gửi ngày 13/12/2026. Biểu mẫu không hỏi người trả lời có phải thành viên nhóm không, đã dùng ứng dụng bao lâu và trên máy nào, nên báo cáo không mô tả được mẫu. Hai phiếu chọn cùng một mức cho cả 16 nhận định: K3 toàn mức 1 và K8 toàn mức 5 (phần ý kiến ghi “hello”). Có thể hai phiếu này được điền cho xong, nhưng không có căn cứ để loại, nên Bảng~\ref{tab:khao-sat} giữ đủ 10 phiếu và thêm cột trung bình khi bỏ chúng.
+% source: reports/latex/data/khao_sat_form.csv; reports/latex/data/khao_sat_form.txt
+
+\begin{table}[!htb]
+\centering
+\caption[Kết quả khảo sát người dùng (10 phiếu)]{Kết quả khảo sát người dùng (10 phiếu, thang 1--5; TB$^{*}$: trung bình khi bỏ hai phiếu K3, K8)}
+\label{tab:khao-sat}
+\footnotesize
+\begin{tabular}{@{}lllccccc@{}}
+\toprule
+\textbf{Mã} & \textbf{Nhận định (rút gọn)} & \textbf{Nhu cầu} & \textbf{TB} & \textbf{Trung vị} & \textbf{Chọn 4--5} & \textbf{Chọn 1--2} & \textbf{TB$^{*}$} \\
+\midrule
+A1 & Giao diện trực quan, dễ sử dụng & NC9 & 3.80 & 4 & 7 & 2 & 4.00 \\ % source: reports/latex/data/khao_sat_form.txt
+A2 & Dễ tìm và dùng các chức năng & NC9 & 3.90 & 4 & 8 & 1 & 4.12 \\ % source: reports/latex/data/khao_sat_form.txt
+A3 & Nhận diện đúng tư thế của tôi & NC1, NC4 & 4.00 & 4 & 8 & 1 & 4.25 \\ % source: reports/latex/data/khao_sat_form.txt
+A4 & Nhắc điều chỉnh tư thế đúng lúc & NC1 & 3.80 & 4 & 7 & 1 & 4.00 \\ % source: reports/latex/data/khao_sat_form.txt
+A5 & Học tập, làm việc không bị gián đoạn & NC3 & 3.90 & 4 & 7 & 1 & 4.12 \\ % source: reports/latex/data/khao_sat_form.txt
+A6 & Giúp tôi chủ động điều chỉnh tư thế & NC1 & 4.20 & 4.5 & 9 & 1 & 4.50 \\ % source: reports/latex/data/khao_sat_form.txt
+A7 & Tần suất nhắc nhở phù hợp với tôi & NC3 & 3.60 & 3.5 & 5 & 2 & 3.75 \\ % source: reports/latex/data/khao_sat_form.txt
+A8 & Thoải mái khi bật webcam để theo dõi & NC5 & 3.40 & 4 & 6 & 2 & 3.50 \\ % source: reports/latex/data/khao_sat_form.txt
+B1 & Dễ bắt đầu theo dõi lần đầu & NC9 & 3.90 & 4 & 8 & 1 & 4.12 \\ % source: reports/latex/data/khao_sat_form.txt
+B2 & Dễ nhận biết khi nào đang theo dõi & NC5 & 4.10 & 4.5 & 8 & 1 & 4.38 \\ % source: reports/latex/data/khao_sat_form.txt
+B3 & Dễ tạm dừng khi cần & NC5 & 4.00 & 4.5 & 7 & 1 & 4.25 \\ % source: reports/latex/data/khao_sat_form.txt
+B4 & Lời nhắc cho biết cần điều chỉnh thế nào & NC2 & 4.10 & 5 & 7 & 1 & 4.38 \\ % source: reports/latex/data/khao_sat_form.txt
+B5 & Dễ đổi khoảng thời gian giữa các lần nhắc & NC3 & 4.40 & 5 & 9 & 1 & 4.75 \\ % source: reports/latex/data/khao_sat_form.txt
+B6 & Nhắc nghỉ mắt giúp nhớ rời mắt khỏi màn hình & NC8 & 4.00 & 4 & 8 & 1 & 4.25 \\ % source: reports/latex/data/khao_sat_form.txt
+B7 & Dễ hiểu biểu đồ thống kê tư thế & NC7 & 3.60 & 4 & 6 & 1 & 3.75 \\ % source: reports/latex/data/khao_sat_form.txt
+B8 & Lịch sử phiên giúp nhận ra thay đổi thói quen & NC7 & 3.80 & 4 & 7 & 1 & 4.00 \\ % source: reports/latex/data/khao_sat_form.txt
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Nhận xét.}
+\begin{itemize}
+  \item \textbf{Được đánh giá tốt nhất}: dễ đổi khoảng thời gian giữa các lần nhắc (B5, 4.40) và giúp chủ động chỉnh tư thế (A6, 4.20), đều có 9/10 người đồng ý. % source: reports/latex/data/khao_sat_form.txt
+  \item \textbf{Tần suất nhắc chưa hợp} (A7, 3.60): chỉ 5/10 người đồng ý, ít nhất trong 16 nhận định. Người dùng thấy dễ đổi khoảng nhắc nhưng tần suất họ gặp lại chưa phù hợp, nên vấn đề có thể nằm ở giá trị mặc định chứ không ở cách điều chỉnh. Biểu mẫu không hỏi họ thấy quá nhiều hay quá ít, nên chưa biết phải chỉnh theo chiều nào. % source: reports/latex/data/khao_sat_form.txt
+  \item \textbf{Ngại bật webcam} (A8, 3.40): trung bình thấp nhất, hai người chọn mức 1. Dòng “Ứng dụng không lưu video” trên thẻ trạng thái có thể chưa đủ để người dùng yên tâm. % source: reports/latex/data/khao_sat_form.txt
+  \item \textbf{Biểu đồ thống kê} (B7, 3.60) là chức năng có điểm thấp nhất, phù hợp với nhận xét ở Mục~\ref{sec:truy-vet} rằng cách tính tỷ lệ còn khó thấy. % source: reports/latex/data/khao_sat_form.txt
+  \item \textbf{Ý định dùng tiếp}: 6 người chọn Có, 3 người Có thể, 1 người Không (phiếu K3). Câu mở có 5 ý kiến, không ý kiến nào nêu vấn đề cụ thể. % source: reports/latex/data/khao_sat_form.txt
+\end{itemize}
+
+Khảo sát cho biết cảm nhận tự khai, không cho biết người dùng có làm được việc hay không. Mẫu nhỏ, và mọi nhận định đều viết theo chiều tích cực nên điểm có thể bị đẩy lên cao. Phần thử theo nhiệm vụ T1--T6 và thang SUS chưa có người tham gia nào được ghi nhận. % source: reports/user_test/ket_qua_nhiem_vu.csv; reports/user_test/ket_qua_sus.csv (chỉ có dòng tiêu đề, đọc ngày 2026-12-13); CHUA CO DU LIEU
+
+\paragraph{Đối chiếu với các khái niệm HCI.} Bảng~\ref{tab:khai-niem} xếp các nhận định vào khái niệm gần nhất. Biểu mẫu không được soạn theo các khái niệm này, việc xếp nhóm làm sau khi có kết quả, nên đây là \emph{đo gián tiếp} và nhóm không tính điểm gộp cho từng khái niệm.
+
+\begin{table}[!htb]
+\centering
+\caption{Các khái niệm HCI, nhận định gần nhất trong khảo sát và phần chưa đo}
+\label{tab:khai-niem}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.5cm}L{5.0cm}Y@{}}
+\toprule
+\textbf{Khái niệm} & \textbf{Nhận định (TB; số chọn 4--5)} & \textbf{Phần chưa đo} \\
+\midrule
+Cảm nhận hữu ích (perceived usefulness~\cite{davis1989tam}) & A6 (4.20; 9/10), B6 (4.00; 8/10), B8 (3.80; 7/10) & Không dùng thang chuẩn; không biết người trả lời đã dùng bao lâu \\ % source: reports/latex/data/khao_sat_form.txt
+Cảm nhận kiểm soát (perceived control) & B3 (4.00; 7/10), B5 (4.40; 9/10) & Hai câu hỏi về độ dễ thao tác, không hỏi trực tiếp cảm giác làm chủ ứng dụng \\ % source: reports/latex/data/khao_sat_form.txt
+Mức gây phiền & A7 (3.60; 5/10) & Chỉ hỏi tần suất có hợp không; không hỏi mức phiền hay chiều nhiều, ít \\ % source: reports/latex/data/khao_sat_form.txt
+Ảnh hưởng đến công việc & A5 (3.90; 7/10) & Một câu tự khai; không đo thời gian, lỗi hay lúc quay lại công việc \\ % source: reports/latex/data/khao_sat_form.txt
+Tỷ lệ bỏ qua lời nhắc & Không có & \textbf{Chưa đo}: ứng dụng chỉ lưu tổng số lần nhắc mỗi phiên \\ % source: backend/session_repository.py (dòng 34-47)
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Về công việc đang làm, 7/10 người đồng ý rằng việc học, làm việc không bị gián đoạn (A5), cao hơn số người thấy tần suất nhắc phù hợp (A7, 5/10). Với mẫu này không kết luận được là lời nhắc không ảnh hưởng đến công việc. Để đo tỷ lệ bỏ qua, nhóm đề xuất định nghĩa: số lời nhắc mà trong 10 giây sau đó tư thế không trở lại GOOD, chia cho tổng số lời nhắc đúng. Cách này cần ứng dụng ghi thời điểm từng lời nhắc và cần phiên thật có gán nhãn, để tách “bỏ qua” khỏi “nhắc sai”. % source: reports/latex/data/khao_sat_form.txt; mốc 10 giây là đề xuất của nhóm, chưa thử
+
+\subsection{Những gì hai công cụ chưa đánh giá được}
+\begin{itemize}
+  \item NC10 (biết sai kiểu nào, có tiến bộ không) chưa có thiết kế; NC11 (tự im lặng khi họp) mới có tạm dừng thủ công, nên T2 chỉ đánh giá được phần đó.
+  \item Chế độ tối, cỡ chữ lớn và các trợ giúp tiếp cận (NC9) không có nhiệm vụ hay câu hỏi riêng.
+  \item Khảo sát cho thấy có người ngại bật webcam (NC5) nhưng không hỏi lý do.
+  \item Tác dụng lâu dài (ngồi đúng nhiều hơn, ít mỏi mắt hơn) không đo được bằng khảo sát một lần hay một buổi thử ngắn.
+  \item Nhiệm vụ T5 hỏi tỷ lệ “ngồi phù hợp” trong khi trang Thống kê ghi “Ngồi đúng”. Người thử có thể lúng túng vì câu chữ chứ không vì thiết kế, nên cần ghi chú khi phân tích. % source: reports/user_test/phieu_thu_nguoi_dung.tex (T5); ui/analytics_page.py (dòng 34-38)
+\end{itemize}
 
 % =============================================================================
 \section{Đánh giá thành phần AI}
 \label{sec:ai-eval}
 
 \subsection{Dữ liệu}
-Mô hình posture6 được huấn luyện trên dữ liệu điểm mốc do nhóm tự thu bằng webcam (\file{data/posture\_landmarks\_6/}): 10,095 khung từ 10 lượt thu của 4 người, mã hoá ẩn danh p01--p04, ở các điều kiện ánh sáng ban ngày, đèn trần và tối. Công cụ thu chỉ lưu toạ độ điểm mốc, không lưu ảnh hay video. Số khung theo người: p01 1,326; p02 2,749; p03 4,818; p04 1,202. % source: reports/posture6_cv.txt; results/app_sim.json (frame_level_reference.per_person.n_frames); tên tệp trong data/posture_landmarks_6/; DATA_COLLECTION_GUIDE.md
+Mô hình posture6 được huấn luyện trên dữ liệu điểm mốc do nhóm tự thu bằng webcam (\file{data/posture\_landmarks\_6/}): 10,095 khung từ 10 buổi thu (mỗi buổi một tệp) của 4 người, đều là thành viên nhóm, mã hoá p01--p04. Mỗi buổi gồm nhiều lượt, mỗi lượt giữ một tư thế; tổng cộng 86 lượt. Dữ liệu có ba điều kiện ánh sáng nhưng không cân bằng: đèn trần có cả bốn người, tối chỉ có p02 và p03, ban ngày chỉ có p03, nên chưa kết luận được về ảnh hưởng của ánh sáng. Hướng dẫn thu yêu cầu dùng webcam laptop đặt trên bàn, nhìn thẳng vào mặt, ngồi cách 50--80 cm, giữ từng tư thế theo kịch bản 30 giây; kiểu máy và webcam của từng người không được ghi lại. Vì vậy đây là dữ liệu tự thử với tư thế diễn, \textbf{chưa phải} kiểm chứng trong lúc làm việc thật. Công cụ thu chỉ lưu toạ độ điểm mốc, không lưu ảnh hay video. Số khung theo người: p01 1,326; p02 2,749; p03 4,818; p04 1,202. % source: reports/posture6_cv.txt; results/app_sim.json (frame_level_reference.per_person.n_frames); tên tệp trong data/posture_landmarks_6/; reports/latex/data/baseline_same_data.txt; DATA_COLLECTION_GUIDE.md
 Phân bố nhãn: GOOD 2,053; FORWARD\_HEAD 1,965; HEAD\_TILT 1,542; LEAN\_SIDE 3,281; LEAN\_BACK 1,254 khung. % source: reports/posture6_cv.txt (cột Số mẫu)
-Tập SPD-YOLO chỉ dùng cho baseline HOG+SVM ở giai đoạn khảo sát, không dùng để huấn luyện mô hình trong ứng dụng. % source: README.md mục 6.1; REPORT_UPDATES.md mục 1
+Tập SPD-YOLO~\cite{spdyolo} chỉ dùng cho baseline HOG+SVM ở giai đoạn khảo sát, không dùng để huấn luyện mô hình trong ứng dụng. % source: README.md mục 6.1; REPORT_UPDATES.md mục 1
 
 \subsection{Kiểm định chéo để riêng từng người (LOPO)}
-Mô hình được đánh giá bằng \code{LeaveOneGroupOut} theo người (4 fold): mỗi lần huấn luyện trên 3 người và kiểm tra trên người còn lại, tránh rò rỉ giữa các khung liên tiếp của cùng một người. Ba ứng viên được so sánh, Logistic Regression cho F1 macro cao nhất (Bảng~\ref{tab:cv-models}). % source: reports/posture6_cv.txt; train_posture_model.py (dòng 86-94, 177-191)
+Mô hình được đánh giá bằng \code{LeaveOneGroupOut} theo người (4 fold): mỗi lần huấn luyện trên 3 người và kiểm tra trên người còn lại, tránh rò rỉ giữa các khung liên tiếp của cùng một người. Ba ứng viên được so sánh, Logistic Regression cho F1 macro cao nhất: 0.798, so với 0.699 của SVM nhân RBF và 0.665 của Random Forest. Bảng~\ref{tab:cv-class} và~\ref{tab:cv-cm} là kết quả chi tiết của Logistic Regression. % source: reports/posture6_cv.txt; train_posture_model.py (dòng 86-94, 177-191)
 
-\begin{table}[H]
-\centering
-\caption{F1 macro của ba mô hình khi kiểm định chéo theo người}
-\label{tab:cv-models}
-\small
-\begin{tabular}{@{}lc@{}}
-\toprule
-\textbf{Mô hình} & \textbf{F1 macro} \\ % source: reports/posture6_cv.txt
-\midrule
-\textbf{Logistic Regression} & \textbf{0.798} \\ % source: reports/posture6_cv.txt
-SVM nhân RBF & 0.699 \\ % source: reports/posture6_cv.txt
-Random Forest & 0.665 \\ % source: reports/posture6_cv.txt
-\bottomrule
-\end{tabular}
-\end{table}
 
-\begin{table}[H]
+
+\begin{table}[!htb]
+\begin{minipage}[t]{0.40\textwidth}
 \centering
 \caption{Kết quả theo lớp của Logistic Regression (LOPO, 10,095 khung)}
 \label{tab:cv-class}
-\small
+\scriptsize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 \textbf{Tư thế} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Số mẫu} \\ % source: reports/posture6_cv.txt (toàn bộ số trong bảng)
@@ -113,17 +210,15 @@ GOOD & 0.742 & 0.883 & 0.806 & 2053 \\ % source: reports/posture6_cv.txt (toàn 
 BAD  & 0.969 & 0.922 & 0.945 & 8042 \\ % source: reports/posture6_cv.txt (toàn bộ số trong bảng)
 \bottomrule
 \end{tabular}
-\end{table}
-% source: reports/posture6_cv.txt (toàn bộ số trong bảng)
-
-\begin{table}[H]
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\textwidth}
 \centering
-\caption{Ma trận nhầm lẫn của Logistic Regression (LOPO; hàng: nhãn thật, cột: dự đoán)}
+\caption{Ma trận nhầm lẫn của Logistic Regression (LOPO; hàng: nhãn thật, cột: dự đoán; tên cột viết tắt)}
 \label{tab:cv-cm}
-\small
+\scriptsize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
- & \textbf{GOOD} & \textbf{FORWARD\_H} & \textbf{HEAD\_TILT} & \textbf{LEAN\_SIDE} & \textbf{LEAN\_BACK} \\
+ & \textbf{GOOD} & \textbf{FWD} & \textbf{TILT} & \textbf{SIDE} & \textbf{BACK} \\
 \midrule
 GOOD          & \textbf{1812} & 92   & 8    & 114  & 27 \\ % source: reports/posture6_cv.txt (Ma trận nhầm lẫn)
 FORWARD\_HEAD & 299  & \textbf{1282} & 13   & 371  & 0 \\ % source: reports/posture6_cv.txt (Ma trận nhầm lẫn)
@@ -132,7 +227,9 @@ LEAN\_SIDE    & 188  & 10   & 316  & \textbf{2683} & 84 \\ % source: reports/pos
 LEAN\_BACK    & 8    & 0    & 11   & 68   & \textbf{1167} \\ % source: reports/posture6_cv.txt (Ma trận nhầm lẫn)
 \bottomrule
 \end{tabular}
+\end{minipage}
 \end{table}
+% source: reports/posture6_cv.txt (toàn bộ số trong bảng)
 % source: reports/posture6_cv.txt (Ma trận nhầm lẫn)
 
 Nhầm lẫn chủ yếu nằm giữa FORWARD\_HEAD và LEAN\_SIDE (371 khung), giữa HEAD\_TILT và LEAN\_SIDE (338 và 316 khung), và FORWARD\_HEAD bị nhận thành GOOD (299 khung). LEAN\_BACK được nhận ra tốt nhất (recall 0.931). % source: reports/posture6_cv.txt
@@ -141,7 +238,7 @@ Trước khi gộp nhãn, SLOUCH có recall 0 khi để riêng từng người, 
 \subsection{Đánh giá mô phỏng đúng quy trình ứng dụng}
 Đánh giá LOPO ở trên lấy mốc từ mọi khung GOOD có nhãn thật và chấm từng khung riêng lẻ, nên chưa phản ánh đúng ứng dụng. Script \file{tools/evaluate\_app.py} phát lại điểm mốc đã thu qua chính \code{Posture6Classifier} (hiệu chỉnh 15 khung theo luật, làm mượt 2 giây, UNKNOWN), vẫn để riêng từng người. Trước mỗi phiên có 8 giây “hiệu chỉnh” lấy từ một lượt thu khi người dùng ngồi thẳng (calib\_GOOD) hoặc đang ngồi sai (calib\_<tư thế>). Số liệu là trung bình $\pm$ độ lệch chuẩn theo 4 người; “GOOD/BAD acc” và “F1 5 lớp” chỉ tính trên khung không trả UNKNOWN. % source: tools/evaluate_app.py (docstring); results/app_sim.txt; results/app_sim.json (prefix_seconds = 8.0)
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Mô phỏng ứng dụng theo kịch bản hiệu chỉnh (trước khi thêm bước kiểm tra mốc)}
 \label{tab:app-sim}
@@ -162,47 +259,35 @@ calib\_LEAN\_BACK      & 0.070$\pm$0.035 & 0.746$\pm$0.117 & 0.262$\pm$0.426 & 0
 % source: results/app_sim.txt (toàn bộ số trong bảng)
 
 Khi người dùng hiệu chỉnh đúng (calib\_GOOD), F1 5 lớp theo người là p01 0.703, p02 0.630, p03 0.921, p04 0.807, tỷ lệ UNKNOWN từ 2.3\% đến 4.7\%. Độ chênh lớn giữa các người là rủi ro chính về khả năng tổng quát hoá. % source: results/app_sim.txt (phần "Theo người, kịch bản calib_GOOD")
-Lưu ý: F1 0.766 của mô phỏng là trung bình theo người, còn 0.798 ở Bảng~\ref{tab:cv-models} tính gộp mọi khung, nên hai số không so trực tiếp được. % source: REPORT_UPDATES.md mục 3.2
+Lưu ý: F1 0.766 của mô phỏng là trung bình theo người, còn 0.798 ở Bảng~\ref{tab:cv-class} tính gộp mọi khung, nên hai số không so trực tiếp được. % source: REPORT_UPDATES.md mục 3.2
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=0.72\textwidth]{app_sim_cm_calib_GOOD.png}
-\caption{Ma trận nhầm lẫn khi mô phỏng ứng dụng, kịch bản calib\_GOOD (có cột UNKNOWN)}
+\begin{subfigure}{0.46\textwidth}
+  \includegraphics[width=\linewidth]{app_sim_cm_calib_GOOD.png}
+  \caption{Hiệu chỉnh đúng (calib\_GOOD)}
+\end{subfigure}\hfill
+\begin{subfigure}{0.46\textwidth}
+  \includegraphics[width=\linewidth]{app_sim_cm_calib_LEAN_BACK.png}
+  \caption{Hiệu chỉnh khi đang ngả lưng (calib\_LEAN\_BACK)}
+\end{subfigure}
+\caption[Ma trận nhầm lẫn khi mô phỏng ứng dụng]{Ma trận nhầm lẫn khi mô phỏng ứng dụng, trường hợp tốt nhất và xấu nhất, trước khi thêm bước kiểm tra mốc. Ba kịch bản còn lại ở \file{results/app\_sim\_cm\_calib\_*.png}.}
 \label{fig:cm-good}
 \end{figure}
-% source: results/app_sim_cm_calib_GOOD.png (sinh bởi tools/evaluate_app.py); số liệu tương ứng trong results/app_sim.txt
+% source: results/app_sim_cm_calib_GOOD.png, results/app_sim_cm_calib_LEAN_BACK.png (sinh bởi tools/evaluate_app.py); results/app_sim.txt
 
-\begin{figure}[H]
-\centering
-\begin{subfigure}{0.48\textwidth}
-  \includegraphics[width=\linewidth]{app_sim_cm_calib_FORWARD_HEAD.png}
-  \caption{calib\_FORWARD\_HEAD}
-\end{subfigure}\hfill
-\begin{subfigure}{0.48\textwidth}
-  \includegraphics[width=\linewidth]{app_sim_cm_calib_HEAD_TILT.png}
-  \caption{calib\_HEAD\_TILT}
-\end{subfigure}\\[6pt]
-\begin{subfigure}{0.48\textwidth}
-  \includegraphics[width=\linewidth]{app_sim_cm_calib_LEAN_SIDE.png}
-  \caption{calib\_LEAN\_SIDE}
-\end{subfigure}\hfill
-\begin{subfigure}{0.48\textwidth}
-  \includegraphics[width=\linewidth]{app_sim_cm_calib_LEAN_BACK.png}
-  \caption{calib\_LEAN\_BACK}
-\end{subfigure}
-\caption{Ma trận nhầm lẫn khi người dùng hiệu chỉnh trong tư thế sai (trước khi thêm bước kiểm tra mốc)}
-\label{fig:cm-badcalib}
-\end{figure}
-% source: results/app_sim_cm_calib_{FORWARD_HEAD,HEAD_TILT,LEAN_SIDE,LEAN_BACK}.png
+\subsection{Tác dụng của hiệu chỉnh và bước kiểm tra mốc}
+\label{sec:calib}
+\paragraph{Có và không hiệu chỉnh.} Nhóm so mốc riêng của từng người với một mốc chung lấy từ những người huấn luyện, chấm từng khung và vẫn để riêng từng người. Mốc riêng cho F1 5 lớp 0.798 so với 0.745 và recall GOOD 0.883 so với 0.796; recall BAD giảm nhẹ, 0.922 so với 0.937. Lợi ích không đều: F1 tăng ở cả bốn người, nhưng recall GOOD của p02 lại giảm từ 0.639 xuống 0.571. Mốc riêng ở đây lấy từ mọi khung GOOD có nhãn nên tốt hơn mốc 15 khung của ứng dụng. % source: reports/latex/data/calib_compare.txt (mục 1)
 
-\subsection{Cải tiến bước hiệu chỉnh: trước và sau}
-Bảng~\ref{tab:app-sim} cho thấy hiệu chỉnh khi đang ngồi sai làm giảm mạnh recall GOOD (thấp nhất 0.262 với LEAN\_BACK). Nhóm thêm bước kiểm tra mốc bằng chính mô hình: nếu P(GOOD) trung bình của các khung hiệu chỉnh dưới ngưỡng thì bỏ mốc và hiệu chỉnh lại. Ngưỡng 0.4 được chọn từ \file{tools/calibration\_check.py} trên 86 lượt thu: ở ngưỡng này 94.1\% lượt GOOD được nhận, và bị loại 82.4\% lượt FORWARD\_HEAD, 84.6\% HEAD\_TILT, 67.9\% LEAN\_SIDE, 27.3\% LEAN\_BACK. % source: results/calibration_check.txt (dòng threshold 0.4); AI_ML/posture6_service.py (MIN_CALIBRATION_GOOD = 0.4)
+\paragraph{Bước kiểm tra mốc.}
+Bảng~\ref{tab:app-sim} cho thấy hiệu chỉnh khi đang ngồi sai làm giảm mạnh recall GOOD (thấp nhất 0.262 với LEAN\_BACK). Nhóm thêm bước kiểm tra mốc bằng chính mô hình: nếu P(GOOD) trung bình của các khung hiệu chỉnh dưới ngưỡng thì bỏ mốc và hiệu chỉnh lại. Ngưỡng 0.4 được chọn từ \file{tools/calibration\_check.py} trên 86 lượt thu: ở ngưỡng này 94.1\% lượt GOOD được nhận, và bị loại 82.4\% lượt FORWARD\_HEAD, 84.6\% HEAD\_TILT, 67.9\% LEAN\_SIDE, 27.3\% LEAN\_BACK. % source: results/app_sim.txt (0.262); results/calibration_check.txt (dòng threshold 0.4); AI_ML/posture6_service.py (MIN_CALIBRATION_GOOD = 0.4)
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Recall GOOD và F1 5 lớp trước và sau khi thêm bước kiểm tra mốc (trung bình theo 4 người)}
 \label{tab:calib-before-after}
-\small
+\footnotesize
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 \multirow{2}{*}{\textbf{Hiệu chỉnh khi đang}} & \multicolumn{2}{c}{\textbf{Recall GOOD}} & \multicolumn{2}{c}{\textbf{F1 5 lớp}} \\ % source: results/app_sim.txt (Trước); results/app_sim_after.txt (Sau)
@@ -226,16 +311,22 @@ Ma trận nhầm lẫn của kịch bản calib\_GOOD sau cải tiến giống h
 \label{sec:data-limits}
 Vì không thu thêm được người, nhóm phân tích giới hạn của dữ liệu hiện có bằng \file{tools/data\_limits.py}. Mọi phép đo vẫn để riêng người kiểm tra, chấm từng khung và chưa làm mượt, nên chỉ dùng để so sánh giữa các dòng với nhau. % source: tools/data_limits.py (docstring); results/data_limits.txt (dòng 3-4)
 
-\paragraph{Thêm người hay thêm khung?} Bảng~\ref{tab:learning-curve} huấn luyện trên 1, 2 rồi 3 người (mọi tổ hợp) và so với 3 người nhưng chỉ giữ một phần số khung. F1 tăng rõ theo số người, còn bớt tới 90\% số khung gần như không làm giảm kết quả. Như vậy giới hạn chính nằm ở số người khác nhau chứ không ở số khung, và mỗi người mới chỉ cần thu vài phút. % source: results/data_limits.txt (mục 1)
+\paragraph{Thêm người hay thêm khung?} Bảng~\ref{tab:learning-curve} huấn luyện trên 1, 2 rồi 3 người (mọi tổ hợp) và so với 3 người nhưng chỉ giữ một phần số khung. F1 tăng rõ theo số người, còn bớt tới 90\% số khung gần như không làm giảm kết quả. Như vậy giới hạn chính nằm ở số người khác nhau chứ không ở số khung. Số khung bớt đi được chọn ngẫu nhiên từ mọi lượt thu, nên kết quả này không có nghĩa là mỗi người chỉ cần một lượt thu ngắn. % source: results/data_limits.txt (mục 1)
 
-\begin{table}[H]
+
+\paragraph{Khoảng tin cậy.} Bootstrap 2000 lần trên dự đoán LOPO cho F1 5 lớp 0.798 khoảng tin cậy 95\% [0.671, 0.890] khi lấy mẫu lại theo người và [0.726, 0.859] khi lấy mẫu lại theo lượt thu; GOOD/BAD acc 0.914 có khoảng [0.802, 0.965] theo người. Nên đọc số 0.914 cạnh mốc 0.797 của cách luôn đoán BAD (Bảng~\ref{tab:baseline}), vì dữ liệu lệch về BAD. Với chỉ 4 người, khoảng theo người rộng và vẫn lạc quan. % source: results/data_limits.txt (mục 2)
+
+\paragraph{Độ bền khi camera khác lúc thu.} Điểm mốc được biến đổi như khi đặt camera khác đi, rồi đánh giá lại (Bảng~\ref{tab:robustness}). Đây là phép biến đổi toạ độ bằng công thức, không phải thử với webcam và ghế thật. Vì mọi khoảng cách đều chia cho độ rộng vai, mô hình gần như không đổi khi người dùng ngồi xa hoặc gần hơn, hay khi khung hình là 4:3. Mô hình nhạy khi camera bị xoay (các góc nghiêng vai, mắt là góc tuyệt đối) và khi người dùng dịch chỗ ngồi sau khi đã hiệu chỉnh. Huấn luyện kèm dữ liệu tăng cường (xa/gần 15\%, xoay 3 độ, nhiễu 2 px, dịch 3\%) chỉ cải thiện rõ trường hợp dịch ngang. % source: results/data_limits.txt (mục 3)
+
+\begin{table}[!htb]
+\begin{minipage}[t]{0.49\textwidth}
 \centering
-\caption{Đường cong học theo số người và số khung huấn luyện (trung bình $\pm$ độ lệch chuẩn qua người kiểm tra và tổ hợp người huấn luyện)}
+\caption{Đường cong học theo số người và số khung huấn luyện (trung bình $\pm$ độ lệch chuẩn)}
 \label{tab:learning-curve}
-\small
+\scriptsize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}lrrcc@{}}
 \toprule
-\textbf{Dữ liệu huấn luyện} & \textbf{Số lần} & \textbf{Số khung} & \textbf{F1 5 lớp} & \textbf{GOOD/BAD acc} \\
+\textbf{Dữ liệu} & \textbf{Số lần} & \textbf{Số khung} & \textbf{F1 5 lớp} & \textbf{G/B acc} \\
 \midrule
 1 người              & 12 & 2,524 & 0.655 $\pm$ 0.151 & 0.801 $\pm$ 0.121 \\ % source: results/data_limits.txt (mục 1)
 2 người              & 12 & 5,048 & 0.746 $\pm$ 0.113 & 0.853 $\pm$ 0.079 \\ % source: results/data_limits.txt (mục 1)
@@ -244,81 +335,78 @@ Vì không thu thêm được người, nhóm phân tích giới hạn của d�
 3 người, 10\% khung  & 12 &   756 & 0.762 $\pm$ 0.101 & 0.862 $\pm$ 0.085 \\ % source: results/data_limits.txt (mục 1)
 \bottomrule
 \end{tabular}
-\end{table}
-
-\paragraph{Khoảng tin cậy.} Bootstrap 2000 lần trên dự đoán LOPO cho F1 5 lớp 0.798 khoảng tin cậy 95\% [0.671, 0.890] khi lấy mẫu lại theo người và [0.726, 0.859] khi lấy mẫu lại theo lượt thu; GOOD/BAD acc 0.914 có khoảng [0.802, 0.965] theo người. Với chỉ 4 người, khoảng theo người rộng và vẫn lạc quan. % source: results/data_limits.txt (mục 2)
-
-\paragraph{Độ bền khi camera khác lúc thu.} Điểm mốc được biến đổi như khi đặt camera khác đi, rồi đánh giá lại (Bảng~\ref{tab:robustness}). Nhờ hiệu chỉnh theo từng người và mọi đặc trưng đều chia cho độ rộng vai, mô hình gần như không đổi khi người dùng ngồi xa hoặc gần hơn, hay khi khung hình là 4:3. Mô hình nhạy khi camera bị xoay (các góc nghiêng vai, mắt là góc tuyệt đối) và khi người dùng dịch chỗ ngồi sau khi đã hiệu chỉnh. Huấn luyện kèm dữ liệu tăng cường (xa/gần 15\%, xoay 3 độ, nhiễu 2 px, dịch 3\%) chỉ cải thiện rõ trường hợp dịch ngang. % source: results/data_limits.txt (mục 3)
-
-\begin{table}[H]
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\textwidth}
 \centering
-\caption{F1 5 lớp và recall GOOD khi điều kiện camera thay đổi (LOPO, từng khung)}
+\caption{F1 5 lớp và recall GOOD khi điều kiện camera thay đổi (LOPO, từng khung; * là sau khi đã hiệu chỉnh)}
 \label{tab:robustness}
-\small
+\scriptsize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 \multirow{2}{*}{\textbf{Kịch bản}} & \multicolumn{2}{c}{\textbf{Mô hình hiện tại}} & \multicolumn{2}{c}{\textbf{Có tăng cường}} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
- & F1 & Recall GOOD & F1 & Recall GOOD \\
+ & F1 & R. GOOD & F1 & R. GOOD \\
 \midrule
 Như lúc thu                         & 0.798 & 0.883 & 0.802 & 0.900 \\ % source: results/data_limits.txt (mục 3)
-Xa camera hơn 20\% (cả phiên)       & 0.798 & 0.883 & 0.802 & 0.900 \\ % source: results/data_limits.txt (mục 3)
-Gần camera hơn 25\% (cả phiên)      & 0.797 & 0.883 & 0.803 & 0.900 \\ % source: results/data_limits.txt (mục 3)
-Khung 4:3 thay 16:9 (cả phiên)      & 0.798 & 0.883 & 0.802 & 0.900 \\ % source: results/data_limits.txt (mục 3)
+Xa camera hơn 20\%       & 0.798 & 0.883 & 0.802 & 0.900 \\ % source: results/data_limits.txt (mục 3)
+Gần camera hơn 25\%      & 0.797 & 0.883 & 0.803 & 0.900 \\ % source: results/data_limits.txt (mục 3)
+Khung 4:3 thay 16:9      & 0.798 & 0.883 & 0.802 & 0.900 \\ % source: results/data_limits.txt (mục 3)
 Nhiễu điểm mốc 3 px                 & 0.789 & 0.867 & 0.797 & 0.887 \\ % source: results/data_limits.txt (mục 3)
-Camera xoay 5 độ (cả phiên)         & 0.675 & 0.505 & 0.672 & 0.489 \\ % source: results/data_limits.txt (mục 3)
-Lùi ghế 10\% sau khi hiệu chỉnh     & 0.730 & 0.816 & 0.745 & 0.815 \\ % source: results/data_limits.txt (mục 3)
-Kéo ghế gần 10\% sau khi hiệu chỉnh & 0.742 & 0.660 & 0.752 & 0.668 \\ % source: results/data_limits.txt (mục 3)
-Dịch ngang 5\% sau khi hiệu chỉnh   & 0.687 & 0.289 & 0.757 & 0.540 \\ % source: results/data_limits.txt (mục 3)
+Camera xoay 5 độ         & 0.675 & 0.505 & 0.672 & 0.489 \\ % source: results/data_limits.txt (mục 3)
+Lùi ghế 10\% *     & 0.730 & 0.816 & 0.745 & 0.815 \\ % source: results/data_limits.txt (mục 3)
+Kéo ghế gần 10\% * & 0.742 & 0.660 & 0.752 & 0.668 \\ % source: results/data_limits.txt (mục 3)
+Dịch ngang 5\% *   & 0.687 & 0.289 & 0.757 & 0.540 \\ % source: results/data_limits.txt (mục 3)
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+Mô hình trong ứng dụng vẫn là bản không tăng cường: mức cải thiện nhỏ và chưa được kiểm tra bằng mô phỏng ứng dụng. Từ kết quả này, ứng dụng nên nhắc người dùng hiệu chỉnh lại sau khi đổi chỗ ngồi hoặc chỉnh camera; hiện ứng dụng chưa làm việc này, chỉ hiệu chỉnh khi bắt đầu hoặc tiếp tục phiên. Những thay đổi hay gặp nhất với laptop là độ ngửa màn hình, độ cao webcam, webcam lệch sang bên và chiều cao bàn ghế thì chưa được thử. % source: models/posture6.joblib (không đổi); results/data_limits.txt (mục 3)
+
+\paragraph{Kiểm chứng ngoài trên MultiPosture.} Dataset công khai MultiPosture~\cite{carneros2024multiposture} gồm điểm mốc MediaPipe của 13 người ngoài nhóm, nhãn được ánh xạ về bốn lớp (không có HEAD\_TILT). Mô hình của ứng dụng không chuyển được sang dataset này: gần như mọi khung bị đoán là HEAD\_TILT, recall GOOD 0.000. Có hai nguyên nhân không tách được: camera của dataset đặt chéo (lúc ngồi thẳng góc nghiêng vai là 9.5°, dữ liệu nhóm 1.9°), và dataset chỉ có toạ độ thế giới nên phải chiếu lên khung hình giả, làm tỷ lệ vùng mặt khác hẳn (hai mắt / độ rộng vai 0.056 so với 0.205). Phép thử này vì vậy không đo được độ chính xác trên người lạ và không thay cho kiểm chứng trên webcam. % source: tools/external_multiposture.py (docstring); results/external_multiposture.txt (Toàn bộ; Vì sao model của app không dùng được)
+Khi huấn luyện lại cùng phương pháp trên chính dataset này và để riêng từng người, F1 4 lớp đạt 0.609; F1 tăng từ 0.282 với 1 người lên 0.482 với 4 người và 0.539 với 12 người, củng cố nhận xét cần thêm nhiều người hơn. % source: results/external_multiposture.txt (mục B)
+
+\subsection{So sánh với baseline}\label{sec:baseline}
+Bảng~\ref{tab:baseline} chấm posture6 và hai baseline trên cùng 10,095 khung, từng khung và không làm mượt; hai mô hình Logistic Regression được để riêng từng người, luật V0 không cần huấn luyện. Dòng “luôn đoán BAD” là mốc tối thiểu, vì 79.7\% số khung là BAD. % source: reports/latex/data/baseline_same_data.txt
+
+\begin{table}[!htb]
+\centering
+\caption{So sánh posture6 với các baseline trên cùng dữ liệu (10,095 khung, 4 người)}
+\label{tab:baseline}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Phương pháp} & \textbf{GOOD/BAD acc} & \textbf{F1 GOOD/BAD} & \textbf{Recall GOOD} & \textbf{Recall BAD} & \textbf{F1 5 lớp} \\
+\midrule
+Luôn đoán BAD & 0.797 & 0.443 & 0.000 & 1.000 & -- \\ % source: reports/latex/data/baseline_same_data.txt
+Luật V0 (nghiêng vai/mắt) & 0.515 & 0.509 & 0.999 & 0.392 & -- \\ % source: reports/latex/data/baseline_same_data.txt
+Logistic Regression, 5 đặc trưng hình học & 0.840 & 0.773 & 0.724 & 0.870 & 0.613 \\ % source: reports/latex/data/baseline_same_data.txt
+\textbf{Logistic Regression, 11 đặc trưng (posture6)} & \textbf{0.914} & \textbf{0.875} & 0.883 & 0.922 & \textbf{0.798} \\ % source: reports/latex/data/baseline_same_data.txt; reports/posture6_cv.txt
 \bottomrule
 \end{tabular}
 \end{table}
 
-Mô hình trong ứng dụng vẫn là bản không tăng cường: mức cải thiện nhỏ và chưa được kiểm tra bằng mô phỏng ứng dụng. Từ kết quả này, ứng dụng nên nhắc người dùng hiệu chỉnh lại sau khi đổi chỗ ngồi hoặc chỉnh camera. % source: models/posture6.joblib (không đổi); results/data_limits.txt (mục 3)
+Luật V0 hầu như không báo sai khi người dùng ngồi đúng nhưng bỏ sót 60.8\% khung ngồi sai, vì chỉ xét độ nghiêng. Năm đặc trưng hình học bắt được nhiều tư thế xấu hơn nhưng nhận nhầm 27.6\% khung ngồi đúng. Sáu đặc trưng thêm vào posture6 cải thiện cả hai loại lỗi và F1 5 lớp tăng từ 0.613 lên 0.798. % source: reports/latex/data/baseline_same_data.txt (1 - 0.392; 1 - 0.724)
+Ở giai đoạn đầu, trên 807 mẫu webcam chỉ có nhãn GOOD/BAD, luật V0 đạt F1 0.738 (từng khung) và mô hình 5 đặc trưng đạt 0.839 (làm mượt 2 giây); các số này dùng dữ liệu khác nên không so trực tiếp với Bảng~\ref{tab:baseline}. % source: reports/geometric_posture_cv.txt
 
-\paragraph{Thử nghiệm không giữ lại: góc nghiêng tương đối.} Nhóm thử đo ba góc nghiêng (vai, mắt, cổ) so với góc lúc hiệu chỉnh thay vì so với phương ngang. Khi chấm từng khung, F1 tăng từ 0.798 lên 0.807, và với camera xoay 5 độ tăng từ 0.675 lên 0.809. Nhưng khi mô phỏng đúng quy trình ứng dụng thì kết quả kém đi: F1 5 lớp của kịch bản calib\_GOOD giảm từ 0.765 xuống 0.756, hiệu chỉnh lúc đang nghiêng đầu giảm từ 0.740 xuống 0.435, lúc đang lệch người giảm từ 0.727 xuống 0.446. Nguyên nhân là bước kiểm tra mốc không còn nhận ra mốc lập lúc đang nghiêng (tỷ lệ loại lượt HEAD\_TILT giảm từ 84.6\% xuống 15.4\%). Vì người dùng ngồi lệch lúc bắt đầu phiên thường gặp hơn camera bị xoay, nhóm giữ góc tuyệt đối. % source: REPORT_UPDATES.md mục 3.4 (Đã thử và không giữ); results/calibration_check.txt (bản hiện tại, reject_HEAD_TILT 0.846)
-
-\paragraph{Kiểm chứng ngoài trên MultiPosture.} Dataset công khai MultiPosture~\cite{carneros2024multiposture} gồm điểm mốc MediaPipe của 13 người ngoài nhóm, nhãn thân trên thẳng / ngả trước / ngả sau / nghiêng trái / nghiêng phải, được ánh xạ về GOOD, FORWARD\_HEAD, LEAN\_BACK, LEAN\_SIDE (không có HEAD\_TILT). Script \file{tools/external\_multiposture.py} chiếu toạ độ thế giới của dataset lên một khung ảnh giả. % source: tools/external_multiposture.py (docstring); results/external_multiposture.txt
-Mô hình của ứng dụng không chuyển được sang dataset này: gần như mọi khung bị đoán là HEAD\_TILT, recall GOOD 0.000. Nguyên nhân là lệch miền dữ liệu: camera của dataset đặt chéo, nên lúc ngồi thẳng góc nghiêng vai là 9.5° (dữ liệu nhóm 1.9°) và tỷ lệ khoảng cách hai mắt / độ rộng vai là 0.056 (dữ liệu nhóm 0.205). Phép thử này vì vậy không đo được độ chính xác trên người lạ, mà cho thấy mô hình phụ thuộc vào việc đặt webcam trước mặt. % source: results/external_multiposture.txt (Toàn bộ; Vì sao model của app không dùng được)
-Khi huấn luyện lại cùng phương pháp (11 đặc trưng, mốc theo người, Logistic Regression) trên chính dataset này và để riêng từng người, F1 4 lớp đạt 0.609, GOOD/BAD acc 0.650. F1 tăng dần theo số người huấn luyện: 0.282 với 1 người, 0.482 với 4 người, 0.539 với 12 người, và chưa bão hoà. Kết quả này củng cố nhận xét ở Bảng~\ref{tab:learning-curve}: muốn tổng quát hoá cần nhiều người hơn. % source: results/external_multiposture.txt (mục B)
-
-\subsection{So sánh với baseline}
-Bảng~\ref{tab:baseline} đặt posture6 cạnh các baseline đã chạy. Các baseline dùng tập dữ liệu và bài toán khác nhau (HOG+SVM trên SPD-YOLO, hai lớp; luật V0 và mô hình 5 đặc trưng trên dữ liệu webcam GOOD/BAD cũ), nên bảng chỉ mang tính tham khảo.
-
-\begin{table}[H]
-\centering
-\caption{So sánh posture6 với các baseline}
-\label{tab:baseline}
-\small
-\begin{tabularx}{\textwidth}{@{}L{3.6cm}L{4.4cm}YL{1.6cm}@{}}
-\toprule
-\textbf{Phương pháp} & \textbf{Dữ liệu, cách đánh giá} & \textbf{Kết quả} & \textbf{Nguồn} \\
-\midrule
-HOG + SVM (RBF) & SPD-YOLO, 69 mẫu test, GOOD/BAD & Accuracy 0.913; F1 macro 0.788; recall GOOD 0.500, recall BAD 0.983 & [a] \\ % source: reports/baseline_hog_svm_eval.txt
-Luật V0 (nghiêng vai/mắt) & Webcam, 807 mẫu, từng khung & F1 0.738; recall GOOD 1.000, recall BAD 0.492 & [b] \\ % source: reports/geometric_posture_cv.txt
-LR, 5 đặc trưng hình học & Webcam, 807 mẫu, cặp lượt để riêng, làm mượt 2 s & F1 0.839 (thấp nhất 0.754) & [b] \\ % source: reports/geometric_posture_cv.txt
-\textbf{LR, 11 đặc trưng (posture6)} & Webcam, 10,095 khung, 4 người, LOPO & F1 macro 0.798 (5 lớp), 0.875 (GOOD/BAD); recall GOOD 0.883, recall BAD 0.922 & [c] \\ % source: reports/posture6_cv.txt
-\bottomrule
-\multicolumn{4}{@{}p{\textwidth}@{}}{\scriptsize [a] \file{reports/baseline\_hog\_svm\_eval.txt}; [b] \file{reports/geometric\_posture\_cv.txt}; [c] \file{reports/posture6\_cv.txt}}
-\end{tabularx}
-\end{table}
-
-Trên SPD-YOLO, HOG+SVM có accuracy cao nhưng chỉ nhận đúng 5/10 mẫu GOOD, tức là bộ phân loại thiên về báo BAD; với người dùng, điều này đồng nghĩa với nhiều lời nhắc sai khi đang ngồi đúng. % source: reports/baseline_hog_svm_eval.txt (GOOD 5/10)
-Luật V0 không bao giờ báo sai người ngồi đúng (recall GOOD 1.000) nhưng bỏ sót một nửa tư thế xấu (recall BAD 0.492) vì chỉ xét độ nghiêng. Mô hình posture6 cân bằng hơn giữa hai loại lỗi và phân biệt được bốn loại tư thế xấu, điều cần thiết để đưa ra lời khuyên cụ thể. % source: reports/geometric_posture_cv.txt; reports/posture6_cv.txt
+HOG+SVM làm việc trên ảnh nên chỉ được thử trên SPD-YOLO (hai lớp), không so trực tiếp được với bảng trên. Tập val của SPD-YOLO là bản sao của 136 ảnh trong tập train, nên nhóm loại ảnh trùng khỏi tập train trước khi huấn luyện. Trên 69 mẫu test, accuracy đạt 0.913 và F1 macro 0.788, nhưng mô hình chỉ nhận đúng 5/10 mẫu GOOD, tức là bộ phân loại thiên về báo BAD; với người dùng, điều này đồng nghĩa với nhiều lời nhắc sai khi đang ngồi đúng. Các số này còn lạc quan vì hai tập không độc lập: cả 37 ảnh test cắt từ video đều có khung của cùng video trong tập train (23 ảnh chỉ cách một khung), 32 ảnh còn lại có số thứ tự liền kề ảnh train. Chúng chỉ là mốc tham khảo ban đầu, không dùng để chọn posture6. % source: reports/baseline_hog_svm_eval.txt; AI_ML/baseline_model.py (remove_duplicates); reports/latex/data/hog_split_check.txt
+Ngoài kết quả tốt hơn, posture6 còn phân biệt được bốn loại tư thế xấu, điều cần thiết để đưa ra lời khuyên cụ thể. % source: reports/posture6_cv.txt
 
 \subsection{Độ chính xác điểm mốc}
-Trên 50 ảnh 640$\times$480 có điểm mốc được gán tay, MediaPipe Pose (\code{model\_complexity=1} như ứng dụng) có sai số trung bình 18.16 px trên 7 điểm được đo: mũi, hai mắt, hai tai, hai vai (6.2\% độ rộng vai), 44.3\% điểm sai dưới 5\% và 84.6\% điểm sai dưới 10\% độ rộng vai; mũi và mắt sai khoảng 10 px. Sai số ở tai và vai chủ yếu là độ lệch đều (bias) do quy ước gán khác nhau, và được trừ đi phần lớn nhờ đặc trưng tính so với mốc hiệu chỉnh. Độ rung giữa hai mẫu liên tiếp chỉ khoảng 1 px (trung vị) trên 2,053 mẫu GOOD của 4 người. % source: reports/landmark_error.txt; reports/landmark_stability.txt
+Trên 50 ảnh 640$\times$480 có điểm mốc được gán tay, MediaPipe Pose (\code{model\_complexity=1} như ứng dụng) có sai số trung bình 18.16 px trên 7 điểm được đo: mũi, hai mắt, hai tai, hai vai (6.2\% độ rộng vai), 44.3\% điểm sai dưới 5\% và 84.6\% điểm sai dưới 10\% độ rộng vai; mũi và mắt sai khoảng 10 px. Sai số ở tai và vai chủ yếu là độ lệch đều (bias) do quy ước gán khác nhau. Hiệu chỉnh chỉ trừ được phần lệch này ở ba đặc trưng về vai; các đặc trưng tuyệt đối như tai -- vai vẫn mang độ lệch, nhưng lệch giống nhau lúc huấn luyện và lúc chạy. Độ rung giữa hai mẫu liên tiếp chỉ khoảng 1 px (trung vị) trên 2,053 mẫu GOOD của 4 người. % source: reports/landmark_error.txt; reports/landmark_stability.txt
 Hạn chế: phép đo sai số chỉ có 1 người, 1 người gán, 1 bối cảnh phòng. % source: reports/landmark_error.txt (dòng cuối)
 
 \subsection{Hiệu năng: FPS và độ trễ}
 \label{sec:hieu-nang}
-Hiệu năng được đo bằng \file{benchmarks/benchmark\_pipeline.py} (camera + CV + AI, mục tiêu 15 FPS, 5 giây khởi động, 30 giây đo) và \file{benchmarks/benchmark\_resources.py} (CPU, RAM của tiến trình ứng dụng, lấy mẫu 60 giây mỗi trạng thái) trên máy Dell Precision 7550, CPU Intel Xeon W-10885M (8 nhân / 16 luồng), RAM khoảng 16 GB, Windows. % source: README.md mục 10.1, 10.4; benchmarks/benchmark_pipeline.py (--warmup mặc định 5, --fps 15)
+Hiệu năng được đo bằng \file{benchmarks/benchmark\_pipeline.py} (camera + CV + AI, mục tiêu 15 FPS, 5 giây khởi động, 30 giây đo) và \file{benchmarks/benchmark\_resources.py} (CPU, RAM của tiến trình ứng dụng, lấy mẫu 60 giây mỗi trạng thái) trên máy Dell Precision 7550, CPU Intel Xeon W-10885M (8 nhân / 16 luồng), RAM khoảng 16 GB, Windows. Các số liệu đo ngày 2026-12-01, trước khi có bước ước lượng hiện diện và nhắc nghỉ mắt (thêm ngày 2026-12-12). % source: tên tệp benchmarks/results/*_20261201_*.csv; git log (commit db1e96c); source: README.md mục 10.1, 10.4; benchmarks/benchmark_pipeline.py (--warmup mặc định 5, --fps 15)
 
-\begin{table}[H]
+
+\begin{table}[!htb]
+\begin{minipage}[t]{0.45\textwidth}
 \centering
 \caption{Hiệu năng pipeline camera -- CV -- AI (lần chạy 30 giây)}
 \label{tab:fps}
-\small
+\footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lr@{}}
 \toprule
 \textbf{Chỉ số} & \textbf{Kết quả} \\
@@ -333,16 +421,12 @@ Thời gian xử lý AI trung bình & 0.813 ms \\ % source: README.md mục 10.2
 Độ trễ pipeline lớn nhất & 62.954 ms \\ % source: README.md mục 10.2
 \bottomrule
 \end{tabular}
-\end{table}
-% source: README.md mục 10.2; benchmarks/results/pipeline_20261201_233109.csv
-%   (kiểm tra lại khi viết báo cáo: 447 dòng; mean cv_ms 23.856; mean ai_ms 0.813; mean pipeline_ms 32.545;
-%    P95 = 40.033 theo hàm percentile của benchmark_pipeline.py; max 62.954)
-
-\begin{table}[H]
+\end{minipage}\hfill
+\begin{minipage}[t]{0.52\textwidth}
 \centering
 \caption{Mức sử dụng tài nguyên của tiến trình ứng dụng (60 giây mỗi trạng thái)}
 \label{tab:resource}
-\small
+\footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lrr@{}}
 \toprule
 \textbf{Trạng thái} & \textbf{CPU trung bình} & \textbf{RAM trung bình} \\
@@ -352,10 +436,39 @@ Theo dõi, cửa sổ hiển thị & 3.11\% & 521.34 MiB \\ % source: README.md 
 Theo dõi, cửa sổ thu nhỏ & 2.96\% & 518.55 MiB \\ % source: README.md mục 10.3
 \bottomrule
 \end{tabular}
+\end{minipage}
 \end{table}
+% source: README.md mục 10.2; benchmarks/results/pipeline_20261201_233109.csv
+%   (kiểm tra lại khi viết báo cáo: 447 dòng; mean cv_ms 23.856; mean ai_ms 0.813; mean pipeline_ms 32.545;
+%    P95 = 40.033 theo hàm percentile của benchmark_pipeline.py; max 62.954)
 % source: README.md mục 10.3; benchmarks/results/idle_20261201_224645.csv, foreground_20261201_224815.csv, background_20261201_225022.csv
 %   (kiểm tra lại: mean cpu_percent 0.00 / 3.11 / 2.96; mean ram_mib 435.04 / 521.34 / 518.55)
 
-CPU được chuẩn hoá theo tổng số luồng logic. Độ trễ pipeline tính từ lúc bắt đầu đọc khung tới khi có kết quả phân loại, chưa gồm độ trễ hiển thị và thông báo của hệ điều hành. Phần MediaPipe (CV) chiếm phần lớn thời gian xử lý, còn bộ phân loại chỉ dưới 1 ms mỗi khung. Khi thu nhỏ cửa sổ, CPU giảm 0.15 điểm phần trăm và RAM giảm khoảng 2.79 MiB, mức giảm nhỏ vì chỉ tắt khung xem trước còn phân tích vẫn chạy đủ tốc độ. % source: README.md mục 10.2-10.3; EVALUATION.md mục 5
-Lần chạy benchmark trước đó (\file{pipeline\_20261201\_231803.csv}) có 93.4\% khung UNKNOWN nên không dùng làm kết quả chính. Kết quả đo trên một máy, không đảm bảo cho mọi thiết bị. % source: benchmarks/results/pipeline_20261201_231803.csv (tỷ lệ nhãn UNKNOWN tính lại khi viết báo cáo: 0.934); IMPROVEMENTS.md mục 5; README.md mục 10.3
-\todo{Cần bổ sung: đo FPS, CPU/RAM trên ít nhất một laptop phổ thông khác (không phải máy trạm Xeon), và đo độ trễ từ lúc ngồi sai tới lúc có thông báo trên phiên thật.}
+CPU được chuẩn hoá theo tổng số luồng logic. Độ trễ pipeline tính từ lúc bắt đầu đọc khung tới khi có kết quả phân loại, chưa gồm hiển thị và thông báo của hệ điều hành. MediaPipe chiếm phần lớn thời gian, bộ phân loại chỉ dưới 1 ms mỗi khung. Thu nhỏ cửa sổ chỉ giảm nhẹ CPU và RAM vì phân tích vẫn chạy đủ tốc độ. Kết quả đo trên một máy, không đảm bảo cho mọi thiết bị. % source: README.md mục 10.2-10.3; EVALUATION.md mục 5; IMPROVEMENTS.md mục 5
+
+\paragraph{Phiên bản hiện tại trên laptop khác.} Nhóm đo thêm trên HP Victus 16 (AMD Ryzen 5 5600H) bằng chính luồng \code{MonitorWorker} của ứng dụng, gồm cả ước lượng hiện diện. Camera được thay bằng 50 ảnh 640$\times$480 đã lưu, mỗi ảnh lặp 15 khung, trong 50 giây. CV mất trung bình 26.73 ms, AI 0.95 ms; tổng hai bước trung bình 27.68 ms, P95 29.37 ms. % source: reports/latex/data/bench_ryzen.txt
+Dù xử lý xong trong chưa tới nửa chu kỳ, tốc độ thực chỉ đạt 12.63 FPS, dưới mục tiêu 15. Nguyên nhân có thể là lệnh chờ giữa hai khung trên Windows có độ phân giải thô, nhóm chưa xác minh. Phép đo này không có thời gian đọc camera và không đo CPU, RAM, nên không thay thế được Bảng~\ref{tab:fps} và~\ref{tab:resource}. % source: reports/latex/data/bench_ryzen.txt; backend/monitor_worker.py (stop_event.wait)
+
+\subsection{Mô phỏng lời nhắc: độ trễ và nhắc sai}
+\label{sec:alert-sim}
+Để biết độ chính xác của mô hình chuyển thành lời nhắc ra sao, nhóm phát lại 86 đoạn khoảng 30 giây của 4 người qua đúng bộ phân loại và \code{AlertPolicy} của ứng dụng, vẫn để riêng từng người. Mỗi đoạn được đặt sau 8 giây ngồi đúng của cùng người để hiệu chỉnh. Độ trễ tính từ lúc bắt đầu đoạn ngồi sai tới lời nhắc đầu tiên, chưa gồm thời gian hiện thông báo của Windows. % source: reports/latex/data/alert_replay.py; reports/latex/data/alert_replay.txt
+
+\begin{table}[!htb]
+\centering
+\caption{Mô phỏng lời nhắc theo ba mức dựng sẵn (69 đoạn ngồi sai, 17 đoạn ngồi đúng dài tổng 7.26 phút)}
+\label{tab:alert-sim}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Mức nhắc} & \textbf{Đoạn sai có nhắc} & \textbf{Trễ trung vị} & \textbf{Trễ P90} & \textbf{Đoạn đúng bị nhắc} & \textbf{Số lần nhắc sai} \\
+\midrule
+Nhạy (3 s, 10 s) & 66/69 (95.7\%) & 3.92 s & 4.45 s & 4/17 & 10 \\ % source: reports/latex/data/alert_replay.txt
+Cân bằng (5 s, 30 s) & 66/69 (95.7\%) & 5.92 s & 6.48 s & 3/17 & 3 \\ % source: reports/latex/data/alert_replay.txt
+Ít làm phiền (10 s, 60 s) & 64/69 (92.8\%) & 10.97 s & 11.46 s & 3/17 & 3 \\ % source: reports/latex/data/alert_replay.txt
+\bottomrule
+\end{tabular}
+\end{table}
+
+Làm mượt và phân loại chỉ thêm khoảng 0.9 giây so với ngưỡng $T$. Ở mức Nhạy, 56 trong 66 lời nhắc đầu tiên nêu đúng kiểu tư thế, nghĩa là khoảng một phần bảy lời khuyên ban đầu có thể sai nội dung. Mọi lần nhắc sai đều rơi vào một người (p02): lỗi dồn vào một số người dùng chứ không chia đều, nên kết quả trung bình che mất trường hợp xấu. Ở mức Nhạy, số đoạn ngồi sai có nhắc của p01 đến p04 lần lượt là 5/7, 21/21, 34/34 và 6/7. Tính chung, mức Nhạy nhắc sai 1.38 lần mỗi phút ngồi đúng, mức Cân bằng 0.41 lần; riêng p02 ở mức Nhạy là 10 lần trong 2.22 phút. Mô phỏng ứng dụng cũng cho thấy chỉ 24.6\% khung ngồi đúng của p02 được nhận là GOOD, trong khi ba người còn lại đạt 100\%. % source: results/app_sim_after.json (calib_GOOD, recall_GOOD_decided)
+Tỷ lệ 95.7\% cũng nghiêng về p03, người chiếm 34 trong 69 đoạn ngồi sai; lấy trung bình theo người thì còn 89.3\%. % source: reports/latex/data/alert_replay.txt (Nhạy: 56/66; p02: 4/5 đoạn GOOD bị nhắc, ba người còn lại 0)
+Mức Cân bằng giữ nguyên số đoạn được nhắc và giảm số lần nhắc sai từ 10 xuống 3, chủ yếu nhờ khoảng chờ dài hơn chứ không nhờ nhận đúng hơn; mỗi đoạn chỉ dài 30 giây nên với khoảng chờ từ 30 giây trở lên, mỗi đoạn nhiều nhất có một lần nhắc. Dữ liệu là tư thế diễn theo kịch bản của thành viên nhóm, nên các con số này không thay cho việc đếm nhắc đúng, nhắc sai trên phiên làm việc thật. % source: reports/latex/data/alert_replay.txt

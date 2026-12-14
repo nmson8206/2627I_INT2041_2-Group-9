@@ -1,0 +1,81 @@
+Sinh bởi reports/latex/data/calib_compare.py; 10095 khung, 4 người
+
+1. Có và không hiệu chỉnh theo người
+mốc riêng: F1 5 lớp 0.798 | GOOD/BAD acc 0.914 | recall GOOD 0.883 | recall BAD 0.922
+   p01: F1 0.707 | recall GOOD 0.990 | recall BAD 0.671
+   p02: F1 0.653 | recall GOOD 0.571 | recall BAD 0.991
+   p03: F1 0.911 | recall GOOD 0.996 | recall BAD 0.972
+   p04: F1 0.791 | recall GOOD 1.000 | recall BAD 0.789
+mốc chung: F1 5 lớp 0.745 | GOOD/BAD acc 0.908 | recall GOOD 0.796 | recall BAD 0.937
+   p01: F1 0.566 | recall GOOD 0.643 | recall BAD 0.838
+   p02: F1 0.623 | recall GOOD 0.639 | recall BAD 0.990
+   p03: F1 0.894 | recall GOOD 0.912 | recall BAD 0.974
+   p04: F1 0.530 | recall GOOD 1.000 | recall BAD 0.747
+
+2. Trung vị [tứ phân vị 25, 75] của đặc trưng theo tư thế (mốc riêng)
+shoulder_tilt_deg
+   FORWARD_HEAD    1.53 [0.84, 2.53]
+   GOOD            1.95 [1.28, 2.47]
+   HEAD_TILT       5.75 [3.84, 7.95]
+   LEAN_BACK       1.99 [1.04, 2.87]
+   LEAN_SIDE       9.37 [5.25, 14.67]
+eye_tilt_deg
+   FORWARD_HEAD    3.13 [1.55, 5.21]
+   GOOD            2.11 [1.07, 3.42]
+   HEAD_TILT      26.42 [20.79, 31.14]
+   LEAN_BACK       4.66 [2.13, 8.56]
+   LEAN_SIDE      11.16 [5.13, 21.64]
+neck_lateral_deg
+   FORWARD_HEAD    4.95 [1.92, 13.19]
+   GOOD            2.56 [1.35, 3.82]
+   HEAD_TILT      23.61 [16.09, 32.90]
+   LEAN_BACK       6.42 [1.55, 9.37]
+   LEAN_SIDE      22.72 [13.30, 29.73]
+eye_height
+   FORWARD_HEAD    0.47 [0.37, 0.54]
+   GOOD            0.67 [0.65, 0.70]
+   HEAD_TILT       0.60 [0.51, 0.63]
+   LEAN_BACK       0.67 [0.64, 0.71]
+   LEAN_SIDE       0.62 [0.56, 0.70]
+face_scale
+   FORWARD_HEAD    0.23 [0.21, 0.25]
+   GOOD            0.20 [0.20, 0.21]
+   HEAD_TILT       0.19 [0.18, 0.20]
+   LEAN_BACK       0.19 [0.18, 0.20]
+   LEAN_SIDE       0.21 [0.20, 0.23]
+rel_shoulder_width
+   FORWARD_HEAD    1.15 [1.08, 1.22]
+   GOOD            1.00 [0.98, 1.01]
+   HEAD_TILT       1.00 [0.91, 1.09]
+   LEAN_BACK       0.72 [0.65, 0.75]
+   LEAN_SIDE       0.97 [0.80, 1.03]
+rel_shoulder_drop
+   FORWARD_HEAD    0.04 [-0.04, 0.07]
+   GOOD            0.00 [-0.02, 0.01]
+   HEAD_TILT       0.01 [-0.08, 0.04]
+   LEAN_BACK      -0.06 [-0.10, -0.02]
+   LEAN_SIDE      -0.04 [-0.11, -0.00]
+ear_shoulder_height
+   FORWARD_HEAD    0.46 [0.40, 0.51]
+   GOOD            0.61 [0.59, 0.63]
+   HEAD_TILT       0.56 [0.51, 0.59]
+   LEAN_BACK       0.60 [0.57, 0.63]
+   LEAN_SIDE       0.58 [0.53, 0.64]
+rel_shoulder_shift
+   FORWARD_HEAD    0.03 [0.02, 0.06]
+   GOOD            0.01 [0.00, 0.02]
+   HEAD_TILT       0.03 [0.01, 0.09]
+   LEAN_BACK       0.04 [0.02, 0.07]
+   LEAN_SIDE       0.18 [0.06, 0.35]
+head_offset
+   FORWARD_HEAD    0.05 [0.02, 0.09]
+   GOOD            0.04 [0.02, 0.06]
+   HEAD_TILT       0.22 [0.14, 0.32]
+   LEAN_BACK       0.08 [0.02, 0.11]
+   LEAN_SIDE       0.28 [0.14, 0.38]
+mouth_shoulder_height
+   FORWARD_HEAD    0.24 [0.14, 0.30]
+   GOOD            0.46 [0.43, 0.49]
+   HEAD_TILT       0.40 [0.33, 0.43]
+   LEAN_BACK       0.49 [0.46, 0.52]
+   LEAN_SIDE       0.40 [0.34, 0.45]

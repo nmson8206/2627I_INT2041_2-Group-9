@@ -1,10 +1,10 @@
 \chapter{Nguồn số liệu và cách tái lập}
 \label{app:nguon}
 
-Bảng~\ref{tab:nguon} liệt kê các tệp nguồn của số liệu trong báo cáo và lệnh sinh lại. Đường dẫn tính từ thư mục gốc repo.
+Bảng~\ref{tab:nguon} liệt kê tệp nguồn của số liệu và lệnh sinh lại, đường dẫn tính từ gốc repo.
 
-\begin{small}
-\begin{longtable}{@{}L{5.6cm}L{8.8cm}@{}}
+{\scriptsize\let\small\scriptsize
+\begin{longtable}{@{}L{5.4cm}L{10.4cm}@{}}
 \caption{Tệp nguồn số liệu và lệnh tái lập}\label{tab:nguon}\\
 \toprule
 \textbf{Tệp nguồn} & \textbf{Nội dung / lệnh sinh} \\
@@ -16,18 +16,24 @@ Bảng~\ref{tab:nguon} liệt kê các tệp nguồn của số liệu trong bá
 \endhead
 \bottomrule
 \endfoot
-\file{reports/latex/data/pytest\_output.txt} & Kết quả \code{pytest tests/ -q} ngày 2026-12-08 (Mục~\ref{sec:kiem-thu}) \\
-\file{reports/latex/data/git\_stats.txt} & Kết quả \code{git shortlog -sn --all} và \code{git log --all --no-merges --numstat} (Chương~\ref{chap:phan-cong}) \\
+\file{reports/latex/data/pytest\_output.txt} & Kết quả \code{pytest tests/ -q} ngày 2026-12-13 (Mục~\ref{sec:kiem-thu}) \\
+\file{reports/latex/data/khao\_sat\_form.csv}, \file{.txt} & Câu trả lời khảo sát (không chứa thông tin cá nhân) và thống kê; sinh bởi \code{python reports/latex/data/khao\_sat\_form.py} (Mục~\ref{sec:user-eval}) \\
+\file{reports/user\_test/} & Phiếu thử với người dùng và hai tệp CSV kết quả, hiện chỉ có dòng tiêu đề (Mục~\ref{sec:user-eval}) \\
 \file{reports/posture6\_cv.txt}, \file{.json} & Kiểm định chéo theo người của posture6; sinh bởi \code{python train\_posture\_model.py} \\
-\file{results/app\_sim.txt}, \file{.json}, \file{*.png} & Mô phỏng ứng dụng trước cải tiến hiệu chỉnh; sinh bởi \code{python tools/evaluate\_app.py} \\
-\file{results/app\_sim\_after.txt}, \file{.json} & Mô phỏng ứng dụng sau cải tiến hiệu chỉnh (cùng script) \\
+\file{results/app\_sim.*}, \file{app\_sim\_after.*} & Mô phỏng ứng dụng trước và sau cải tiến hiệu chỉnh; sinh bởi \code{python tools/evaluate\_app.py} \\
 \file{results/calibration\_check.txt}, \file{.json} & Chọn ngưỡng kiểm tra mốc; sinh bởi \code{python tools/calibration\_check.py} \\
-\file{reports/baseline\_hog\_svm\_eval.txt} & Baseline HOG + SVM trên SPD-YOLO (cần dữ liệu SPD-YOLO, không có trong repo) \\
+\file{results/data\_limits.txt}, \file{.json} & Đường cong học, khoảng tin cậy, độ bền với cách đặt camera; sinh bởi \code{python tools/data\_limits.py} \\
+\file{results/external\_multiposture.txt}, \file{.json} & Kiểm chứng ngoài trên MultiPosture; sinh bởi \code{python tools/external\_multiposture.py} \\
+\file{reports/baseline\_hog\_svm\_eval.txt} & Baseline HOG + SVM trên SPD-YOLO (dữ liệu không có trong repo) \\
 \file{reports/geometric\_posture\_cv.txt} & Luật V0 và mô hình 5 đặc trưng trên dữ liệu webcam GOOD/BAD cũ \\
 \file{reports/landmark\_error.txt}, \file{landmark\_stability.txt} & Sai số và độ rung điểm mốc MediaPipe \\
-\file{benchmarks/results/pipeline\_*.csv} & FPS, độ trễ; sinh bởi \code{python benchmarks/benchmark\_pipeline.py --duration 30 --warmup 5 --fps 15 --camera 0} (cần webcam) \\
+\file{benchmarks/results/pipeline\_*.csv} & FPS, độ trễ; sinh bởi \code{python benchmarks/benchmark\_pipeline.py} (30 giây, 15 FPS, cần webcam) \\
 \file{benchmarks/results/\{idle,foreground,background\}\_*.csv} & CPU, RAM; sinh bởi \code{benchmarks/benchmark\_resources.py} (cần webcam, \code{psutil}) \\
-\end{longtable}
-\end{small}
+\file{reports/latex/data/alert\_replay.txt} & Mô phỏng lời nhắc (Mục~\ref{sec:alert-sim}); sinh bởi \code{python reports/latex/data/alert\_replay.py} \\
+\file{reports/latex/data/baseline\_same\_data.txt} & So với baseline trên cùng dữ liệu (Mục~\ref{sec:baseline}); sinh bởi \code{python reports/latex/data/baseline\_same\_data.py} \\
+\file{reports/latex/data/hog\_split\_check.txt} & Khung liên tiếp giữa train và test của HOG+SVM (Mục~\ref{sec:baseline}); sinh bởi \code{python reports/latex/data/hog\_split\_check.py} \\
+\file{reports/latex/data/calib\_compare.txt} & Có và không hiệu chỉnh, giá trị đặc trưng (Mục~\ref{sec:dinh-nghia}, \ref{sec:calib}); sinh bởi \code{python reports/latex/data/calib\_compare.py} \\
+\file{reports/latex/data/exe\_build.txt} & Dung lượng và thời gian khởi động bản \file{.exe} (Chương~\ref{chap:trien-khai}) \\
+\file{reports/latex/data/bench\_ryzen.txt}, \file{figures/ui\_*.png} & Độ trễ trên laptop thứ hai và ảnh chụp giao diện; sinh bởi \code{python reports/latex/data/ui\_capture.py} với tham số \code{bench} hoặc \code{capture} \\
+\end{longtable}}
 
-Quy ước trong mã nguồn \LaTeX: mỗi số liệu có comment \code{\% source: <đường dẫn>} ở ngay cạnh. Các nội dung chưa có dữ liệu được đánh dấu bằng \code{\textbackslash todo\{Cần bổ sung: ...\}} và được liệt kê ở cuối báo cáo.

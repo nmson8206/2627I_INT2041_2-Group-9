@@ -5,8 +5,10 @@
 
 Học sinh, sinh viên và nhân viên văn phòng thường ngồi trước màn hình máy tính trong thời gian dài. Trong lúc tập trung vào công việc, người dùng dễ rơi vào các tư thế như cúi đầu về phía màn hình, đưa đầu ra trước (forward head posture), nghiêng đầu, lệch người sang một bên hoặc khom lưng (slouching). Duy trì các tư thế này trong thời gian dài có thể góp phần gây đau mỏi vai gáy và ảnh hưởng tới sức khoẻ cơ xương khớp.
 % source: README.md mục 1.2; reports/bao_cao1 (3).pdf mục 2
-Các nghiên cứu cơ sinh học cho thấy tải trọng lên cột sống cổ tăng khi góc cúi đầu tăng~\cite{hansraj2014}.
-\todo{Cần bổ sung: một nghiên cứu ergonomic về góc craniovertebral (CVA) / forward head posture đã được nhóm kiểm tra, làm cơ sở cho đặc trưng khoảng cách tai -- vai (gợi ý trong REPORT\_UPDATES.md mục 5).}
+Một mô hình cơ sinh học cho thấy tải trọng lên cột sống cổ tăng khi góc cúi đầu tăng~\cite{hansraj2014}. Mức độ đưa đầu ra trước thường được đo bằng góc sọ -- đốt sống cổ (CVA); tổng quan hệ thống của Mahmoud và cộng sự~\cite{mahmoud2019fhp} gồm 15 nghiên cứu cắt ngang. Ở người trưởng thành, nhóm đau cổ có tư thế đưa đầu ra trước rõ hơn nhóm không đau (chênh lệch CVA trung bình 4.84°, khoảng tin cậy 95\% [0.14, 9.54]), và CVA càng nhỏ thì đau càng nhiều ($r=-0.55$) và hạn chế chức năng cổ càng nặng ($r=-0.42$). Ở vị thành niên không thấy khác biệt có ý nghĩa (khoảng tin cậy [$-4.23$, 2.12]), và khi gộp cả bảy nghiên cứu có đo CVA thì chênh lệch cũng không có ý nghĩa thống kê. Tác giả coi tuổi là yếu tố gây nhiễu và xếp bảy nghiên cứu vào loại chất lượng yếu. Nghiên cứu cắt ngang không chứng minh được quan hệ nhân quả, nên báo cáo coi tư thế đầu là một yếu tố đáng theo dõi, không khẳng định ngồi sai chắc chắn gây đau. % source: references.bib (mahmoud2019fhp), toàn văn PMC6942109, đọc ngày 2026-12-13
+ PostureAI cũng không đo CVA: góc này cần ảnh chụp từ bên cạnh, còn webcam đặt trước mặt chỉ cho phép dùng các đại lượng thay thế như khoảng cách dọc tai -- vai. % source: AI_ML/posture_features.py (ear_shoulder_height); references.bib (mahmoud2019fhp, hansraj2014)
+
+Ngồi lâu trước màn hình còn gây mỏi mắt. American Optometric Association (AOA) khuyến nghị quy tắc 20--20--20: cứ 20 phút nhìn màn hình thì nhìn vật ở xa khoảng 20 feet (6 mét) trong 20 giây~\cite{aoa_eyestrain}. Một nghiên cứu trên 29 người có triệu chứng ghi nhận lời nhắc theo quy tắc này làm giảm triệu chứng mỏi mắt và khô mắt sau hai tuần, nhưng cải thiện không giữ được một tuần sau khi ngừng nhắc~\cite{talens2023breaks}. Kết quả đó ủng hộ việc nhắc đều đặn, nhưng không phải bằng chứng cho hiệu quả của PostureAI. % source: references.bib (aoa_eyestrain, talens2023breaks)
 
 Khó khăn chính không nằm ở việc người dùng không biết ngồi thẳng là tốt, mà ở chỗ họ \emph{không nhận ra} mình đang ngồi sai khi đang tập trung làm việc khác. Đây là một bài toán tương tác người máy điển hình: hệ thống phải giúp người dùng nhận biết trạng thái của chính họ (tăng khả năng quan sát trạng thái hệ thống, ở đây là trạng thái cơ thể) mà không làm gián đoạn công việc chính.
 
@@ -18,7 +20,6 @@ Báo cáo bài tập lớn 1 của nhóm đã nêu hai hạn chế mà PostureAI
   \item \textbf{Thiếu tiện dụng khi làm việc song song:} nhiều phần mềm yêu cầu mở cửa sổ trực tiếp, chưa tối ưu để chạy nền (background) hoặc thu nhỏ vào khay hệ thống (system tray).
   \item \textbf{Tốn tài nguyên phần cứng:} ứng dụng thị giác máy tính thường xử lý khung hình liên tục với tần suất cao, gây nóng máy và hao pin trên máy tính xách tay.
 \end{itemize}
-Chương~\ref{chap:lien-quan} so sánh chi tiết hơn các hướng tiếp cận hiện có.
 
 \section{Mục tiêu}
 
@@ -28,6 +29,7 @@ Mục tiêu của đề tài là xây dựng ứng dụng desktop PostureAI vớ
   \item Theo dõi tư thế ngồi theo thời gian thực bằng webcam.
   \item Dùng thị giác máy tính để trích xuất điểm mốc cơ thể và học máy để phân loại tư thế.
   \item Đưa ra lời nhắc phù hợp với từng loại tư thế, đồng thời hạn chế cảnh báo liên tục gây phiền nhiễu.
+  \item Nhắc nghỉ mắt theo thời gian có người ngồi trước camera, người dùng bật, tắt và đổi chu kỳ được. % source: backend/eye_break_policy.py; ui/settings_page.py (dòng 124-144)
   \item Thống kê quá trình sử dụng theo phiên và lưu lịch sử.
   \item Tối ưu tài nguyên để ứng dụng có thể hoạt động nền.
   \item Bảo vệ quyền riêng tư bằng cách xử lý hoàn toàn trên thiết bị, không lưu video.
@@ -41,6 +43,7 @@ Về mặt tương tác người máy, các mục tiêu trên được diễn gi
 \begin{itemize}
   \item Một người ngồi trước webcam đặt phía trước mặt (webcam tích hợp hoặc camera USB), trên Windows 10/11. % source: README.md mục 7.1
   \item Năm nhãn tư thế: GOOD, FORWARD\_HEAD (cúi hoặc gù người về trước), HEAD\_TILT (nghiêng đầu), LEAN\_SIDE (lệch người) và LEAN\_BACK (ngả ra sau). Ứng dụng quy về ba trạng thái tổng quát GOOD, BAD và UNKNOWN. % source: AI_ML/posture6_service.py (dòng 1-12); README.md mục 2.1, 6.2
+  \item Nhắc nghỉ mắt dựa trên \emph{ước lượng có người trước camera}, không theo dõi ánh nhìn. % source: backend/eye_break_policy.py (docstring); backend/presence.py
   \item Đánh giá vùng đầu, cổ và vai, vì webcam trước mặt chỉ thấy từ vai trở lên. % source: reports/posture6_cv.txt (phần Nhận xét)
 \end{itemize}
 
@@ -48,10 +51,11 @@ Về mặt tương tác người máy, các mục tiêu trên được diễn gi
 \begin{itemize}
   \item PostureAI là công cụ hỗ trợ hình thành thói quen, \textbf{không} phải thiết bị y tế hay công cụ chẩn đoán. Giao diện ghi rõ điều này ở chân trang. % source: README.md mục 13.1; ui/footer.py (dòng 20-22)
   \item Không phân biệt gù lưng với đưa đầu ra trước: nhãn SLOUCH được gộp vào FORWARD\_HEAD. % source: reports/posture6_cv.txt; train_posture_model.py
+  \item Không xác nhận người dùng có thật sự nhìn ra xa khi nghỉ mắt. Các ngưỡng phát hiện rời chỗ là ngưỡng kỹ thuật, không phải ngưỡng y khoa. % source: backend/eye_break_policy.py
   \item Không xử lý nhiều người trong khung hình và không đánh giá góc đặt camera khác. % source: IMPROVEMENTS.md mục 3
   \item Chưa hỗ trợ macOS, Linux (chưa được xác nhận tương thích). % source: README.md mục 7.1
 \end{itemize}
 
 \section{Cấu trúc báo cáo}
 
-Chương~\ref{chap:lien-quan} khảo sát các giải pháp và phương pháp ước lượng tư thế. Chương~\ref{chap:nhu-cau} phân tích người dùng và yêu cầu. Chương~\ref{chap:thiet-ke} trình bày thiết kế tương tác và ánh xạ vào các nguyên tắc HCI. Chương~\ref{chap:kien-truc} và~\ref{chap:trien-khai} mô tả kiến trúc và triển khai. Chương~\ref{chap:thuc-nghiem} báo cáo kết quả thực nghiệm. Chương~\ref{chap:han-che} nêu hạn chế, và Chương~\ref{chap:phan-cong} trình bày phân công và đóng góp thực tế của các thành viên.
+Chương~\ref{chap:lien-quan} khảo sát các giải pháp và phương pháp ước lượng tư thế. Chương~\ref{chap:nhu-cau} phân tích người dùng, đánh mã nhu cầu và suy ra yêu cầu. Chương~\ref{chap:thiet-ke} trình bày thiết kế tương tác và bảng truy vết nhu cầu -- yêu cầu -- thiết kế -- nguyên tắc -- đánh giá. Chương~\ref{chap:kien-truc} và~\ref{chap:trien-khai} mô tả kiến trúc và triển khai. Chương~\ref{chap:thuc-nghiem} gồm ba phần riêng: kiểm thử chức năng, đánh giá với người dùng và đánh giá thành phần AI. Chương~\ref{chap:han-che} nêu hạn chế, và Chương~\ref{chap:phan-cong} trình bày phân công và tỷ lệ đóng góp của các thành viên.

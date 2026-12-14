@@ -1,0 +1,12 @@
+Đóng gói và đo ngày 2026-12-13, commit 949e7eb, HP Victus 16 (AMD Ryzen 5 5600H), Windows 11 build 26300
+Lệnh: venv\Scripts\python.exe -m PyInstaller --clean --noconfirm PostureAI.spec (Python 3.12.10, PyInstaller 6.22.3)
+Thời gian đóng gói: 3 phút 7 giây
+dist/PostureAI: 801,794,752 byte (764.7 MiB), 2,292 tệp; nén ZIP 299.5 MiB
+Lớn nhất trong _internal (MiB): jaxlib 210, cv2 113, mediapipe 97, PySide6 94, scipy 54
+
+Khởi động: exe_startup.ps1, chép dist/PostureAI sang thư mục ngoài repo, PATH không có Python.
+Tính từ lúc chạy PostureAI.exe tới khi cửa sổ chính xuất hiện (giây):
+lần 1: 7.68 (lần đầu sau khi chép, không phải sau khi khởi động lại máy)
+lần 2-6: 4.07 3.67 3.66 3.67 3.71 (trung vị 3.67)
+Cả 6 lần cửa sổ phản hồi và đóng bình thường (mã thoát 0). RAM lúc chờ: 359 MiB.
+Chưa thử: bắt đầu theo dõi bằng webcam trong bản .exe; máy chưa cài Python.

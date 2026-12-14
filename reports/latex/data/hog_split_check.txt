@@ -1,0 +1,4 @@
+Sinh bởi reports/latex/data/hog_split_check.py
+Train sau khi loại ảnh trùng: 405; test: 69
+Ảnh test cắt từ video: 37; có khung cùng video trong train: 37; cách khung train gần nhất đúng 1 khung: 23
+Ảnh test còn lại (IMG): 32; có số thứ tự liền kề một ảnh train: 32
