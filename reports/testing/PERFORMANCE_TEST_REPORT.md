@@ -5,6 +5,7 @@
 - Dự án: PostureAI
 - Nhóm thực hiện: Nhóm 9
 - Ngày kiểm thử: 01/12/2026
+- Ngày tổng hợp kết quả kiểm thử: 15/12/2026
 - Loại kiểm thử: Kiểm thử phi chức năng (Performance Testing).
 - Phương pháp: Đo hiệu năng thực nghiệm bằng script benchmark.
 
