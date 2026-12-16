@@ -148,6 +148,21 @@ và cấu hình tương ứng cho phép.
 Việc thu nhỏ cửa sổ không đồng nghĩa với việc
 tạm dừng hoặc kết thúc phiên theo dõi.
 
+### 2.7 Nhắc nghỉ mắt theo quy tắc 20–20–20
+
+Hệ thống hỗ trợ nhắc nghỉ mắt sau mỗi 20 phút
+hiện diện ước lượng trước camera, khuyến nghị
+người dùng nhìn ra xa khoảng 6 mét trong 20 giây.
+
+- Tự động tạm dừng bộ đếm khi người dùng vắng mặt.
+- Đặt lại bộ đếm khi người dùng rời chỗ từ 60 giây.
+- Không phát cảnh báo tư thế trong thời gian nghỉ mắt.
+- Cho phép bắt đầu nghỉ, bỏ qua hoặc tắt tính năng.
+- Hỗ trợ tùy chỉnh chu kỳ nhắc nghỉ mắt.
+
+Hệ thống chỉ ước lượng sự hiện diện của người dùng,
+không theo dõi hướng nhìn.
+
 ---
 
 ## 3. KIẾN TRÚC HỆ THỐNG
